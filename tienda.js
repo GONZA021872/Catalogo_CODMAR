@@ -464,14 +464,15 @@
     }
     porId("total-carrito").textContent = formatoPrecio.format(total);
     porId("contador-carrito").textContent = String(piezas);
-    porId("enviar-pedido").disabled = !carrito.length;
+    porId("enviar-pedido").disabled = !carrito.length || compraPagada;
     const botonTarjeta = porId("pagar-con-tarjeta");
-    if (botonTarjeta) botonTarjeta.disabled = !carrito.length;
+    if (botonTarjeta) botonTarjeta.disabled = !carrito.length || compraPagada;
   }
 
   let mercadoPago = null;
   let controladorBrickTarjeta = null;
   let intentoPagoEnCurso = false;
+  let compraPagada = false;
   const MERCADO_PAGO_PUBLIC_KEY = "APP_USR-aea11192-1a99-479c-baa2-78c400a56c59";
 
   function mostrarEstadoPago(mensaje, tipo = "") {
@@ -491,7 +492,7 @@
   }
 
   async function abrirPagoTarjeta() {
-    if (!carrito.length || intentoPagoEnCurso) return;
+    if (!carrito.length || intentoPagoEnCurso || compraPagada) return;
     const zona = porId("zona-pago-tarjeta");
     zona.hidden = false;
     porId("introduccion-pago-tienda").hidden = true;
@@ -579,8 +580,9 @@
                 }
 
                 if (estadoPago === "processed" && detallePago === "accredited") {
+                  // Conservar el carrito como comprobante visual de la compra aprobada.
+                  compraPagada = true;
                   mostrarEstadoPago("¡Pago aprobado! Tu compra quedó registrada. Número de orden: " + resultadoPago.order_id, "exito");
-                  carrito = [];
                   actualizarCarrito();
                   porId("cardPaymentBrick_container").hidden = true;
                 } else if (estadoPago === "rejected" || estadoPago === "failed") {
