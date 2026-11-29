@@ -958,3 +958,182 @@ body.selector-producto-abierto{overflow:hidden}
   .datos-nota-tienda small{font-size:10px}
   .total-compra-tienda strong{font-size:20px}
 }
+
+
+/* =====================================================
+   AJUSTES RESPONSIVOS PARA CELULAR
+   Encabezado, catálogo, tarjetas y ventanas de compra.
+===================================================== */
+@media (max-width: 700px) {
+  .encabezado-tienda {
+    height: 112px;
+    min-height: 112px;
+    position: sticky;
+    top: 0;
+    z-index: 2000;
+  }
+
+  #logo-tienda:not([hidden]) {
+    left: 14px;
+    top: 8px;
+    width: auto;
+    height: 42px;
+    max-width: 112px;
+    max-height: 42px;
+    object-fit: contain;
+    transform: translate(var(--ajuste-logotipo-x, 0px), var(--ajuste-logotipo-y, 0px));
+  }
+
+  #nombre-tienda {
+    left: 50%;
+    top: 25px;
+    max-width: calc(100% - 150px);
+    font-size: clamp(15px, 4.5vw, var(--tamano-nombre-comercial, 20px));
+    transform: translate(calc(-50% + var(--ajuste-x, 0px)), calc(-50% + var(--ajuste-y, 0px)));
+  }
+
+  .busqueda-tienda {
+    position: absolute;
+    left: 12px;
+    right: 76px;
+    top: 70px;
+    width: auto;
+    max-width: none;
+    height: 32px;
+    margin: 0;
+    padding: 0 9px;
+    transform: translate(var(--ajuste-buscador-x, 0px), var(--ajuste-buscador-y, 0px));
+  }
+
+  .busqueda-tienda input {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  .boton-carrito-tienda {
+    position: absolute;
+    top: 65px;
+    right: 14px;
+    left: auto;
+    width: 44px;
+    height: 42px;
+    transform: translate(var(--ajuste-carrito-x, 0px), var(--ajuste-carrito-y, 0px));
+  }
+
+  .contenido-tienda {
+    width: 100%;
+    padding: 16px 12px 92px;
+  }
+
+  .presentacion-tienda {
+    padding: 12px 2px 16px;
+  }
+
+  .presentacion-tienda h1 {
+    font-size: clamp(22px, 6vw, 29px);
+    line-height: 1.2;
+  }
+
+  .presentacion-tienda p:last-child {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .categorias-tienda {
+    gap: 8px;
+    padding: 8px 0 16px;
+    margin-right: -2px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .categoria {
+    min-height: 40px;
+    padding: 9px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .rejilla-productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .producto-tienda {
+    height: auto;
+    min-height: 350px;
+    max-height: none;
+    border-radius: 11px;
+  }
+
+  .imagen-producto {
+    flex: 0 0 132px;
+    height: 132px;
+    min-height: 132px;
+    max-height: 132px;
+    padding: 8px;
+  }
+
+  .imagen-producto img {
+    width: min(100%, 116px);
+    height: 116px;
+    max-width: 116px;
+    max-height: 116px;
+  }
+
+  .datos-producto {
+    grid-template-rows: minmax(38px, auto) 32px 28px 40px 40px;
+    gap: 4px;
+    padding: 10px 9px;
+  }
+
+  .datos-producto h2 {
+    height: auto;
+    min-height: 38px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .presentacion-producto {
+    font-size: 11px;
+  }
+
+  .precio-producto {
+    height: 40px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: clamp(14px, 3.8vw, 17px);
+  }
+
+  .boton-agregar {
+    min-height: 40px;
+    height: auto;
+    padding: 9px 5px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .fondo-carrito {
+    inset: 112px 0 70px;
+  }
+
+  .barra-inicio-inferior {
+    height: 70px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (max-width: 380px) {
+  .contenido-tienda { padding-left: 9px; padding-right: 9px; }
+  .rejilla-productos { gap: 8px; }
+  .datos-producto { padding: 9px 7px; }
+  .datos-producto h2 { font-size: 12px; }
+  .boton-agregar { font-size: 11px; }
+}
+
+@media (max-width: 340px) {
+  .rejilla-productos { grid-template-columns: minmax(0, 1fr); }
+  .producto-tienda { min-height: 0; }
+  .imagen-producto { flex-basis: 170px; height: 170px; max-height: 170px; }
+  .imagen-producto img { width: 150px; height: 150px; max-width: 150px; max-height: 150px; }
+}
