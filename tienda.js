@@ -455,7 +455,7 @@
   let mercadoPago = null;
   let controladorBrickTarjeta = null;
   let intentoPagoEnCurso = false;
-  const MERCADO_PAGO_PUBLIC_KEY = "APP_USR-aea11192-1a99-479c-baa2-78c400a56c5";
+  const MERCADO_PAGO_PUBLIC_KEY = "APP_USR-aea11192-1a99-479c-baa2-78c400a56c59";
 
   function mostrarEstadoPago(mensaje, tipo = "") {
     const elemento = porId("estado-pago-tarjeta");
