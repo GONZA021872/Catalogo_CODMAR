@@ -589,6 +589,8 @@
                 if (estadoPago === "processed" && detallePago === "accredited") {
                   // Conservar el carrito como comprobante visual de la compra aprobada.
                   compraPagada = true;
+                  const indicacionTarjeta = porId("indicacion-datos-tarjeta");
+                  if (indicacionTarjeta) indicacionTarjeta.hidden = true;
                   mostrarEstadoPago("¡Pago aprobado! Tu compra quedó registrada. Número de orden: " + resultadoPago.order_id, "exito");
                   actualizarCarrito();
                   porId("cardPaymentBrick_container").hidden = true;
