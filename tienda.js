@@ -477,6 +477,7 @@
     if (!carrito.length || intentoPagoEnCurso) return;
     const zona = porId("zona-pago-tarjeta");
     zona.hidden = false;
+    porId("cardPaymentBrick_container").hidden = false;
     porId("pagar-con-tarjeta").disabled = true;
     mostrarEstadoPago("Preparando formulario seguro…");
 
@@ -550,6 +551,7 @@
                   mostrarEstadoPago("¡Pago aprobado! Tu compra quedó registrada. Número de orden: " + resultadoPago.order_id, "exito");
                   carrito = [];
                   actualizarCarrito();
+                  porId("cardPaymentBrick_container").hidden = true;
                 } else if (estadoPago === "rejected" || estadoPago === "failed") {
                   throw new Error("Mercado Pago no aprobó la operación. Puedes revisar los datos e intentar nuevamente.");
                 } else {
