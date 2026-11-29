@@ -473,7 +473,7 @@
   let controladorBrickTarjeta = null;
   let intentoPagoEnCurso = false;
   let compraPagada = false;
-  const MERCADO_PAGO_PUBLIC_KEY = "APP_USR-aea11192-1a99-479c-baa2-78c400a56c59";
+  const MERCADO_PAGO_PUBLIC_KEY = "APP_USR-31fa38e3-5f1d-40c4-906e-668e648f3a9b";
 
   function mostrarEstadoPago(mensaje, tipo = "") {
     const elemento = porId("estado-pago-tarjeta");
@@ -547,6 +547,7 @@
                 const intentoId = crypto.randomUUID();
                 const solicitud = {
                   action: "create_order",
+                  environment: "production",
                   attempt_id: intentoId,
                   negocio_slug: negocioSlugTienda,
                   items: carrito.map(item => ({ id: item.id, quantity: item.cantidad })),
@@ -589,7 +590,7 @@
                   await new Promise(resolve => window.setTimeout(resolve, 1800));
                   const { data: actualizado, error: errorEstado } = await supabase.functions.invoke(
                     "codmar-mercadopago",
-                    { body: { action: "status", order_id: resultadoPago.order_id } }
+                    { body: { action: "status", environment: "production", order_id: resultadoPago.order_id } }
                   );
                   if (!errorEstado && actualizado && !actualizado.error) {
                     resultadoPago = { ...resultadoPago, ...actualizado };
