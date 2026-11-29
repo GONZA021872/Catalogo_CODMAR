@@ -452,6 +452,126 @@
     if (botonTarjeta) botonTarjeta.disabled = !carrito.length;
   }
 
+  let mercadoPago = null;
+  let controladorBrickTarjeta = null;
+  let intentoPagoEnCurso = false;
+  const MERCADO_PAGO_PUBLIC_KEY = "APP_USR-aea11192-1a99-479c-baa2-78c400a56c5";
+
+  function mostrarEstadoPago(mensaje, tipo = "") {
+    const elemento = porId("estado-pago-tarjeta");
+    elemento.textContent = mensaje;
+    elemento.className = tipo;
+  }
+
+  async function desmontarBrickTarjeta() {
+    if (controladorBrickTarjeta) {
+      try { await controladorBrickTarjeta.unmount(); } catch (error) {
+        console.warn("No se pudo desmontar el formulario de tarjeta:", error);
+      }
+      controladorBrickTarjeta = null;
+    }
+    porId("cardPaymentBrick_container").innerHTML = "";
+  }
+
+  async function abrirPagoTarjeta() {
+    if (!carrito.length || intentoPagoEnCurso) return;
+    const zona = porId("zona-pago-tarjeta");
+    zona.hidden = false;
+    porId("pagar-con-tarjeta").disabled = true;
+    mostrarEstadoPago("Preparando formulario seguro…");
+
+    try {
+      if (!window.MercadoPago) throw new Error("No se pudo cargar el formulario de Mercado Pago. Actualiza la página.");
+      if (!mercadoPago) {
+        mercadoPago = new window.MercadoPago(MERCADO_PAGO_PUBLIC_KEY, { locale: "es-MX" });
+      }
+      await desmontarBrickTarjeta();
+
+      const total = carrito.reduce((suma, item) => suma + (Number(item.precio) || 0) * item.cantidad, 0);
+      const bricksBuilder = mercadoPago.bricks();
+      controladorBrickTarjeta = await bricksBuilder.create(
+        "cardPayment",
+        "cardPaymentBrick_container",
+        {
+          initialization: { amount: Number(total.toFixed(2)) },
+          callbacks: {
+            onReady: () => mostrarEstadoPago("Ingresa los datos de tu tarjeta para continuar."),
+            onSubmit: (formData, additionalData) => new Promise(async (resolve, reject) => {
+              if (intentoPagoEnCurso) return reject(new Error("Ya estamos procesando este intento."));
+              intentoPagoEnCurso = true;
+              mostrarEstadoPago("Procesando tu pago de forma segura…");
+              try {
+                const paymentType = String(additionalData?.paymentTypeId || "");
+                if (!["credit_card", "debit_card"].includes(paymentType)) {
+                  throw new Error("No pudimos identificar el tipo de tarjeta. Verifica los datos e inténtalo nuevamente.");
+                }
+                const intentoId = crypto.randomUUID();
+                const solicitud = {
+                  action: "create_order",
+                  attempt_id: intentoId,
+                  negocio_slug: negocioSlugTienda,
+                  items: carrito.map(item => ({ id: item.id, quantity: item.cantidad })),
+                  card_token: formData.token,
+                  payment_method_id: formData.payment_method_id,
+                  payment_type: paymentType,
+                  installments: Number(formData.installments || 1),
+                  payer: {
+                    email: formData.payer?.email || "",
+                    identification: formData.payer?.identification || null
+                  }
+                };
+                const { data, error } = await supabase.functions.invoke("codmar-mercadopago", {
+                  body: solicitud
+                });
+                if (error) throw error;
+                if (!data || data.error) throw new Error(data?.error || "No se pudo iniciar el pago.");
+
+                const estadoPago = String(data.status || "").toLowerCase();
+                const detallePago = String(data.status_detail || "").toLowerCase();
+                if (estadoPago === "processed" && detallePago === "accredited") {
+                  mostrarEstadoPago("¡Pago aprobado! Tu compra quedó registrada. Número de orden: " + data.order_id, "exito");
+                  carrito = [];
+                  actualizarCarrito();
+                  await desmontarBrickTarjeta();
+                } else if (estadoPago === "rejected" || estadoPago === "failed") {
+                  throw new Error("Mercado Pago no aprobó la operación. Puedes revisar los datos e intentar nuevamente.");
+                } else {
+                  mostrarEstadoPago("Tu pago está " + (estadoPago || "en revisión") +
+                    ". Conserva este número de orden: " + data.order_id +
+                    ". Confirmaremos el resultado cuando Mercado Pago actualice el estado.");
+                }
+                resolve();
+              } catch (error) {
+                console.error("Error al procesar pago CODMAR:", error);
+                mostrarEstadoPago(error.message || "No se pudo procesar el pago. Inténtalo nuevamente.", "error");
+                reject(error);
+              } finally {
+                intentoPagoEnCurso = false;
+                porId("pagar-con-tarjeta").disabled = !carrito.length;
+              }
+            }),
+            onError: (error) => {
+              console.error("Error del formulario de Mercado Pago:", error);
+              mostrarEstadoPago("No se pudo cargar o validar el formulario de pago. Inténtalo nuevamente.", "error");
+            }
+          }
+        }
+      );
+    } catch (error) {
+      console.error("No se pudo abrir el pago con tarjeta:", error);
+      mostrarEstadoPago(error.message || "No se pudo preparar el formulario de pago.", "error");
+      porId("pagar-con-tarjeta").disabled = !carrito.length;
+    }
+  }
+
+  async function cerrarPagoTarjeta() {
+    if (intentoPagoEnCurso) return;
+    await desmontarBrickTarjeta();
+    porId("zona-pago-tarjeta").hidden = true;
+    mostrarEstadoPago("");
+    porId("pagar-con-tarjeta").disabled = !carrito.length;
+  }
+
   function abrirCarrito() {
     porId("fondo-carrito").hidden = false;
     document.body.classList.add("carrito-abierto");
@@ -533,6 +653,8 @@
     if (evento.target === porId("fondo-carrito")) cerrarCarrito();
   });
   porId("enviar-pedido").addEventListener("click", enviarPedido);
+  porId("pagar-con-tarjeta").addEventListener("click", abrirPagoTarjeta);
+  porId("cancelar-pago-tarjeta").addEventListener("click", cerrarPagoTarjeta);
   document.addEventListener("keydown", evento => {
     if (evento.key === "Escape") cerrarCarrito();
   });
