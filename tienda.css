@@ -776,12 +776,36 @@ body.selector-producto-abierto{overflow:hidden}
   font-size:23px;
   font-weight:750;
 }
-.nota-compra-tienda .encabezado-carrito::after{
-  content:"Revisa los artículos antes de pagar";
+.nota-compra-tienda .encabezado-carrito::after{content:none;display:none;}
+.subtitulo-compra-tienda{
   display:block;
-  margin-left:auto;
+  margin:7px 0 4px;
   color:#64748b;
   font-size:12px;
+  line-height:1.4;
+  text-align:left;
+}
+@media(max-width:760px){
+  .nota-compra-tienda .encabezado-carrito{
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:space-between;
+    width:100%;
+    min-height:48px;
+  }
+  .nota-compra-tienda .encabezado-carrito h2{
+    flex:1 1 auto;
+    min-width:0;
+    margin:0;
+    white-space:nowrap;
+    text-align:left;
+  }
+  .nota-compra-tienda .encabezado-carrito #cerrar-carrito{
+    flex:0 0 42px;
+    margin-left:auto;
+  }
+  .subtitulo-compra-tienda{margin:2px 0 9px;padding:0 2px;text-align:left;}
 }
 .items-carrito{padding:14px 0;overflow:auto}
 .encabezados-nota-tienda,.fila-nota-tienda{
