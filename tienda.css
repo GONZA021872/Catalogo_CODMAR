@@ -1283,3 +1283,9 @@ body.selector-producto-abierto{overflow:hidden}
     line-height: 1;
   }
 }
+
+/* Presentación más limpia del área de pago CODMAR */
+.zona-pago-tarjeta{border:1px solid #d8e2eb;border-radius:16px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);box-shadow:0 8px 24px rgba(28,48,68,.07)}
+.zona-pago-tarjeta h3{font-size:19px;font-weight:700;letter-spacing:.1px;color:#20364b;margin-bottom:10px}
+#cardPaymentBrick_container{max-width:100%;margin:0 auto}
+@media(max-width:760px){.fondo-carrito.pago-movil-activo .zona-pago-tarjeta{border:0;border-radius:0;box-shadow:none;background:#fff}.zona-pago-tarjeta h3{font-size:20px;margin-bottom:12px}}
