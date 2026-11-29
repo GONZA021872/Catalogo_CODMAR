@@ -8,7 +8,7 @@
   <meta http-equiv="Expires" content="0">
   <meta name="theme-color" content="#ffffff">
   <title>Tienda en línea</title>
-  <link rel="stylesheet" href="tienda.css?v=41">
+  <link rel="stylesheet" href="tienda.css?v=42">
 </head>
 <body>
   <header class="encabezado-tienda" id="encabezado-tienda">
@@ -79,17 +79,29 @@
             <p class="carrito-vacio">Tu carrito está vacío.</p>
           </div>
           <div class="pie-carrito">
-            <p><span>TOTAL:</span><strong id="total-carrito">$0.00</strong></p>
+            <div class="total-compra-tienda">
+              <span>TOTAL A PAGAR</span>
+              <strong id="total-carrito">$0.00</strong>
+            </div>
             <button id="enviar-pedido" class="boton-pedido" type="button" disabled>Enviar pedido por WhatsApp</button>
-            <button id="pagar-con-tarjeta" class="boton-pago-tarjeta" type="button" disabled>Pagar con tarjeta</button>
-            <section id="zona-pago-tarjeta" class="zona-pago-tarjeta" hidden>
-              <h3>Pago seguro con tarjeta</h3>
-              <p>Los datos de tu tarjeta se capturan de forma segura mediante Mercado Pago.</p>
-              <div id="cardPaymentBrick_container"></div>
-              <p id="estado-pago-tarjeta" role="status" aria-live="polite"></p>
-              <button id="cancelar-pago-tarjeta" class="boton-cancelar-pago" type="button">Volver al carrito</button>
-            </section>
+            <button id="pagar-con-tarjeta" class="boton-pago-tarjeta" type="button" disabled>Continuar al pago con tarjeta</button>
           </div>
+        </section>
+        <aside class="panel-pago-tienda" aria-label="Formulario de pago">
+          <div id="introduccion-pago-tienda" class="introduccion-pago-tienda">
+            <div class="icono-pago-tienda" aria-hidden="true">🔒</div>
+            <h3>Pago seguro</h3>
+            <p>Revisa los productos y el total de tu compra. Cuando estés listo, pulsa <strong>Continuar al pago con tarjeta</strong>.</p>
+            <p class="nota-seguridad-pago">Los datos de tu tarjeta se capturan directamente en el formulario seguro de Mercado Pago.</p>
+          </div>
+          <section id="zona-pago-tarjeta" class="zona-pago-tarjeta" hidden>
+            <h3>Datos de pago</h3>
+            <p>Completa los datos del titular y de tu tarjeta.</p>
+            <div id="cardPaymentBrick_container"></div>
+            <p id="estado-pago-tarjeta" role="status" aria-live="polite"></p>
+            <button id="cancelar-pago-tarjeta" class="boton-cancelar-pago" type="button">Volver al resumen</button>
+          </section>
+        </aside>
         </section>
       </div>
     </section>
@@ -97,6 +109,6 @@
   <footer class="pie-tienda">Catálogo en línea</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="https://sdk.mercadopago.com/js/v2"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
-  <script src="tienda.js?v=44"></script>
+  <script src="tienda.js?v=45"></script>
 </body>
 </html>
