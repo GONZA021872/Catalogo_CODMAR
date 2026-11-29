@@ -494,7 +494,13 @@
   async function abrirPagoTarjeta() {
     if (!carrito.length || intentoPagoEnCurso || compraPagada) return;
     const zona = porId("zona-pago-tarjeta");
-    if (window.matchMedia("(max-width: 760px)").matches) porId("fondo-carrito").classList.add("pago-movil-activo");
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      porId("fondo-carrito").classList.add("pago-movil-activo");
+      // Agregar un paso al historial para que la flecha Atrás vuelva a Mi compra.
+      if (!history.state || history.state.codmarPago !== true) {
+        history.pushState({ ...(history.state || {}), codmarPago: true }, "", window.location.href);
+      }
+    }
     zona.hidden = false;
     porId("introduccion-pago-tienda").hidden = true;
     porId("cardPaymentBrick_container").hidden = false;
@@ -622,6 +628,7 @@
     await desmontarBrickTarjeta();
     porId("zona-pago-tarjeta").hidden = true;
     porId("introduccion-pago-tienda").hidden = false;
+    porId("fondo-carrito").classList.remove("pago-movil-activo");
     mostrarEstadoPago("");
     porId("pagar-con-tarjeta").disabled = !carrito.length;
   }
@@ -709,8 +716,12 @@
   porId("enviar-pedido").addEventListener("click", enviarPedido);
   porId("pagar-con-tarjeta").addEventListener("click", abrirPagoTarjeta);
   porId("cancelar-pago-tarjeta").addEventListener("click", () => {
-    if (window.matchMedia("(max-width: 760px)").matches) cerrarCarrito();
-    else cerrarPagoTarjeta();
+    const esMovil = window.matchMedia("(max-width: 760px)").matches;
+    cerrarPagoTarjeta();
+    if (esMovil && history.state && history.state.codmarPago === true) history.back();
+  });
+  window.addEventListener("popstate", () => {
+    if (porId("fondo-carrito").classList.contains("pago-movil-activo")) cerrarPagoTarjeta();
   });
   document.addEventListener("keydown", evento => {
     if (evento.key === "Escape") cerrarCarrito();
