@@ -722,3 +722,26 @@ body.selector-producto-abierto{overflow:hidden}
     overflow:auto;
   }
   }
+
+
+/* Pago con tarjeta integrado en CODMAR mediante Mercado Pago */
+.boton-pago-tarjeta{
+  display:block;width:100%;min-height:44px;margin-top:10px;padding:11px 14px;
+  border:0;border-radius:8px;background:#1684d6;color:#fff;font-weight:700;cursor:pointer
+}
+.boton-pago-tarjeta:disabled{opacity:.5;cursor:not-allowed}
+.zona-pago-tarjeta{width:100%;margin-top:18px;padding:18px;border:1px solid #dce5ec;border-radius:12px;background:#fff}
+.zona-pago-tarjeta[hidden]{display:none!important}
+.zona-pago-tarjeta h3{margin:0 0 8px;color:#263746;font-size:18px}
+.zona-pago-tarjeta>p{color:#64748b;font-size:13px;line-height:1.5}
+#estado-pago-tarjeta{font-weight:600}
+#estado-pago-tarjeta.error{color:#b42318}
+#estado-pago-tarjeta.exito{color:#067647}
+.boton-cancelar-pago{
+  min-height:38px;padding:8px 14px;border:1px solid #cbd5e1;border-radius:8px;
+  background:#fff;color:#34495e;cursor:pointer
+}
+@media(max-width:700px){
+  .zona-pago-tarjeta{padding:12px;margin-top:12px}
+  .zona-pago-tarjeta h3{font-size:16px}
+}
