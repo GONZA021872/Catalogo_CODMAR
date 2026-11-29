@@ -542,7 +542,20 @@
                 const { data, error } = await supabase.functions.invoke("codmar-mercadopago", {
                   body: solicitud
                 });
-                if (error) throw error;
+                if (error) {
+                  let detalle = "";
+                  try {
+                    const respuestaError = error.context?.clone
+                      ? await error.context.clone().json()
+                      : null;
+                    detalle = respuestaError?.error || respuestaError?.message || "";
+                  } catch (_) {
+                    // La respuesta puede no contener JSON legible.
+                  }
+                  console.error("Respuesta de Supabase al crear la orden:", error, detalle);
+                  throw new Error(detalle || "Supabase rechazó la solicitud (" +
+                    (error.context?.status || "sin código HTTP") + "). Revisa los datos e inténtalo nuevamente.");
+                }
                 if (!data || data.error) throw new Error(data?.error || "No se pudo iniciar el pago.");
 
                 let resultadoPago = data;
