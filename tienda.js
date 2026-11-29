@@ -521,6 +521,14 @@
         "cardPaymentBrick_container",
         {
           initialization: { amount: Number(total.toFixed(2)) },
+          customization: {
+            visual: {
+              texts: {
+                installmentsSectionTitle: "Opciones de pago",
+                selectInstallments: "Selecciona cómo quieres pagar"
+              }
+            }
+          },
           callbacks: {
             onReady: () => mostrarEstadoPago("Ingresa los datos de tu tarjeta para continuar."),
             onSubmit: (formData, additionalData) => new Promise(async (resolve, reject) => {
