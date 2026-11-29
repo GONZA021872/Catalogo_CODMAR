@@ -375,6 +375,7 @@
       id: producto.id,
       nombre: textoSeguro(producto.nombre),
       presentacion: textoSeguro(producto.presentacion),
+      imagen_url: textoSeguro(producto.imagen_url),
       precio: Number(producto.precio) || 0,
       cantidad: cantidadAgregar
     });
@@ -423,9 +424,25 @@
       cantidad.textContent = String(item.cantidad);
       cantidadColumna.append(cantidad);
 
-      const productoColumna = document.createElement("span");
+      const productoColumna = document.createElement("div");
       productoColumna.className = "producto-nota-tienda";
-      productoColumna.textContent = item.nombre + (item.presentacion ? " " + item.presentacion : "");
+      if (item.imagen_url) {
+        const miniatura = document.createElement("img");
+        miniatura.className = "miniatura-nota-tienda";
+        miniatura.src = item.imagen_url;
+        miniatura.alt = "";
+        miniatura.loading = "lazy";
+        miniatura.onerror = () => miniatura.remove();
+        productoColumna.appendChild(miniatura);
+      }
+      const datosProducto = document.createElement("span");
+      datosProducto.className = "datos-nota-tienda";
+      const nombreProducto = document.createElement("strong");
+      nombreProducto.textContent = item.nombre;
+      const presentacionProducto = document.createElement("small");
+      presentacionProducto.textContent = item.presentacion || "";
+      datosProducto.append(nombreProducto, presentacionProducto);
+      productoColumna.appendChild(datosProducto);
 
       const precioColumna = document.createElement("span");
       precioColumna.textContent = formatoPrecio.format(item.precio);
