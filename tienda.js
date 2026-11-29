@@ -494,6 +494,7 @@
   async function abrirPagoTarjeta() {
     if (!carrito.length || intentoPagoEnCurso || compraPagada) return;
     const zona = porId("zona-pago-tarjeta");
+    if (window.matchMedia("(max-width: 760px)").matches) porId("fondo-carrito").classList.add("pago-movil-activo");
     zona.hidden = false;
     porId("introduccion-pago-tienda").hidden = true;
     porId("cardPaymentBrick_container").hidden = false;
@@ -707,7 +708,10 @@
   });
   porId("enviar-pedido").addEventListener("click", enviarPedido);
   porId("pagar-con-tarjeta").addEventListener("click", abrirPagoTarjeta);
-  porId("cancelar-pago-tarjeta").addEventListener("click", cerrarPagoTarjeta);
+  porId("cancelar-pago-tarjeta").addEventListener("click", () => {
+    if (window.matchMedia("(max-width: 760px)").matches) cerrarCarrito();
+    else cerrarPagoTarjeta();
+  });
   document.addEventListener("keydown", evento => {
     if (evento.key === "Escape") cerrarCarrito();
   });
