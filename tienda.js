@@ -522,10 +522,14 @@
         {
           initialization: { amount: Number(total.toFixed(2)) },
           customization: {
+            paymentMethods: {
+              minInstallments: 1,
+              maxInstallments: 1
+            },
             visual: {
               texts: {
-                installmentsSectionTitle: "Opciones de pago",
-                selectInstallments: "Selecciona cómo quieres pagar"
+                installmentsSectionTitle: "Forma de pago",
+                selectInstallments: "Pago en una sola exhibición"
               }
             }
           },
