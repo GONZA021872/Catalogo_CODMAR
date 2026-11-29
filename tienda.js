@@ -526,13 +526,30 @@
                 if (error) throw error;
                 if (!data || data.error) throw new Error(data?.error || "No se pudo iniciar el pago.");
 
-                const estadoPago = String(data.status || "").toLowerCase();
-                const detallePago = String(data.status_detail || "").toLowerCase();
+                let resultadoPago = data;
+                let estadoPago = String(resultadoPago.status || "").toLowerCase();
+                let detallePago = String(resultadoPago.status_detail || "").toLowerCase();
+
+                // Consultar brevemente si Mercado Pago todavía está actualizando la orden.
+                for (let intento = 0; intento < 3 && !(
+                  estadoPago === "processed" && detallePago === "accredited"
+                ) && !["rejected", "failed", "cancelled"].includes(estadoPago); intento++) {
+                  await new Promise(resolve => window.setTimeout(resolve, 1800));
+                  const { data: actualizado, error: errorEstado } = await supabase.functions.invoke(
+                    "codmar-mercadopago",
+                    { body: { action: "status", order_id: resultadoPago.order_id } }
+                  );
+                  if (!errorEstado && actualizado && !actualizado.error) {
+                    resultadoPago = { ...resultadoPago, ...actualizado };
+                    estadoPago = String(resultadoPago.status || "").toLowerCase();
+                    detallePago = String(resultadoPago.status_detail || "").toLowerCase();
+                  }
+                }
+
                 if (estadoPago === "processed" && detallePago === "accredited") {
-                  mostrarEstadoPago("¡Pago aprobado! Tu compra quedó registrada. Número de orden: " + data.order_id, "exito");
+                  mostrarEstadoPago("¡Pago aprobado! Tu compra quedó registrada. Número de orden: " + resultadoPago.order_id, "exito");
                   carrito = [];
                   actualizarCarrito();
-                  await desmontarBrickTarjeta();
                 } else if (estadoPago === "rejected" || estadoPago === "failed") {
                   throw new Error("Mercado Pago no aprobó la operación. Puedes revisar los datos e intentar nuevamente.");
                 } else {
