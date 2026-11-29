@@ -477,6 +477,7 @@
     if (!carrito.length || intentoPagoEnCurso) return;
     const zona = porId("zona-pago-tarjeta");
     zona.hidden = false;
+    porId("introduccion-pago-tienda").hidden = true;
     porId("cardPaymentBrick_container").hidden = false;
     porId("pagar-con-tarjeta").disabled = true;
     mostrarEstadoPago("Preparando formulario seguro…");
@@ -587,6 +588,7 @@
     if (intentoPagoEnCurso) return;
     await desmontarBrickTarjeta();
     porId("zona-pago-tarjeta").hidden = true;
+    porId("introduccion-pago-tienda").hidden = false;
     mostrarEstadoPago("");
     porId("pagar-con-tarjeta").disabled = !carrito.length;
   }
