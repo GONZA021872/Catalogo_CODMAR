@@ -745,3 +745,216 @@ body.selector-producto-abierto{overflow:hidden}
   .zona-pago-tarjeta{padding:12px;margin-top:12px}
   .zona-pago-tarjeta h3{font-size:16px}
 }
+
+
+/* =====================================================
+   CHECKOUT CODMAR: RESUMEN DE COMPRA + PAGO EN DOS PANELES
+===================================================== */
+.panel-carrito{
+  width:min(1180px,96vw);
+  height:min(760px,calc(100vh - 36px));
+  max-height:calc(100vh - 36px);
+  overflow:hidden;
+}
+.distribucion-compra-tienda{
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);
+  gap:0;
+  width:100%;
+  height:100%;
+  min-height:0;
+  background:#fff;
+}
+.nota-compra-tienda{
+  height:100%;
+  min-height:0;
+  padding:26px;
+  border-right:1px solid #e5eaf0;
+}
+.nota-compra-tienda .encabezado-carrito h2{
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:23px;
+  font-weight:750;
+}
+.nota-compra-tienda .encabezado-carrito::after{
+  content:"Revisa los artículos antes de pagar";
+  display:block;
+  margin-left:auto;
+  color:#64748b;
+  font-size:12px;
+}
+.items-carrito{padding:14px 0;overflow:auto}
+.encabezados-nota-tienda,.fila-nota-tienda{
+  grid-template-columns:64px minmax(0,1fr) 82px 92px;
+  gap:10px;
+}
+.encabezados-nota-tienda{
+  position:sticky;
+  top:0;
+  z-index:1;
+  border-radius:7px;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:11px;
+}
+.fila-nota-tienda{min-height:76px;padding:12px 5px;font-size:13px}
+.fila-nota-tienda>span{font-variant-numeric:tabular-nums}
+.cantidad-nota-tienda{font-size:14px}
+.producto-nota-tienda{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  text-align:left;
+}
+.miniatura-nota-tienda{
+  flex:0 0 54px;
+  width:54px;
+  height:54px;
+  object-fit:contain;
+  border:1px solid #edf0f2;
+  border-radius:7px;
+  background:#fff;
+}
+.datos-nota-tienda{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.datos-nota-tienda strong{color:#263746;font-size:12px;line-height:1.35}
+.datos-nota-tienda small{color:#64748b;font-size:11px;line-height:1.3}
+.nota-compra-tienda .pie-carrito{
+  padding:16px 0 0;
+}
+.total-compra-tienda{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:14px;
+  padding:13px 15px;
+  border:1px solid #dce5ec;
+  border-radius:9px;
+  background:#f8fafc;
+  color:#34495e;
+  font-size:13px;
+  font-weight:700;
+}
+.total-compra-tienda strong{
+  color:#142b42;
+  font-size:23px;
+  font-variant-numeric:tabular-nums;
+}
+.panel-pago-tienda{
+  min-width:0;
+  min-height:0;
+  height:100%;
+  padding:28px;
+  overflow-y:auto;
+  background:#fbfcfd;
+}
+.introduccion-pago-tienda{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  min-height:100%;
+  max-width:390px;
+  margin:0 auto;
+  color:#34495e;
+}
+.introduccion-pago-tienda[hidden]{display:none!important}
+.icono-pago-tienda{
+  display:grid;
+  place-items:center;
+  width:58px;
+  height:58px;
+  margin-bottom:18px;
+  border-radius:16px;
+  background:#e8f4fb;
+  font-size:26px;
+}
+.introduccion-pago-tienda h3,.zona-pago-tarjeta h3{
+  margin:0 0 10px;
+  color:#1f3348;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:21px;
+}
+.introduccion-pago-tienda p,.zona-pago-tarjeta>p{
+  color:#64748b;
+  font-size:13px;
+  line-height:1.6;
+}
+.nota-seguridad-pago{
+  margin-top:18px;
+  padding:12px;
+  border-left:3px solid #1684d6;
+  border-radius:5px;
+  background:#f0f7fc;
+}
+.zona-pago-tarjeta{
+  width:100%;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.zona-pago-tarjeta[hidden]{display:none!important}
+#cardPaymentBrick_container{width:100%;min-width:0}
+#estado-pago-tarjeta{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .panel-carrito{
+    width:100%;
+    height:100%;
+    max-height:none;
+    overflow-y:auto;
+    overflow-x:hidden;
+  }
+  .distribucion-compra-tienda{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto;
+    height:auto;
+    min-height:100%;
+    overflow:visible;
+  }
+  .nota-compra-tienda{
+    order:1;
+    width:100%;
+    height:auto;
+    min-height:0;
+    max-height:none;
+    padding:17px 14px;
+    border-right:0;
+    border-bottom:1px solid #e5eaf0;
+  }
+  .nota-compra-tienda .items-carrito{
+    flex:0 1 auto;
+    min-height:100px;
+    max-height:38vh;
+    overflow:auto;
+  }
+  .panel-pago-tienda{
+    order:2;
+    width:100%;
+    height:auto;
+    min-height:250px;
+    padding:22px 16px 30px;
+    overflow:visible;
+  }
+  .introduccion-pago-tienda{min-height:220px}
+  .encabezados-nota-tienda,.fila-nota-tienda{
+    grid-template-columns:48px minmax(0,1fr) 62px 72px;
+    gap:5px;
+    padding-left:2px;
+    padding-right:2px;
+  }
+  .encabezados-nota-tienda{font-size:9px}
+  .fila-nota-tienda{font-size:10px}
+  .miniatura-nota-tienda{flex-basis:42px;width:42px;height:42px}
+  .datos-nota-tienda strong{font-size:11px}
+  .datos-nota-tienda small{font-size:10px}
+  .total-compra-tienda strong{font-size:20px}
+}
