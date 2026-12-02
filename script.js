@@ -5439,16 +5439,17 @@ aceptarCarrito.addEventListener(
 
 
 
-        const { error } = await clienteSupabase
+        const { data: filasCarrito, error } = await clienteSupabase
             .from("configuracion_inicio")
             .update(datosCarrito)
-            .eq("cliente_id", clienteId);
+            .eq("cliente_id", clienteId)
+            .select("cliente_id");
 
-        if (error) {
+        if (error || !filasCarrito || filasCarrito.length === 0) {
 
             console.error(
                 "Error al guardar configuración del carrito:",
-                error
+                error || "No se encontró la configuración de este negocio."
             );
 
             alert(
@@ -5510,7 +5511,11 @@ aceptarBuscador.addEventListener(
 
         /* PREPARAR DATOS DEL DISPOSITIVO ACTUAL */
 
-        const datosBuscador = esMovilBuscador
+        const datosBuscador = {
+            // La casilla de visibilidad también debe persistirse para que Tienda
+            // reciba el mismo estado que Administración.
+            mostrar_buscador: mostrarBuscador.checked,
+            ...(esMovilBuscador
             ? {
                 ajuste_buscador_x_movil:
                     ajusteBuscadorX,
@@ -5536,7 +5541,8 @@ aceptarBuscador.addEventListener(
 
                 alto_buscador_escritorio:
                     altoBuscadorSeleccionado
-            };
+            })
+        };
 
 
         /* GUARDAR EN SUPABASE */
