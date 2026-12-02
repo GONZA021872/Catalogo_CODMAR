@@ -3388,7 +3388,7 @@ function mostrarCategorias() {
 const archivo = document.createElement("input");
 archivo.type = "file";
 archivo.accept = "image/*";
-archivo.capture = "environment";
+// Sin atributo capture: permite abrir el selector del teléfono para elegir Cámara, Fotos/Galería o Archivos.
 archivo.className = "input-fotografia-oculto";
 archivo.style.display = "none";
 
@@ -3402,7 +3402,7 @@ filaFotografia.className = "fila-fotografia-producto";
 
 const botonSeleccionarFoto = document.createElement("button");
 botonSeleccionarFoto.type = "button";
-botonSeleccionarFoto.textContent = "SELECCIONAR ARCHIVO";
+botonSeleccionarFoto.textContent = "ELEGIR FOTO / GALERÍA";
 
 botonSeleccionarFoto.className =
     "boton-seleccionar-fotografia";
