@@ -4303,3 +4303,97 @@ transform: translateY(-25px);
   flex:0 0 auto;
   white-space:nowrap;
 }
+
+
+/* PEDIDOS EN ADMINISTRACIÓN */
+.opcion-menu-pedidos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.contador-pedidos {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+.contador-pedidos[hidden] { display: none; }
+.contador-pedidos-rojo { background: #d93025; }
+.contador-pedidos-naranja { background: #e58a18; }
+
+.ventana-pedidos-codmar {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    background: rgba(0,0,0,.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+}
+.ventana-pedidos-codmar[hidden] { display: none; }
+.contenido-ventana-pedidos {
+    width: min(620px, 100%);
+    max-height: 88vh;
+    overflow: auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.22);
+}
+.encabezado-ventana-pedidos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+.encabezado-ventana-pedidos h2 { margin: 0; font-size: 20px; }
+#cerrar-ventana-pedidos {
+    border: 0;
+    background: transparent;
+    font-size: 30px;
+    cursor: pointer;
+}
+.tarjeta-pedido-recibido {
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    padding: 13px;
+    margin: 12px 0;
+}
+.encabezado-tarjeta-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+}
+.encabezado-tarjeta-pedido span { color: #666; font-size: 12px; }
+.tarjeta-pedido-recibido ul { padding-left: 20px; }
+.tarjeta-pedido-recibido li { margin: 5px 0; }
+.total-pedido-recibido { font-weight: 700; }
+.estado-pedido-confirmado { color: #167447; font-weight: 700; }
+.pedido-revisado { color: #666; font-size: 13px; }
+.tarjeta-pedido-recibido button,
+.acciones-ventana-pedidos button {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    background: #168f87;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+.tarjeta-pedido-recibido button:disabled { opacity: .6; }
+.acciones-ventana-pedidos { display: flex; justify-content: flex-end; margin-top: 12px; }
+@media (max-width: 600px) {
+    .contenido-ventana-pedidos { padding: 14px; }
+    .encabezado-tarjeta-pedido { flex-direction: column; }
+}
