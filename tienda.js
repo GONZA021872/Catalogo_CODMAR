@@ -798,6 +798,9 @@
     } catch (error) {
       console.error("No se pudo iniciar la tienda CODMAR:", error);
       mostrarEstado("No se pudo conectar con la tienda CODMAR.", "error");
+    } finally {
+      // Mostrar encabezado, buscador, carrito y catálogo juntos, ya con su configuración aplicada.
+      document.body.classList.remove("tienda-cargando");
     }
   }
   iniciar();
