@@ -235,7 +235,7 @@
       encabezado.style.setProperty("background-color", color, "important");
     }
     const metaColor = document.querySelector('meta[name="theme-color"]');
-    if (metaColor) metaColor.setAttribute("content", color);
+    // Mantener blanca la barra del navegador, igual que en Administración.
 
     buscadorEl.hidden = config.mostrar_buscador === false;
     buscadorEl.style.display = config.mostrar_buscador === false ? "none" : "flex";
