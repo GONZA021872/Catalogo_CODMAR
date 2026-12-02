@@ -1289,3 +1289,11 @@ body.selector-producto-abierto{overflow:hidden}
 .zona-pago-tarjeta h3{font-size:19px;font-weight:700;letter-spacing:.1px;color:#20364b;margin-bottom:10px}
 #cardPaymentBrick_container{max-width:100%;margin:0 auto}
 @media(max-width:760px){.fondo-carrito.pago-movil-activo .zona-pago-tarjeta{border:0;border-radius:0;box-shadow:none;background:#fff}.zona-pago-tarjeta h3{font-size:20px;margin-bottom:12px}}
+
+/* Ajuste móvil: el nombre comercial queda en la misma franja superior visible que en Administración. */
+@media (max-width: 768px) {
+  #nombre-tienda {
+    top: calc(50% + 20px);
+    z-index: 2;
+  }
+}
