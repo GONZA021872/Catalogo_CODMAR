@@ -1292,17 +1292,25 @@ body.selector-producto-abierto{overflow:hidden}
 
 
 
-/* ENCABEZADO MÓVIL: permanece en el flujo y se fija al llegar al borde superior.
-   Se usa sticky en vez de fixed para evitar el desplazamiento observado en Android. */
+/* MÓVIL: el catálogo tiene su propio desplazamiento.
+   El encabezado queda fuera del área que se desliza, siempre visible. */
 @media screen and (max-width: 700px) {
-  body { padding-top: 0 !important; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden !important;
+  }
+  body {
+    position: relative !important;
+    padding: 0 !important;
+  }
   header#encabezado-tienda.encabezado-tienda {
-    position: -webkit-sticky !important;
-    position: sticky !important;
+    position: fixed !important;
     top: 0 !important;
-    left: auto !important;
-    right: auto !important;
+    right: 0 !important;
     bottom: auto !important;
+    left: 0 !important;
     display: block !important;
     width: 100% !important;
     height: 101px !important;
@@ -1312,6 +1320,23 @@ body.selector-producto-abierto{overflow:hidden}
     z-index: 4000 !important;
     transform: none !important;
     isolation: isolate;
+  }
+  main.contenido-tienda {
+    position: fixed !important;
+    top: 101px !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 16px 12px 92px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    z-index: 1 !important;
   }
   #logo-tienda:not([hidden]) {
     position: absolute !important;
@@ -1362,5 +1387,12 @@ body.selector-producto-abierto{overflow:hidden}
     z-index: 4001 !important;
     transform: translate(var(--ajuste-carrito-x, 0px), var(--ajuste-carrito-y, 0px)) !important;
   }
-  .contenido-tienda { position: relative; z-index: 1; }
+  .barra-inicio-inferior {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 3500 !important;
+  }
+  .pie-tienda { display: none; }
 }
