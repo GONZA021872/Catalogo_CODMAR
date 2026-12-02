@@ -726,7 +726,6 @@
       reiniciarCatalogo();
     }, 250);
   });
-  categoriasEl.querySelector('[data-categoria=""]').addEventListener("click", () => seleccionarCategoria(""));
   porId("abrir-carrito").addEventListener("click", abrirCarrito);
   porId("cerrar-carrito").addEventListener("click", cerrarCarrito);
   porId("fondo-carrito").addEventListener("click", evento => {
