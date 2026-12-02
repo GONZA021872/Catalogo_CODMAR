@@ -1445,8 +1445,9 @@ body.selector-producto-abierto{overflow:hidden}
     left: calc(30px + var(--ajuste-buscador-x, 0px)) !important;
     right: auto !important;
     top: calc(50px + var(--ajuste-buscador-y, 0px)) !important;
-    width: var(--buscador-ancho, 200px) !important;
-    max-width: none !important;
+    /* Reserva espacio real para el carrito a la derecha en pantallas pequeñas. */
+    width: min(var(--buscador-ancho, 200px), calc(100vw - 202px)) !important;
+    max-width: calc(100vw - 202px) !important;
     height: var(--buscador-alto, 25px) !important;
     min-height: 0 !important;
     margin-left: 80px !important;
