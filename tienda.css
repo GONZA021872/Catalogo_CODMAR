@@ -1453,7 +1453,8 @@ body.selector-producto-abierto{overflow:hidden}
     height: var(--buscador-alto, 25px) !important;
     min-height: 0 !important;
     padding: 0 8px !important;
-    transform: none !important;
+    /* Igual que Administración: conserva el mismo desplazamiento adicional por transform. */
+    transform: translate(var(--ajuste-buscador-x, 0px), calc(-50% + var(--ajuste-buscador-y, 0px))) !important;
     box-sizing: border-box !important;
     z-index: 4000 !important;
   }
