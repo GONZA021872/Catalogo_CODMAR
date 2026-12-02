@@ -1285,6 +1285,203 @@ function detenerMovimientoLogotipo() {
         campoNombreCategoria.placeholder = esNegocioCodmar ? "Ej. Medicamentos" : "";
     }
 
+    // PEDIDOS: notificación de pagos confirmados por Mercado Pago.
+    const botonPedidosRecibidos = document.getElementById("boton-pedidos-recibidos");
+    const botonPedidosPorCobrar = document.getElementById("boton-pedidos-por-cobrar");
+    const contadorPedidosRecibidos = document.getElementById("contador-pedidos-recibidos");
+
+    const ventanaPedidos = document.createElement("div");
+    ventanaPedidos.id = "ventana-pedidos-codmar";
+    ventanaPedidos.className = "ventana-pedidos-codmar";
+    ventanaPedidos.hidden = true;
+    ventanaPedidos.innerHTML = `
+        <div class="contenido-ventana-pedidos">
+            <div class="encabezado-ventana-pedidos">
+                <h2 id="titulo-ventana-pedidos">Pedidos recibidos</h2>
+                <button type="button" id="cerrar-ventana-pedidos" aria-label="Cerrar">×</button>
+            </div>
+            <div id="contenido-lista-pedidos" class="contenido-lista-pedidos">
+                <p>Cargando pedidos...</p>
+            </div>
+            <div class="acciones-ventana-pedidos">
+                <button type="button" id="actualizar-lista-pedidos">ACTUALIZAR</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(ventanaPedidos);
+
+    const tituloVentanaPedidos = ventanaPedidos.querySelector("#titulo-ventana-pedidos");
+    const contenidoListaPedidos = ventanaPedidos.querySelector("#contenido-lista-pedidos");
+    const cerrarVentanaPedidos = ventanaPedidos.querySelector("#cerrar-ventana-pedidos");
+    const actualizarListaPedidos = ventanaPedidos.querySelector("#actualizar-lista-pedidos");
+
+    function crearElementoPedido(etiqueta, texto, clase) {
+        const elemento = document.createElement(etiqueta);
+        if (clase) elemento.className = clase;
+        elemento.textContent = texto;
+        return elemento;
+    }
+
+    async function consultarPedidosRecibidos(mostrarLista = false) {
+        try {
+            const { data: sesionPedidos } = await clienteSupabase.auth.getSession();
+            const tokenPedidos = sesionPedidos?.session?.access_token;
+            if (!tokenPedidos) throw new Error("Tu sesión expiró. Inicia sesión nuevamente.");
+
+            const { data, error } = await clienteSupabase.functions.invoke(
+                "codmar-mercadopago",
+                {
+                    body: { action: "admin_orders" },
+                    headers: { Authorization: "Bearer " + tokenPedidos }
+                }
+            );
+            if (error) throw error;
+            if (data?.error) throw new Error(data.error);
+
+            const cantidadPendiente = Number(data?.unread_count || 0);
+            if (contadorPedidosRecibidos) {
+                contadorPedidosRecibidos.textContent = String(cantidadPendiente);
+                contadorPedidosRecibidos.hidden = cantidadPendiente < 1;
+            }
+
+            if (mostrarLista) dibujarListaPedidosRecibidos(data?.orders || []);
+            return data;
+        } catch (error) {
+            console.error("Error al consultar pedidos recibidos:", error);
+            if (mostrarLista) {
+                contenidoListaPedidos.replaceChildren(
+                    crearElementoPedido("p", error.message || "No se pudieron cargar los pedidos.")
+                );
+            }
+            return null;
+        }
+    }
+
+    function dibujarListaPedidosRecibidos(pedidos) {
+        contenidoListaPedidos.replaceChildren();
+        if (!pedidos.length) {
+            contenidoListaPedidos.appendChild(
+                crearElementoPedido("p", "Todavía no hay pedidos pagados pendientes de revisión.")
+            );
+            return;
+        }
+
+        pedidos.forEach((pedido) => {
+            const tarjeta = document.createElement("article");
+            tarjeta.className = "tarjeta-pedido-recibido";
+
+            const encabezado = document.createElement("div");
+            encabezado.className = "encabezado-tarjeta-pedido";
+            encabezado.appendChild(crearElementoPedido(
+                "strong",
+                "Pedido " + String(pedido.external_reference || pedido.id).slice(-8).toUpperCase()
+            ));
+            encabezado.appendChild(crearElementoPedido(
+                "span",
+                new Date(pedido.created_at).toLocaleString("es-MX")
+            ));
+            tarjeta.appendChild(encabezado);
+
+            const listaArticulos = document.createElement("ul");
+            (Array.isArray(pedido.items) ? pedido.items : []).forEach((articulo) => {
+                const cantidad = Number(articulo.quantity || 0);
+                const nombre = String(articulo.title || "Producto");
+                const precioLinea = Number(articulo.subtotal || 0);
+                listaArticulos.appendChild(crearElementoPedido(
+                    "li",
+                    cantidad + " × " + nombre + " · " +
+                    precioLinea.toLocaleString("es-MX", { style: "currency", currency: "MXN" })
+                ));
+            });
+            tarjeta.appendChild(listaArticulos);
+
+            tarjeta.appendChild(crearElementoPedido(
+                "p",
+                "Total pagado: " + Number(pedido.total_amount || 0).toLocaleString(
+                    "es-MX", { style: "currency", currency: "MXN" }
+                ),
+                "total-pedido-recibido"
+            ));
+            if (pedido.payer_email) {
+                tarjeta.appendChild(crearElementoPedido("p", "Correo: " + pedido.payer_email));
+            }
+            tarjeta.appendChild(crearElementoPedido(
+                "p",
+                "Estado: PAGADO Y CONFIRMADO",
+                "estado-pedido-confirmado"
+            ));
+
+            if (!pedido.admin_revisado_at) {
+                const botonRevisado = crearElementoPedido("button", "MARCAR COMO REVISADO");
+                botonRevisado.type = "button";
+                botonRevisado.addEventListener("click", async () => {
+                    botonRevisado.disabled = true;
+                    try {
+                        const { data: sesionActual } = await clienteSupabase.auth.getSession();
+                        const tokenActual = sesionActual?.session?.access_token;
+                        const { data, error } = await clienteSupabase.functions.invoke(
+                            "codmar-mercadopago",
+                            {
+                                body: {
+                                    action: "admin_mark_order_reviewed",
+                                    order_id: pedido.id
+                                },
+                                headers: { Authorization: "Bearer " + tokenActual }
+                            }
+                        );
+                        if (error) throw error;
+                        if (data?.error) throw new Error(data.error);
+                        await consultarPedidosRecibidos(true);
+                    } catch (error) {
+                        console.error("No se pudo marcar el pedido:", error);
+                        botonRevisado.disabled = false;
+                        alert(error.message || "No se pudo actualizar el pedido.");
+                    }
+                });
+                tarjeta.appendChild(botonRevisado);
+            } else {
+                tarjeta.appendChild(crearElementoPedido("p", "Revisado", "pedido-revisado"));
+            }
+
+            contenidoListaPedidos.appendChild(tarjeta);
+        });
+    }
+
+    function abrirVentanaPedidosRecibidos() {
+        document.getElementById("panel-menu")?.classList.remove("menu-abierto");
+        tituloVentanaPedidos.textContent = "Pedidos recibidos";
+        ventanaPedidos.hidden = false;
+        contenidoListaPedidos.replaceChildren(crearElementoPedido("p", "Cargando pedidos..."));
+        consultarPedidosRecibidos(true);
+    }
+
+    function abrirVentanaPedidosPorCobrar() {
+        document.getElementById("panel-menu")?.classList.remove("menu-abierto");
+        tituloVentanaPedidos.textContent = "Pedidos por cobrar";
+        ventanaPedidos.hidden = false;
+        contenidoListaPedidos.replaceChildren(
+            crearElementoPedido(
+                "p",
+                "Este apartado ya está preparado. Para recibir pedidos por cobrar, falta habilitar primero la opción de pago en efectivo en la tienda pública."
+            )
+        );
+    }
+
+    botonPedidosRecibidos?.addEventListener("click", abrirVentanaPedidosRecibidos);
+    botonPedidosPorCobrar?.addEventListener("click", abrirVentanaPedidosPorCobrar);
+    cerrarVentanaPedidos?.addEventListener("click", () => { ventanaPedidos.hidden = true; });
+    ventanaPedidos.addEventListener("click", (evento) => {
+        if (evento.target === ventanaPedidos) ventanaPedidos.hidden = true;
+    });
+    actualizarListaPedidos?.addEventListener("click", () => {
+        if (tituloVentanaPedidos.textContent === "Pedidos recibidos") {
+            consultarPedidosRecibidos(true);
+        }
+    });
+
+    consultarPedidosRecibidos(false);
+    window.setInterval(() => consultarPedidosRecibidos(false), 60000);
+
     const enlaceTiendaNegocio = document.getElementById("boton-abrir-tienda");
     if (datosNegocioActual?.slug && enlaceTiendaNegocio) {
         enlaceTiendaNegocio.href = "tienda.html?negocio=" + encodeURIComponent(datosNegocioActual.slug);
