@@ -3097,6 +3097,27 @@ function aplicarTipoCarrito() {
 
 aplicarTipoCarrito();
 
+// La vista previa de Administración debe reflejar inmediatamente
+// las casillas de visibilidad que después se guardan para Tienda.
+if (botonCarrito) {
+    botonCarrito.classList.toggle("oculto", !mostrarCarrito.checked);
+}
+if (buscador) {
+    buscador.classList.toggle("oculto", !mostrarBuscador.checked);
+}
+mostrarCarrito?.addEventListener("change", () => {
+    botonCarrito?.classList.toggle("oculto", !mostrarCarrito.checked);
+});
+mostrarBuscador?.addEventListener("change", () => {
+    buscador?.classList.toggle("oculto", !mostrarBuscador.checked);
+});
+mostrarLogotipo?.addEventListener("change", () => {
+    document.getElementById("logotipo-franja")?.classList.toggle("oculto", !mostrarLogotipo.checked);
+});
+mostrarNombreComercial?.addEventListener("change", () => {
+    document.getElementById("nombre-comercial-encabezado")?.classList.toggle("oculto", !mostrarNombreComercial.checked);
+});
+
 
 /* ================================================= */
 /*                  MOSTRAR LOGOTIPO                  */
