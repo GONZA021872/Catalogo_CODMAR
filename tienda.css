@@ -1396,3 +1396,76 @@ body.selector-producto-abierto{overflow:hidden}
   }
   .pie-tienda { display: none; }
 }
+
+
+/* SINCRONIZACIÓN VISUAL: usar las mismas posiciones base que Administración. */
+#nombre-tienda[hidden],
+#logo-tienda[hidden],
+.busqueda-tienda[hidden],
+.boton-carrito-tienda[hidden] {
+  display: none !important;
+}
+
+#nombre-tienda {
+  max-width: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+}
+
+@media (max-width: 768px) {
+  /* Logotipo: misma posición, tamaño y desplazamiento que Administración móvil. */
+  #logo-tienda:not([hidden]) {
+    position: absolute !important;
+    left: 10px !important;
+    right: auto !important;
+    top: 25px !important;
+    width: auto !important;
+    height: 50px !important;
+    max-width: none !important;
+    max-height: 50px !important;
+    transform: translate(var(--ajuste-logotipo-x, 0px), var(--ajuste-logotipo-y, 0px)) !important;
+  }
+
+  /* Nombre: mismo anclaje central y límites móviles que Administración. */
+  #nombre-tienda:not([hidden]) {
+    left: 50% !important;
+    top: 50% !important;
+    max-width: 55% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    transform: translate(calc(-50% + var(--ajuste-x, 0px)), calc(-50% + var(--ajuste-y, 0px))) !important;
+  }
+
+  /* Buscador: Administración usa posición relativa, 30px + ajuste X,
+     y 50px + ajuste Y. Se conserva el ancho y alto guardados por dispositivo. */
+  .busqueda-tienda:not([hidden]) {
+    position: relative !important;
+    left: calc(30px + var(--ajuste-buscador-x, 0px)) !important;
+    right: auto !important;
+    top: calc(50px + var(--ajuste-buscador-y, 0px)) !important;
+    width: var(--buscador-ancho, 200px) !important;
+    max-width: none !important;
+    height: var(--buscador-alto, 25px) !important;
+    min-height: 0 !important;
+    margin-left: 80px !important;
+    padding: 0 8px !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Carrito: mismo anclaje fijo de Administración móvil. */
+  .boton-carrito-tienda:not([hidden]) {
+    position: fixed !important;
+    top: 50px !important;
+    right: 20px !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 46px !important;
+    height: 40px !important;
+    margin: 0 !important;
+    transform: translate(var(--ajuste-carrito-x, 0px), var(--ajuste-carrito-y, 0px)) !important;
+    z-index: 4001 !important;
+  }
+}
