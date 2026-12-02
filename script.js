@@ -3112,10 +3112,31 @@ mostrarBuscador?.addEventListener("change", () => {
     buscador?.classList.toggle("oculto", !mostrarBuscador.checked);
 });
 mostrarLogotipo?.addEventListener("change", () => {
-    document.getElementById("logotipo-franja")?.classList.toggle("oculto", !mostrarLogotipo.checked);
+    let imagen = document.getElementById("logotipo-franja");
+    if (mostrarLogotipo.checked && !imagen && logotipoUrl) {
+        imagen = document.createElement("img");
+        imagen.id = "logotipo-franja";
+        imagen.src = logotipoUrl;
+        franjaSuperior.appendChild(imagen);
+        aplicarAjusteLogotipo();
+    }
+    imagen?.classList.toggle("oculto", !mostrarLogotipo.checked);
 });
 mostrarNombreComercial?.addEventListener("change", () => {
-    document.getElementById("nombre-comercial-encabezado")?.classList.toggle("oculto", !mostrarNombreComercial.checked);
+    let nombre = document.getElementById("nombre-comercial-encabezado");
+    if (mostrarNombreComercial.checked && !nombre) {
+        const textoNombre = window.innerWidth <= 768
+            ? nombreComercialMovil
+            : nombreComercialEscritorio;
+        if (textoNombre) {
+            nombre = document.createElement("div");
+            nombre.id = "nombre-comercial-encabezado";
+            nombre.textContent = textoNombre;
+            franjaSuperior.appendChild(nombre);
+            aplicarAjusteNombreComercial();
+        }
+    }
+    nombre?.classList.toggle("oculto", !mostrarNombreComercial.checked);
 });
 
 
