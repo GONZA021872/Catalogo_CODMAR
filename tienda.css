@@ -1441,20 +1441,23 @@ body.selector-producto-abierto{overflow:hidden}
   /* Buscador: Administración usa posición relativa, 30px + ajuste X,
      y 50px + ajuste Y. Se conserva el ancho y alto guardados por dispositivo. */
   .busqueda-tienda:not([hidden]) {
-    position: relative !important;
-    left: calc(30px + var(--ajuste-buscador-x, 0px)) !important;
+    /* En Tienda no existe el botón de menú que ocupa el lado izquierdo
+       de Administración: el buscador inicia a la izquierda y deja libre
+       el espacio del carrito, conservando las medidas configuradas. */
+    position: absolute !important;
+    left: calc(12px + var(--ajuste-buscador-x, 0px)) !important;
     right: auto !important;
     top: calc(50px + var(--ajuste-buscador-y, 0px)) !important;
-    /* Igualar exactamente el ancho configurado en Administración. */
     width: var(--buscador-ancho, 200px) !important;
     min-width: var(--buscador-ancho, 200px) !important;
     max-width: none !important;
     height: var(--buscador-alto, 25px) !important;
     min-height: 0 !important;
-    margin-left: 80px !important;
+    margin: 0 !important;
     padding: 0 8px !important;
     transform: none !important;
     box-sizing: border-box !important;
+    z-index: 4000 !important;
   }
 
   /* Carrito: mismo anclaje fijo de Administración móvil. */
