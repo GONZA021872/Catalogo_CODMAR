@@ -1438,14 +1438,13 @@ body.selector-producto-abierto{overflow:hidden}
     transform: translate(calc(-50% + var(--ajuste-x, 0px)), calc(-50% + var(--ajuste-y, 0px))) !important;
   }
 
-  /* Buscador: Administración usa posición relativa, 30px + ajuste X,
-     y 50px + ajuste Y. Se conserva el ancho y alto guardados por dispositivo. */
+  /* Buscador: misma referencia, posición y desplazamiento que Administración. */
   .busqueda-tienda:not([hidden]) {
-    /* En Tienda no existe el botón de menú que ocupa el lado izquierdo
-       de Administración: el buscador inicia a la izquierda y deja libre
-       el espacio del carrito, conservando las medidas configuradas. */
-    position: absolute !important;
-    left: calc(12px + var(--ajuste-buscador-x, 0px)) !important;
+    position: relative !important;
+    display: flex !important;
+    margin-left: 80px !important;
+    margin-right: 0 !important;
+    left: calc(30px + var(--ajuste-buscador-x, 0px)) !important;
     right: auto !important;
     top: calc(50px + var(--ajuste-buscador-y, 0px)) !important;
     width: var(--buscador-ancho, 200px) !important;
@@ -1453,7 +1452,6 @@ body.selector-producto-abierto{overflow:hidden}
     max-width: none !important;
     height: var(--buscador-alto, 25px) !important;
     min-height: 0 !important;
-    margin: 0 !important;
     padding: 0 8px !important;
     transform: none !important;
     box-sizing: border-box !important;
