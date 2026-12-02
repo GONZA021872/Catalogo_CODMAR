@@ -205,6 +205,11 @@
     const logoUrl = (movil
       ? (config.logotipo_url_movil || config.logotipo_url_escritorio)
       : (config.logotipo_url_escritorio || config.logotipo_url_movil)) || config.logotipo_url || "";
+    const posicionLogo = movil
+      ? (config.posicion_logotipo_movil || config.posicion_logotipo)
+      : (config.posicion_logotipo_escritorio || config.posicion_logotipo);
+    logo.dataset.posicion = ["izquierda", "centro", "derecha"].includes(posicionLogo)
+      ? posicionLogo : "centro";
     const mostrarLogo = config.mostrar_logotipo !== false && Boolean(logoUrl);
     if (mostrarLogo) {
       if (logo.src !== logoUrl) logo.src = logoUrl;
