@@ -1490,3 +1490,10 @@ body:not(.tienda-cargando) .contenido-tienda {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+
+/* Durante la carga inicial, ocultar por completo el encabezado.
+   display:none evita que el contador rojo se muestre por sus reglas propias. */
+body.tienda-cargando header#encabezado-tienda {
+  display: none !important;
+}
