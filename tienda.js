@@ -885,7 +885,7 @@
     }
     const palabras = texto
       .replace(/[,%()*]/g, " ")
-      .split(/\\s+/)
+      .split(/\s+/)
       .map(p => p.trim())
       .filter(p => p.length >= 2);
     if (!palabras.length) {
