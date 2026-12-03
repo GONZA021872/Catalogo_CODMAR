@@ -85,6 +85,15 @@
             </div>
             <button id="enviar-pedido" class="boton-pedido" type="button" disabled>Enviar pedido por WhatsApp</button>
             <button id="pagar-con-tarjeta" class="boton-pago-tarjeta" type="button" disabled>Continuar al pago con tarjeta</button>
+            <button id="mostrar-pedido-efectivo" class="boton-pedido-efectivo" type="button" disabled>Pedir y pagar en efectivo</button>
+            <div id="formulario-pedido-efectivo" class="formulario-pedido-efectivo" hidden>
+              <label for="nombre-pedido-efectivo">Nombre de quien recibe</label>
+              <input id="nombre-pedido-efectivo" type="text" maxlength="80" autocomplete="name" placeholder="Tu nombre">
+              <label for="telefono-pedido-efectivo">Teléfono de contacto</label>
+              <input id="telefono-pedido-efectivo" type="tel" maxlength="18" inputmode="tel" autocomplete="tel" placeholder="10 dígitos">
+              <button id="confirmar-pedido-efectivo" class="boton-pedido" type="button">Confirmar pedido en efectivo</button>
+              <p id="estado-pedido-efectivo" role="status" aria-live="polite"></p>
+            </div>
           </div>
         </section>
         <aside class="panel-pago-tienda" aria-label="Formulario de pago">
@@ -106,6 +115,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://sdk.mercadopago.com/js/v2"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
-  <script src="tienda.js?v=20261202-sin-boton-todos"></script>
+  <script src="tienda.js?v=20261202-pedidos-efectivo-1"></script>
 </body>
 </html>
