@@ -2045,9 +2045,13 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             .eq("cliente_id", clienteId)
             .eq("activo", true);
 
-        consultaCatalogo = opcionAdministracionSeleccionada
-            ? consultaCatalogo.ilike("categoria", opcionAdministracionSeleccionada.valores[0])
-            : consultaCatalogo.eq("categoria", "");
+        // Al buscar, no limitar por la categoría seleccionada: buscar en todo el catálogo activo.
+        // Sin término de búsqueda se conserva el filtro normal por categoría.
+        if (!terminoBusquedaCatalogo) {
+            consultaCatalogo = opcionAdministracionSeleccionada
+                ? consultaCatalogo.ilike("categoria", opcionAdministracionSeleccionada.valores[0])
+                : consultaCatalogo.eq("categoria", "");
+        }
 
         if (terminoBusquedaCatalogo) {
             const terminoSeguro = terminoBusquedaCatalogo.replace(/[,%()\\]/g, " ").replace(/\s+/g, " ").trim();
