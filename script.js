@@ -1565,6 +1565,27 @@ function detenerMovimientoLogotipo() {
                 }
             });
             tarjeta.appendChild(cobrar);
+            const cancelar = crearElementoPedido("button", "CANCELAR PEDIDO");
+            cancelar.type = "button";
+            cancelar.addEventListener("click", async () => {
+                if (!confirm("¿Confirmas que deseas cancelar este pedido?")) return;
+                cancelar.disabled = true;
+                try {
+                    const { data: sesion } = await clienteSupabase.auth.getSession();
+                    const token = sesion?.session?.access_token;
+                    const { data, error } = await clienteSupabase.functions.invoke("codmar-mercadopago", {
+                        body: { action: "admin_cancel_cash_order", order_id: pedido.id },
+                        headers: { Authorization: "Bearer " + token }
+                    });
+                    if (error) throw error;
+                    if (data?.error) throw new Error(data.error);
+                    await consultarPedidosPorCobrar(true);
+                } catch (error) {
+                    cancelar.disabled = false;
+                    alert(error.message || "No se pudo cancelar el pedido.");
+                }
+            });
+            tarjeta.appendChild(cancelar);
             contenidoListaPedidos.appendChild(tarjeta);
         });
     }
