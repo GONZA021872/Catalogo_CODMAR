@@ -319,7 +319,7 @@
       if (termino) {
         const palabras = termino
           .replace(/[,%()*._]/g, " ")
-          .split(/\\s+/)
+          .split(/\s+/)
           .map(palabra => palabra.trim())
           .filter(Boolean);
         palabras.forEach(palabra => {
