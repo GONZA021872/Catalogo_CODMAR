@@ -806,13 +806,130 @@
     window.open("https://wa.me/" + telefonoPedidosTienda + "?text=" + encodeURIComponent(mensaje), "_blank", "noopener");
   }
 
+  const listaSugerencias = porId("resultados-busqueda-tienda");
+  let temporizadorSugerencias = null;
+  let secuenciaSugerencias = 0;
+
+  function posicionarSugerencias() {
+    if (!listaSugerencias || listaSugerencias.hidden) return;
+    const rect = buscador.getBoundingClientRect();
+    listaSugerencias.style.left = Math.max(8, rect.left) + "px";
+    listaSugerencias.style.top = (rect.bottom + 6) + "px";
+    listaSugerencias.style.width = Math.min(rect.width, window.innerWidth - 16) + "px";
+  }
+
+  function ocultarSugerencias() {
+    if (listaSugerencias) listaSugerencias.hidden = true;
+  }
+
+  function mostrarSugerencias(productos) {
+    listaSugerencias.innerHTML = "";
+    if (!productos.length) {
+      const vacio = document.createElement("div");
+      vacio.className = "sugerencia-vacia";
+      vacio.textContent = "No encontramos coincidencias.";
+      listaSugerencias.appendChild(vacio);
+    } else {
+      productos.forEach(producto => {
+        const opcion = document.createElement("button");
+        opcion.type = "button";
+        opcion.className = "sugerencia-producto-tienda";
+        opcion.setAttribute("role", "option");
+
+        const imagen = document.createElement("img");
+        imagen.className = "sugerencia-imagen";
+        imagen.alt = "";
+        imagen.loading = "lazy";
+        if (producto.imagen_url) {
+          imagen.src = producto.imagen_url;
+          imagen.onerror = () => {
+            imagen.removeAttribute("src");
+            imagen.classList.add("sin-foto");
+          };
+        } else {
+          imagen.classList.add("sin-foto");
+        }
+
+        const datos = document.createElement("span");
+        datos.className = "sugerencia-datos";
+        const nombre = document.createElement("strong");
+        nombre.textContent = textoSeguro(producto.nombre);
+        const presentacion = document.createElement("small");
+        presentacion.textContent = textoSeguro(producto.presentacion);
+        datos.append(nombre, presentacion);
+
+        const precio = document.createElement("b");
+        precio.className = "sugerencia-precio";
+        precio.textContent = formatoPrecio.format(Number(producto.precio) || 0);
+        opcion.append(imagen, datos, precio);
+        opcion.addEventListener("click", () => {
+          buscador.value = textoSeguro(producto.nombre);
+          termino = buscador.value;
+          ocultarSugerencias();
+          reiniciarCatalogo();
+          abrirSelectorProducto(producto);
+        });
+        listaSugerencias.appendChild(opcion);
+      });
+    }
+    listaSugerencias.hidden = false;
+    posicionarSugerencias();
+  }
+
+  async function buscarSugerencias(valor) {
+    const actual = ++secuenciaSugerencias;
+    const texto = textoSeguro(valor);
+    if (texto.length < 2) {
+      ocultarSugerencias();
+      return;
+    }
+    const palabras = texto
+      .replace(/[,%()*]/g, " ")
+      .split(/\\s+/)
+      .map(p => p.trim())
+      .filter(p => p.length >= 2);
+    if (!palabras.length) {
+      ocultarSugerencias();
+      return;
+    }
+    try {
+      let consulta = supabase.from("catalogo_codmar_publico")
+        .select("id,nombre,presentacion,categoria,precio,imagen_url")
+        .eq("negocio_slug", negocioSlugTienda)
+        .order("nombre", { ascending: true })
+        .limit(8);
+      palabras.forEach(palabra => {
+        const segura = palabra.replace(/[\\\\]/g, "");
+        consulta = consulta.or("nombre.ilike.%"+segura+"%,presentacion.ilike.%"+segura+"%");
+      });
+      const {data,error} = await consulta;
+      if (error) throw error;
+      if (actual !== secuenciaSugerencias || textoSeguro(buscador.value) !== texto) return;
+      mostrarSugerencias(data || []);
+    } catch (error) {
+      console.error("Error al buscar sugerencias CODMAR:", error);
+      if (actual === secuenciaSugerencias) ocultarSugerencias();
+    }
+  }
+
   buscador.addEventListener("input", () => {
     window.clearTimeout(temporizadorBusqueda);
+    window.clearTimeout(temporizadorSugerencias);
+    const valor = buscador.value.trim();
     temporizadorBusqueda = window.setTimeout(() => {
-      termino = buscador.value.trim();
+      termino = valor;
       reiniciarCatalogo();
     }, 250);
+    temporizadorSugerencias = window.setTimeout(() => buscarSugerencias(valor), 180);
   });
+  buscador.addEventListener("focus", () => {
+    if (buscador.value.trim().length >= 2) buscarSugerencias(buscador.value);
+  });
+  document.addEventListener("click", evento => {
+    if (evento.target !== buscador && !listaSugerencias.contains(evento.target)) ocultarSugerencias();
+  });
+  window.addEventListener("resize", posicionarSugerencias);
+  window.addEventListener("scroll", posicionarSugerencias, true);
   porId("abrir-carrito").addEventListener("click", abrirCarrito);
   porId("cerrar-carrito").addEventListener("click", cerrarCarrito);
   porId("fondo-carrito").addEventListener("click", evento => {
