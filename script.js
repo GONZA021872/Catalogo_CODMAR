@@ -1838,6 +1838,18 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             });
             controlesModo.appendChild(botonSeleccion);
 
+            // Los accesos de pedidos comparten la misma fila y apariencia
+            // que Administración, Actualizar precios y Seleccionar productos.
+            const accesosPedidosPendientes = document.getElementById("accesos-pedidos-pendientes");
+            const botonPedidosRecibidosFila = document.getElementById("boton-pedidos-recibidos");
+            const botonPedidosPorCobrarFila = document.getElementById("boton-pedidos-por-cobrar");
+            [botonPedidosRecibidosFila, botonPedidosPorCobrarFila].forEach(function (boton) {
+                if (!boton) return;
+                boton.classList.add("modo-activo");
+                boton.classList.remove("acceso-pedido", "acceso-pedido-recibido", "acceso-pedido-cobrar");
+                controlesModo.appendChild(boton);
+            });
+
             if (modoSeleccionBorradoAdministracion) {
                 const botonBorrarSeleccionados = document.createElement("button");
                 botonBorrarSeleccionados.type = "button";
