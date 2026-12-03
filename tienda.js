@@ -298,7 +298,7 @@
 
   async function cargarProductos() {
     if (cargando || !hayMas) return;
-    if (!categoriaActiva) {
+    if (!categoriaActiva && !termino) {
       mostrarEstado("Este negocio aún no tiene categorías configuradas.", "vacio");
       return;
     }
@@ -311,10 +311,22 @@
         .order("nombre", { ascending: true })
         .range(pagina * TAMANO_PAGINA, (pagina + 1) * TAMANO_PAGINA - 1);
 
-      if (categoriaActiva) consulta = consulta.ilike("categoria", categoriaActiva);
+      // Cuando hay búsqueda, consultar todas las categorías del negocio.
+      // Buscar cada palabra por separado para tolerar espacios dobles o diferencias de separación.
+      if (!termino && categoriaActiva) {
+        consulta = consulta.ilike("categoria", categoriaActiva);
+      }
       if (termino) {
-        const seguro = termino.replace(/[,%()*._]/g, " ").trim();
-        if (seguro) consulta = consulta.or("nombre.ilike.%" + seguro + "%,presentacion.ilike.%" + seguro + "%");
+        const palabras = termino
+          .replace(/[,%()*._]/g, " ")
+          .split(/\\s+/)
+          .map(palabra => palabra.trim())
+          .filter(Boolean);
+        palabras.forEach(palabra => {
+          consulta = consulta.or(
+            "nombre.ilike.%" + palabra + "%,presentacion.ilike.%" + palabra + "%"
+          );
+        });
       }
 
       const { data, error } = await consulta;
