@@ -676,7 +676,7 @@
       estadoPedido.className = "error";
       return;
     }
-    const digitosTelefono = telefono.replace(/\\D/g, "");
+    const digitosTelefono = telefono.replace(/\D/g, "");
     if (digitosTelefono.length < 10 || digitosTelefono.length > 15) {
       estadoPedido.textContent = "Escribe un teléfono válido de 10 a 15 dígitos.";
       estadoPedido.className = "error";
