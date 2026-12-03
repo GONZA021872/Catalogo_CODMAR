@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CO D MAR</title>
 
-    <link rel="stylesheet" href="style.css?v=20261202-pedidos-2">
+    <link rel="stylesheet" href="style.css?v=20261202-pedidos-3">
 </head>
 
 <body>
@@ -416,19 +416,16 @@
         <!-- ESPACIO CENTRAL -->
 
         <div class="contenido-inicio">
-            <section class="panel-accesos-pedidos" aria-label="Administración de pedidos">
-                <h2>Administración de pedidos</h2>
-                <div class="accesos-pedidos">
-                    <button type="button" class="acceso-pedido acceso-pedido-recibido" id="boton-pedidos-recibidos">
-                        <span>Pedidos recibidos</span>
-                        <span id="contador-pedidos-recibidos" class="contador-pedidos contador-pedidos-rojo" hidden>0</span>
-                    </button>
-                    <button type="button" class="acceso-pedido acceso-pedido-cobrar" id="boton-pedidos-por-cobrar">
-                        <span>Pedidos por cobrar</span>
-                        <span id="contador-pedidos-por-cobrar" class="contador-pedidos contador-pedidos-naranja" hidden>0</span>
-                    </button>
-                </div>
-            </section>
+            <div id="accesos-pedidos-pendientes" hidden>
+                <button type="button" id="boton-pedidos-recibidos">
+                    PEDIDOS RECIBIDOS
+                    <span id="contador-pedidos-recibidos" class="contador-pedidos contador-pedidos-rojo" hidden>0</span>
+                </button>
+                <button type="button" id="boton-pedidos-por-cobrar">
+                    PEDIDOS POR COBRAR
+                    <span id="contador-pedidos-por-cobrar" class="contador-pedidos contador-pedidos-naranja" hidden>0</span>
+                </button>
+            </div>
         </div>
 
 
@@ -1096,6 +1093,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="script.js?v=20261202-pedidos-2"></script>
+<script src="script.js?v=20261202-pedidos-3"></script>
 
 
