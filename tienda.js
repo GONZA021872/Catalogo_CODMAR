@@ -29,6 +29,8 @@
   let observador = null;
   let temporizadorBusqueda = null;
   let carrito = [];
+  let pedidoEfectivoRegistrado = false;
+  let pedidoEfectivoEnCurso = false;
   let telefonoPedidosTienda = "";
   let nombreTiendaActiva = "CODMAR";
 
@@ -471,6 +473,8 @@
     porId("enviar-pedido").disabled = !carrito.length || compraPagada;
     const botonTarjeta = porId("pagar-con-tarjeta");
     if (botonTarjeta) botonTarjeta.disabled = !carrito.length || compraPagada;
+    const botonEfectivo = porId("mostrar-pedido-efectivo");
+    if (botonEfectivo) botonEfectivo.disabled = !carrito.length || compraPagada || pedidoEfectivoRegistrado;
   }
 
   let mercadoPago = null;
@@ -662,6 +666,64 @@
     document.body.classList.remove("carrito-abierto");
   }
 
+  async function registrarPedidoEfectivo() {
+    if (!carrito.length || pedidoEfectivoEnCurso || pedidoEfectivoRegistrado) return;
+    const nombre = porId("nombre-pedido-efectivo").value.trim();
+    const telefono = porId("telefono-pedido-efectivo").value.trim();
+    const estadoPedido = porId("estado-pedido-efectivo");
+    if (nombre.length < 2) {
+      estadoPedido.textContent = "Escribe el nombre de quien recibirá el pedido.";
+      estadoPedido.className = "error";
+      return;
+    }
+    const digitosTelefono = telefono.replace(/\\D/g, "");
+    if (digitosTelefono.length < 10 || digitosTelefono.length > 15) {
+      estadoPedido.textContent = "Escribe un teléfono válido de 10 a 15 dígitos.";
+      estadoPedido.className = "error";
+      return;
+    }
+    pedidoEfectivoEnCurso = true;
+    const botonConfirmar = porId("confirmar-pedido-efectivo");
+    botonConfirmar.disabled = true;
+    estadoPedido.textContent = "Registrando tu pedido…";
+    estadoPedido.className = "";
+    try {
+      const { data, error } = await supabase.functions.invoke("codmar-mercadopago", {
+        body: {
+          action: "create_cash_order",
+          negocio_slug: negocioSlugTienda,
+          customer_name: nombre,
+          customer_phone: digitosTelefono,
+          items: carrito.map(item => ({ id: item.id, quantity: item.cantidad }))
+        }
+      });
+      if (error) {
+        let detalle = "";
+        try {
+          const respuesta = error.context?.clone ? await error.context.clone().json() : null;
+          detalle = respuesta?.error || "";
+        } catch (_) {}
+        throw new Error(detalle || "No se pudo registrar el pedido. Inténtalo nuevamente.");
+      }
+      if (!data?.success || !data?.order?.id) throw new Error(data?.error || "No se pudo confirmar el registro del pedido.");
+      pedidoEfectivoRegistrado = true;
+      const folio = String(data.order.external_reference || data.order.id).slice(-8).toUpperCase();
+      const total = Number(data.order.total_amount || 0);
+      estadoPedido.textContent = "Pedido registrado. Folio: " + folio + ". Total pendiente de cobro: " + formatoPrecio.format(total) + ". El negocio ya recibió el aviso.";
+      estadoPedido.className = "exito";
+      porId("mostrar-pedido-efectivo").disabled = true;
+      porId("enviar-pedido").disabled = true;
+      actualizarCarrito();
+    } catch (error) {
+      console.error("Error al registrar pedido en efectivo:", error);
+      estadoPedido.textContent = error.message || "No se pudo registrar el pedido.";
+      estadoPedido.className = "error";
+      botonConfirmar.disabled = false;
+    } finally {
+      pedidoEfectivoEnCurso = false;
+    }
+  }
+
   function enviarPedido() {
     if (!carrito.length) return;
     if (!telefonoPedidosTienda) {
@@ -733,6 +795,11 @@
   });
   porId("enviar-pedido").addEventListener("click", enviarPedido);
   porId("pagar-con-tarjeta").addEventListener("click", abrirPagoTarjeta);
+  porId("mostrar-pedido-efectivo").addEventListener("click", () => {
+    porId("formulario-pedido-efectivo").hidden = false;
+    porId("nombre-pedido-efectivo").focus();
+  });
+  porId("confirmar-pedido-efectivo").addEventListener("click", registrarPedidoEfectivo);
   porId("cancelar-pago-tarjeta").addEventListener("click", () => {
     const esMovil = window.matchMedia("(max-width: 760px)").matches;
     cerrarPagoTarjeta();
