@@ -2053,19 +2053,37 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 : consultaCatalogo.eq("categoria", "");
         }
 
+        let palabrasBusquedaCatalogo = [];
         if (terminoBusquedaCatalogo) {
-            const terminoSeguro = terminoBusquedaCatalogo.replace(/[,%()\\]/g, " ").replace(/\s+/g, " ").trim();
-            if (terminoSeguro) {
-                const patronBusqueda = `%${terminoSeguro}%`;
+            const terminoSeguro = terminoBusquedaCatalogo
+                .replace(/[,%()\\]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+                .toLocaleLowerCase("es");
+            palabrasBusquedaCatalogo = terminoSeguro.split(" ").filter(Boolean);
+            if (palabrasBusquedaCatalogo.length) {
+                // Consultar una sola palabra en Supabase y validar todas localmente.
+                const primeraPalabra = palabrasBusquedaCatalogo[0].replace(/[\\]/g, "");
+                const patronBusqueda = "%" + primeraPalabra + "%";
                 consultaCatalogo = consultaCatalogo.or(
-                    `nombre.ilike.${patronBusqueda},presentacion.ilike.${patronBusqueda},categoria.ilike.${patronBusqueda}`
+                    "nombre.ilike." + patronBusqueda + ",presentacion.ilike." + patronBusqueda + ",categoria.ilike." + patronBusqueda
                 );
             }
         }
 
-        const { data: medicamentos, error } = await consultaCatalogo
+        const { data: medicamentosEncontrados, error } = await consultaCatalogo
             .order("nombre", { ascending: true })
             .range(offset, offset + tamanoPagina - 1);
+        const medicamentos = (medicamentosEncontrados || []).filter(medicamento => {
+            if (!palabrasBusquedaCatalogo.length) return true;
+            const textoMedicamento = [
+                medicamento.nombre,
+                medicamento.presentacion,
+                medicamento.categoria
+            ].filter(Boolean).join(" ").toLocaleLowerCase("es")
+                .replace(/[,%()\\]/g, " ").replace(/\s+/g, " ").trim();
+            return palabrasBusquedaCatalogo.every(palabra => textoMedicamento.includes(palabra));
+        });
 
         if (idSolicitudCatalogo !== secuenciaCargaCatalogo) return;
 
