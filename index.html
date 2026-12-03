@@ -416,6 +416,19 @@
         <!-- ESPACIO CENTRAL -->
 
         <div class="contenido-inicio">
+            <section class="panel-accesos-pedidos" aria-label="Administración de pedidos">
+                <h2>Administración de pedidos</h2>
+                <div class="accesos-pedidos">
+                    <button type="button" class="acceso-pedido acceso-pedido-recibido" id="boton-pedidos-recibidos">
+                        <span>Pedidos recibidos</span>
+                        <span id="contador-pedidos-recibidos" class="contador-pedidos contador-pedidos-rojo" hidden>0</span>
+                    </button>
+                    <button type="button" class="acceso-pedido acceso-pedido-cobrar" id="boton-pedidos-por-cobrar">
+                        <span>Pedidos por cobrar</span>
+                        <span id="contador-pedidos-por-cobrar" class="contador-pedidos contador-pedidos-naranja" hidden>0</span>
+                    </button>
+                </div>
+            </section>
         </div>
 
 
@@ -443,16 +456,6 @@
 
     <div class="opcion-menu" id="boton-categorias">
         Categorías
-    </div>
-
-    <div class="opcion-menu opcion-menu-pedidos" id="boton-pedidos-recibidos">
-        Pedidos recibidos
-        <span id="contador-pedidos-recibidos" class="contador-pedidos contador-pedidos-rojo" hidden>0</span>
-    </div>
-
-    <div class="opcion-menu opcion-menu-pedidos" id="boton-pedidos-por-cobrar">
-        Pedidos por cobrar
-        <span id="contador-pedidos-por-cobrar" class="contador-pedidos contador-pedidos-naranja" hidden>0</span>
     </div>
 
     <div class="opcion-menu" id="boton-configuracion">Configuración</div>
