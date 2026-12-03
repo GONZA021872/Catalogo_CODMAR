@@ -316,22 +316,28 @@
       if (!termino && categoriaActiva) {
         consulta = consulta.ilike("categoria", categoriaActiva);
       }
+      let palabrasBusqueda = [];
       if (termino) {
-        const palabras = termino
+        palabrasBusqueda = termino
           .replace(/[,%()*._]/g, " ")
           .split(/\s+/)
-          .map(palabra => palabra.trim())
+          .map(palabra => palabra.trim().toLocaleLowerCase("es"))
           .filter(Boolean);
-        palabras.forEach(palabra => {
-          consulta = consulta.or(
-            "nombre.ilike.%" + palabra + "%,presentacion.ilike.%" + palabra + "%"
-          );
-        });
+        // Una sola condición .or() en servidor; validar el resto de palabras localmente.
+        const primera = palabrasBusqueda[0].replace(/[\\]/g, "");
+        consulta = consulta.or(
+          "nombre.ilike.%" + primera + "%,presentacion.ilike.%" + primera + "%"
+        );
       }
 
       const { data, error } = await consulta;
       if (error) throw error;
-      const productos = data || [];
+      const productos = (data || []).filter(producto => {
+        if (!palabrasBusqueda.length) return true;
+        const textoProducto = (textoSeguro(producto.nombre) + " " +
+          textoSeguro(producto.presentacion)).toLocaleLowerCase("es");
+        return palabrasBusqueda.every(palabra => textoProducto.includes(palabra));
+      });
       productos.forEach(producto => contenedor.appendChild(crearTarjeta(producto)));
       hayMas = productos.length === TAMANO_PAGINA;
       pagina += 1;
@@ -893,19 +899,21 @@
       return;
     }
     try {
-      let consulta = supabase.from("catalogo_codmar_publico")
+      const primera = palabras[0].replace(/[\\]/g, "");
+      const {data,error} = await supabase.from("catalogo_codmar_publico")
         .select("id,nombre,presentacion,categoria,precio,imagen_url")
         .eq("negocio_slug", negocioSlugTienda)
+        .or("nombre.ilike.%"+primera+"%,presentacion.ilike.%"+primera+"%")
         .order("nombre", { ascending: true })
-        .limit(8);
-      palabras.forEach(palabra => {
-        const segura = palabra.replace(/[\\\\]/g, "");
-        consulta = consulta.or("nombre.ilike.%"+segura+"%,presentacion.ilike.%"+segura+"%");
-      });
-      const {data,error} = await consulta;
+        .limit(50);
       if (error) throw error;
       if (actual !== secuenciaSugerencias || textoSeguro(buscador.value) !== texto) return;
-      mostrarSugerencias(data || []);
+      const coincidencias = (data || []).filter(producto => {
+        const textoProducto = (textoSeguro(producto.nombre) + " " +
+          textoSeguro(producto.presentacion)).toLocaleLowerCase("es");
+        return palabras.every(palabra => textoProducto.includes(palabra.toLocaleLowerCase("es")));
+      }).slice(0, 8);
+      mostrarSugerencias(coincidencias);
     } catch (error) {
       console.error("Error al buscar sugerencias CODMAR:", error);
       if (actual === secuenciaSugerencias) ocultarSugerencias();
