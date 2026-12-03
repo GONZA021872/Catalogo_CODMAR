@@ -154,6 +154,15 @@
       boton.addEventListener("click", () => seleccionarCategoria(categoria));
       categoriasEl.appendChild(boton);
     });
+
+    // La tienda inicia en la primera categoría, nunca en un listado general.
+    if (categorias.length) {
+      categoriaActiva = categorias[0];
+      const primerBoton = categoriasEl.querySelector(".categoria");
+      if (primerBoton) primerBoton.classList.add("activa");
+    } else {
+      categoriaActiva = "";
+    }
   }
 
   let configuracionTiendaActiva = null;
@@ -289,6 +298,10 @@
 
   async function cargarProductos() {
     if (cargando || !hayMas) return;
+    if (!categoriaActiva) {
+      mostrarEstado("Este negocio aún no tiene categorías configuradas.", "vacio");
+      return;
+    }
     cargando = true;
     mostrarEstado("Cargando productos…");
     try {
