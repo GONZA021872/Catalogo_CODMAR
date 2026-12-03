@@ -709,7 +709,7 @@
       pedidoEfectivoRegistrado = true;
       const folio = String(data.order.external_reference || data.order.id).slice(-8).toUpperCase();
       const total = Number(data.order.total_amount || 0);
-      estadoPedido.textContent = "Pedido registrado. Folio: " + folio + ". Total pendiente de cobro: " + formatoPrecio.format(total) + ". El negocio ya recibió el aviso.";
+      estadoPedido.textContent = "Pedido registrado. Folio: " + folio + ". Total pendiente de cobro: " + formatoPrecio.format(total) + ". El negocio podrá verlo en Administración.";
       estadoPedido.className = "exito";
       porId("mostrar-pedido-efectivo").disabled = true;
       porId("enviar-pedido").disabled = true;
