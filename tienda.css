@@ -1506,3 +1506,18 @@ body.tienda-cargando header#encabezado-tienda {
     padding-top: 129px !important;
   }
 }
+
+
+/* Registro de pedidos con pago en efectivo */
+.boton-pedido-efectivo{
+  width:100%;min-height:42px;margin-top:8px;padding:11px 13px;border:1px solid #159c96;
+  border-radius:8px;background:#fff;color:#117f7a;font-weight:700;cursor:pointer
+}
+.boton-pedido-efectivo:disabled{opacity:.45;cursor:not-allowed}
+.formulario-pedido-efectivo{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid #dce5e8;border-radius:9px;background:#f8fbfb}
+.formulario-pedido-efectivo[hidden]{display:none}
+.formulario-pedido-efectivo label{font-size:13px;font-weight:700;color:#34495e}
+.formulario-pedido-efectivo input{width:100%;min-height:42px;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5dc;border-radius:7px;font:inherit}
+.formulario-pedido-efectivo p{margin:4px 0 0;font-size:13px;line-height:1.4}
+.formulario-pedido-efectivo p.error{color:#b42318}
+.formulario-pedido-efectivo p.exito{color:#087443}
