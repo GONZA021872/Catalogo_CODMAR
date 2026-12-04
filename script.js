@@ -2079,23 +2079,56 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
         } else {
             consultaOrdenada = consultaOrdenada.range(offset, offset + tamanoPagina - 1);
         }
-        const { data: medicamentosEncontrados, error } = await consultaOrdenada;
-        const medicamentos = (medicamentosEncontrados || []).filter(medicamento => {
-            if (!palabrasBusquedaCatalogo.length) return true;
-            const textoMedicamento = [
-                medicamento.nombre,
-                medicamento.presentacion,
-                medicamento.categoria
-            ].filter(Boolean).join(" ").toLocaleLowerCase("es")
-                .replace(/[,%()\\]/g, " ").replace(/\s+/g, " ").trim();
-            return palabrasBusquedaCatalogo.every(palabra => textoMedicamento.includes(palabra));
-        });
-
-        if (idSolicitudCatalogo !== secuenciaCargaCatalogo) return;
+        let { data: medicamentosEncontrados, error } = await consultaOrdenada;
 
         if (error) {
             throw error;
         }
+
+        const normalizarTextoBusqueda = valor => String(valor || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLocaleLowerCase("es")
+            .replace(/[^a-z0-9]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+        let medicamentos = (medicamentosEncontrados || []).filter(medicamento => {
+            if (!palabrasBusquedaCatalogo.length) return true;
+            const textoMedicamento = normalizarTextoBusqueda([
+                medicamento.nombre,
+                medicamento.presentacion,
+                medicamento.categoria
+            ].filter(Boolean).join(" "));
+            return palabrasBusquedaCatalogo.every(palabra =>
+                textoMedicamento.includes(normalizarTextoBusqueda(palabra))
+            );
+        });
+
+        // Respaldo: revisar el catálogo activo completo si la búsqueda inicial no encuentra coincidencias.
+        if (terminoBusquedaCatalogo && medicamentos.length === 0) {
+            const { data: catalogoCompleto, error: errorRespaldo } = await clienteSupabase
+                .from("catalogo_codmar")
+                .select("id,nombre,presentacion,categoria,precio_publico,precio_codmar,tachar_precio_publico,imagen_url,imagen_path")
+                .eq("cliente_id", clienteId)
+                .eq("activo", true)
+                .order("nombre", { ascending: true })
+                .limit(1000);
+
+            if (errorRespaldo) throw errorRespaldo;
+            medicamentos = (catalogoCompleto || []).filter(medicamento => {
+                const textoMedicamento = normalizarTextoBusqueda([
+                    medicamento.nombre,
+                    medicamento.presentacion,
+                    medicamento.categoria
+                ].filter(Boolean).join(" "));
+                return palabrasBusquedaCatalogo.every(palabra =>
+                    textoMedicamento.includes(normalizarTextoBusqueda(palabra))
+                );
+            });
+        }
+
+        if (idSolicitudCatalogo !== secuenciaCargaCatalogo) return;
 
         if (!medicamentos || medicamentos.length === 0) {
             const botonAnterior = seccion.querySelector(".boton-cargar-mas-codmar");
