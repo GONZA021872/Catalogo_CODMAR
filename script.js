@@ -2184,14 +2184,26 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 tarjeta.appendChild(etiquetaSeleccion);
             }
 
-            if (medicamento.imagen_url) {
+            if (medicamento.imagen_url || medicamento.imagen_path) {
                 const imagen = document.createElement("img");
-                imagen.src = medicamento.imagen_url;
+                const urlImagenCatalogo = medicamento.imagen_url || "";
+                const urlImagenStorage = medicamento.imagen_path
+                    ? clienteSupabase.storage.from("imagenes").getPublicUrl(medicamento.imagen_path).data.publicUrl
+                    : "";
                 imagen.alt = medicamento.nombre || "Producto";
                 imagen.loading = "lazy";
                 imagen.onerror = function () {
+                    // Si falla la URL externa, recuperar el archivo propio de Supabase.
+                    if (urlImagenStorage && this.dataset.intentoStorage !== "1" &&
+                        this.src !== urlImagenStorage) {
+                        this.dataset.intentoStorage = "1";
+                        this.src = urlImagenStorage;
+                        return;
+                    }
                     this.style.display = "none";
+                    console.warn("No se pudo cargar la fotografía del producto:", medicamento.id);
                 };
+                imagen.src = urlImagenCatalogo || urlImagenStorage;
                 tarjeta.appendChild(imagen);
 
                 {
