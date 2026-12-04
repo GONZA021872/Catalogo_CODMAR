@@ -2071,9 +2071,15 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             }
         }
 
-        const { data: medicamentosEncontrados, error } = await consultaCatalogo
-            .order("nombre", { ascending: true })
-            .range(offset, offset + tamanoPagina - 1);
+        // En búsquedas no paginar antes del filtrado local: eso podía dejar fuera
+        // coincidencias válidas cuando el primer término devolvía más de 50 filas.
+        let consultaOrdenada = consultaCatalogo.order("nombre", { ascending: true });
+        if (terminoBusquedaCatalogo) {
+            consultaOrdenada = consultaOrdenada.limit(500);
+        } else {
+            consultaOrdenada = consultaOrdenada.range(offset, offset + tamanoPagina - 1);
+        }
+        const { data: medicamentosEncontrados, error } = await consultaOrdenada;
         const medicamentos = (medicamentosEncontrados || []).filter(medicamento => {
             if (!palabrasBusquedaCatalogo.length) return true;
             const textoMedicamento = [
