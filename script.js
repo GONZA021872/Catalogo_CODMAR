@@ -6511,8 +6511,8 @@ if (botonBusqueda && buscador) {
         async function buscarSugerenciasAdmin(texto) {
             const actual = ++secuenciaSugerenciasAdmin;
             const palabras = String(texto || "").trim().toLocaleLowerCase("es")
-                .replace(/[,%()\\\\]/g, " ")
-                .split(/\\s+/)
+                .replace(/[,%()\\]/g, " ")
+                .split(/\s+/)
                 .filter(Boolean);
 
             if (!palabras.length) {
@@ -6521,7 +6521,7 @@ if (botonBusqueda && buscador) {
             }
 
             try {
-                const primera = palabras[0].replace(/[\\\\]/g, "");
+                const primera = palabras[0].replace(/[\\]/g, "");
                 const { data, error } = await clienteSupabase
                     .from("catalogo_codmar")
                     .select("id,nombre,presentacion,precio_codmar,imagen_url")
