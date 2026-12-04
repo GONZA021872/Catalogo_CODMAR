@@ -155,7 +155,7 @@ transform: translate(
     display: flex;
     align-items: center;
 
-    overflow: hidden;
+    overflow: visible;
 
    transition: none;
 }
@@ -4458,4 +4458,90 @@ transform: translateY(-25px);
     .acceso-pedido {
         min-height: 64px;
     }
+}
+
+
+/* Resultados con fotografía en el buscador de Administración CODMAR */
+.sugerencias-busqueda-admin {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: min(420px, 88vw);
+    max-height: 430px;
+    overflow-y: auto;
+    z-index: 3000;
+    background: #ffffff;
+    border: 1px solid #d7dce2;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    padding: 5px;
+}
+
+.sugerencias-busqueda-admin[hidden] {
+    display: none !important;
+}
+
+.sugerencia-admin-producto {
+    width: 100%;
+    min-height: 66px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 9px;
+    border: 0;
+    border-bottom: 1px solid #edf0f2;
+    background: #fff;
+    color: #222;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sugerencia-admin-producto:last-child {
+    border-bottom: 0;
+}
+
+.sugerencia-admin-producto:hover,
+.sugerencia-admin-producto:focus {
+    background: #f0f8f7;
+    outline: none;
+}
+
+.sugerencia-admin-imagen {
+    width: 48px;
+    height: 50px;
+    flex: 0 0 48px;
+    object-fit: contain;
+    border-radius: 5px;
+    background: #f5f6f7;
+}
+
+.sugerencia-admin-imagen.sin-foto {
+    visibility: hidden;
+}
+
+.sugerencia-admin-datos {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sugerencia-admin-datos strong {
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: normal;
+}
+
+.sugerencia-admin-datos small {
+    color: #626b75;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.sugerencia-admin-precio {
+    flex: 0 0 auto;
+    color: #147b55;
+    font-size: 12px;
+    white-space: nowrap;
 }
