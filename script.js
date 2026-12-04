@@ -2089,8 +2089,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
             .toLocaleLowerCase("es")
-            .replace(/[^a-z0-9]+/g, " ")
-            .replace(/\s+/g, " ")
+            .replace(/[^a-z0-9]+/g, "")
             .trim();
 
         let medicamentos = (medicamentosEncontrados || []).filter(medicamento => {
@@ -6568,16 +6567,24 @@ if (botonBusqueda && buscador) {
                     .eq("activo", true)
                     .or("nombre.ilike.%"+primera+"%,presentacion.ilike.%"+primera+"%")
                     .order("nombre", { ascending: true })
-                    .limit(60);
+                    .limit(300);
 
                 if (error) throw error;
                 if (actual !== secuenciaSugerenciasAdmin ||
                     campoBusqueda.value.trim() !== String(texto || "").trim()) return;
 
                 const coincidencias = (data || []).filter(producto => {
-                    const textoProducto = (String(producto.nombre || "") + " " +
-                        String(producto.presentacion || "")).toLocaleLowerCase("es");
-                    return palabras.every(palabra => textoProducto.includes(palabra));
+                    const normalizarSugerencia = valor => String(valor || "")
+                        .normalize("NFD")
+                        .replace(/[\u0300-\u036f]/g, "")
+                        .toLocaleLowerCase("es")
+                        .replace(/[^a-z0-9]+/g, "");
+                    const textoProducto = normalizarSugerencia(
+                        String(producto.nombre || "") + " " + String(producto.presentacion || "")
+                    );
+                    return palabras.every(palabra =>
+                        textoProducto.includes(normalizarSugerencia(palabra))
+                    );
                 }).slice(0, 8);
 
                 listaSugerenciasAdmin.innerHTML = "";
