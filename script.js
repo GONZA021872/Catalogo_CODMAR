@@ -6489,6 +6489,132 @@ if (botonBusqueda && buscador) {
 
         campoBusqueda.addEventListener("input", ejecutarBusquedaCatalogo);
 
+        // Sugerencias visuales del catálogo administrativo: fotografía, nombre y precio.
+        const listaSugerenciasAdmin = document.createElement("div");
+        listaSugerenciasAdmin.className = "sugerencias-busqueda-admin";
+        listaSugerenciasAdmin.setAttribute("role", "listbox");
+        listaSugerenciasAdmin.hidden = true;
+        buscador.appendChild(listaSugerenciasAdmin);
+
+        let temporizadorSugerenciasAdmin = null;
+        let secuenciaSugerenciasAdmin = 0;
+        const formatoPrecioSugerenciaAdmin = new Intl.NumberFormat("es-MX", {
+            style: "currency",
+            currency: "MXN"
+        });
+
+        function ocultarSugerenciasAdmin() {
+            listaSugerenciasAdmin.hidden = true;
+            listaSugerenciasAdmin.innerHTML = "";
+        }
+
+        async function buscarSugerenciasAdmin(texto) {
+            const actual = ++secuenciaSugerenciasAdmin;
+            const palabras = String(texto || "").trim().toLocaleLowerCase("es")
+                .replace(/[,%()\\\\]/g, " ")
+                .split(/\\s+/)
+                .filter(Boolean);
+
+            if (!palabras.length) {
+                ocultarSugerenciasAdmin();
+                return;
+            }
+
+            try {
+                const primera = palabras[0].replace(/[\\\\]/g, "");
+                const { data, error } = await clienteSupabase
+                    .from("catalogo_codmar")
+                    .select("id,nombre,presentacion,precio_codmar,imagen_url")
+                    .eq("cliente_id", clienteId)
+                    .eq("activo", true)
+                    .or("nombre.ilike.%"+primera+"%,presentacion.ilike.%"+primera+"%")
+                    .order("nombre", { ascending: true })
+                    .limit(60);
+
+                if (error) throw error;
+                if (actual !== secuenciaSugerenciasAdmin ||
+                    campoBusqueda.value.trim() !== String(texto || "").trim()) return;
+
+                const coincidencias = (data || []).filter(producto => {
+                    const textoProducto = (String(producto.nombre || "") + " " +
+                        String(producto.presentacion || "")).toLocaleLowerCase("es");
+                    return palabras.every(palabra => textoProducto.includes(palabra));
+                }).slice(0, 8);
+
+                listaSugerenciasAdmin.innerHTML = "";
+                if (!coincidencias.length) {
+                    ocultarSugerenciasAdmin();
+                    return;
+                }
+
+                coincidencias.forEach(producto => {
+                    const opcion = document.createElement("button");
+                    opcion.type = "button";
+                    opcion.className = "sugerencia-admin-producto";
+                    opcion.setAttribute("role", "option");
+
+                    const imagen = document.createElement("img");
+                    imagen.className = "sugerencia-admin-imagen";
+                    imagen.alt = "";
+                    imagen.loading = "lazy";
+                    if (producto.imagen_url) {
+                        imagen.src = producto.imagen_url;
+                        imagen.onerror = function () {
+                            this.classList.add("sin-foto");
+                            this.removeAttribute("src");
+                        };
+                    } else {
+                        imagen.classList.add("sin-foto");
+                    }
+
+                    const datos = document.createElement("span");
+                    datos.className = "sugerencia-admin-datos";
+                    const nombre = document.createElement("strong");
+                    nombre.textContent = producto.nombre || "Producto sin nombre";
+                    const presentacion = document.createElement("small");
+                    presentacion.textContent = producto.presentacion || "";
+                    datos.append(nombre, presentacion);
+
+                    const precio = document.createElement("b");
+                    precio.className = "sugerencia-admin-precio";
+                    precio.textContent = formatoPrecioSugerenciaAdmin.format(
+                        Number(producto.precio_codmar) || 0
+                    );
+
+                    opcion.append(imagen, datos, precio);
+                    opcion.addEventListener("click", function () {
+                        campoBusqueda.value = producto.nombre || "";
+                        terminoBusquedaCatalogo = campoBusqueda.value.trim();
+                        clearTimeout(temporizadorBusquedaCatalogo);
+                        clearTimeout(temporizadorSugerenciasAdmin);
+                        ocultarSugerenciasAdmin();
+                        cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo);
+                    });
+                    listaSugerenciasAdmin.appendChild(opcion);
+                });
+                listaSugerenciasAdmin.hidden = false;
+            } catch (error) {
+                console.error("Error al buscar sugerencias en Administración:", error);
+                if (actual === secuenciaSugerenciasAdmin) ocultarSugerenciasAdmin();
+            }
+        }
+
+        campoBusqueda.addEventListener("input", function () {
+            clearTimeout(temporizadorSugerenciasAdmin);
+            const texto = campoBusqueda.value.trim();
+            if (!texto) {
+                ocultarSugerenciasAdmin();
+                return;
+            }
+            temporizadorSugerenciasAdmin = setTimeout(
+                () => buscarSugerenciasAdmin(texto), 180
+            );
+        });
+
+        document.addEventListener("click", function (evento) {
+            if (!buscador.contains(evento.target)) ocultarSugerenciasAdmin();
+        });
+
         campoBusqueda.addEventListener("keydown", function (evento) {
             if (evento.key === "Enter") {
                 evento.preventDefault();
