@@ -150,7 +150,7 @@
     // La tienda abre directamente en Medicamentos. No se agrega una categoría
     // "Todos": cada sección conserva su filtro propio.
     categoriaActiva = categorias.find(categoria =>
-      categoria.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLocaleLowerCase("es") === "medicamentos"
+      normalizarCategoriaTienda(categoria) === "medicamentos"
     ) || "Medicamentos";
 
     categorias.forEach(categoria => {
@@ -282,7 +282,7 @@
   function seleccionarCategoria(categoria) {
     categoriaActiva = textoSeguro(categoria);
     categoriasEl.querySelectorAll(".categoria").forEach(boton => {
-      boton.classList.toggle("activa", boton.dataset.categoria === categoriaActiva);
+      boton.classList.toggle("activa", normalizarCategoriaTienda(boton.dataset.categoria) === normalizarCategoriaTienda(categoriaActiva));
     });
     reiniciarCatalogo();
   }
@@ -290,7 +290,8 @@
   function normalizarCategoriaTienda(valor) {
     return textoSeguro(valor)
       .normalize("NFD")
-      .replace(/[\\u0300-\\u036f]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
       .trim()
       .toLocaleLowerCase("es");
   }
@@ -331,7 +332,7 @@
       const categoriaNormalizada = normalizarCategoriaTienda(categoriaConsultada);
       const palabrasBusqueda = terminoConsultado
         .replace(/[,%()*._]/g, " ")
-        .split(/\\s+/)
+        .split(/\s+/)
         .map(palabra => palabra.trim().toLocaleLowerCase("es"))
         .filter(Boolean);
 
