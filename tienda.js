@@ -148,19 +148,22 @@
 
     categoriasEl.innerHTML = "";
 
+    // La tienda abre directamente en Medicamentos. No se agrega una categoría
+    // "Todos": cada sección conserva su filtro propio.
+    categoriaActiva = categorias.find(categoria =>
+      categoria.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLocaleLowerCase("es") === "medicamentos"
+    ) || "Medicamentos";
+
     categorias.forEach(categoria => {
       const boton = document.createElement("button");
       boton.type = "button";
       boton.className = "categoria";
       boton.dataset.categoria = categoria;
       boton.textContent = categoria;
+      boton.classList.toggle("activa", categoria.toLocaleLowerCase("es") === categoriaActiva.toLocaleLowerCase("es"));
       boton.addEventListener("click", () => seleccionarCategoria(categoria));
       categoriasEl.appendChild(boton);
     });
-
-    // Al abrir la tienda se muestran todos los productos.
-    // Las categorías solo filtran cuando el visitante selecciona una.
-    categoriaActiva = "";
   }
 
   let configuracionTiendaActiva = null;
@@ -336,10 +339,11 @@
       hayMas = productos.length === TAMANO_PAGINA;
       pagina += 1;
 
-      if (!contenedor.children.length) {
+      if (!contenedor.querySelector(".producto-tienda")) {
         mostrarEstado("No encontramos productos con esos criterios.", "vacio");
       } else {
-        mostrarEstado(contenedor.querySelectorAll(".producto-tienda").length + " productos mostrados.");
+        // No mostrar el contador de productos debajo de las categorías.
+        mostrarEstado("");
       }
       if (!hayMas) porId("fin-catalogo").textContent = "Has llegado al final del catálogo.";
     } catch (error) {
