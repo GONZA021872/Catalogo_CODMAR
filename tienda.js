@@ -36,7 +36,7 @@
     return String(valor ?? "").trim();
   }
 
-  function crearTarjeta(producto) {
+  function crearTarjeta(producto, indice = 0) {
     const tarjeta = document.createElement("article");
     tarjeta.className = "producto-tienda";
 
@@ -46,7 +46,7 @@
       const imagen = document.createElement("img");
       imagen.src = producto.imagen_url;
       imagen.alt = textoSeguro(producto.nombre) || "Producto CODMAR";
-      imagen.loading = "eager";
+      imagen.loading = indice < 12 ? "eager" : "lazy";
       imagen.decoding = "async";
       imagen.onerror = () => {
         imagen.remove();
@@ -301,7 +301,6 @@
     secuenciaCargaProductos += 1;
     cargando = false;
     contenedor.querySelectorAll(".producto-tienda").forEach(tarjeta => tarjeta.remove());
-    porId("fin-catalogo").textContent = "";
     mostrarEstado("");
     cargarProductos();
   }
@@ -346,10 +345,9 @@
         return palabrasBusqueda.every(palabra => textoProducto.includes(palabra));
       });
 
-      productos.forEach(producto => contenedor.insertBefore(
-        crearTarjeta(producto),
-        porId("fin-catalogo")
-      ));
+      productos.forEach((producto, indice) => {
+        contenedor.appendChild(crearTarjeta(producto, indice));
+      });
 
       if (!productos.length) {
         mostrarEstado("No encontramos productos con esos criterios.", "vacio");
@@ -357,31 +355,12 @@
         mostrarEstado("");
       }
       // El catálogo se carga completo; no hay paginación ni aviso de final.
-      porId("fin-catalogo").textContent = "";
     } catch (error) {
       console.error("Error al cargar tienda CODMAR:", error);
       mostrarEstado("No se pudo cargar el catálogo. Actualiza la página para intentarlo de nuevo.", "error");
     } finally {
       if (secuenciaActual === secuenciaCargaProductos) cargando = false;
     }
-  }
-
-  function prepararCargaAutomatica() {
-    const sentinel = porId("observador-tienda");
-    if (!("IntersectionObserver" in window)) {
-      sentinel.textContent = "Desplázate y usa el botón para cargar más.";
-      const boton = document.createElement("button");
-      boton.type = "button";
-      boton.className = "boton-agregar";
-      boton.textContent = "Cargar más productos";
-      boton.addEventListener("click", cargarProductos);
-      sentinel.appendChild(boton);
-      return;
-    }
-    observador = new IntersectionObserver(entradas => {
-      if (entradas.some(entrada => entrada.isIntersecting)) cargarProductos();
-    }, { rootMargin: "500px" });
-    observador.observe(sentinel);
   }
 
   let productoSeleccionado = null;
