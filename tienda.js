@@ -75,7 +75,9 @@
     precioReferencia.className = "precio-referencia";
     precioReferencia.textContent = "Precio máximo al público: " +
       formatoPrecio.format(Number(producto.precio_publico) || 0);
-    precioReferencia.classList.add("precio-tachado");
+    if (producto.tachar_precio_publico === true) {
+      precioReferencia.classList.add("precio-tachado");
+    }
     datos.appendChild(precioReferencia);
 
     const precio = document.createElement("p");
@@ -144,7 +146,15 @@
 
     const categorias = [...categoriasUnicas.values()];
 
-    categoriasEl.querySelectorAll("button:not([data-categoria=''])").forEach(b => b.remove());
+    categoriasEl.innerHTML = "";
+    const botonTodos = document.createElement("button");
+    botonTodos.type = "button";
+    botonTodos.className = "categoria activa";
+    botonTodos.dataset.categoria = "";
+    botonTodos.textContent = "Todos";
+    botonTodos.addEventListener("click", () => seleccionarCategoria(""));
+    categoriasEl.appendChild(botonTodos);
+
     categorias.forEach(categoria => {
       const boton = document.createElement("button");
       boton.type = "button";
@@ -275,9 +285,9 @@
   });
 
   function seleccionarCategoria(categoria) {
-    categoriaActiva = categoria;
+    categoriaActiva = textoSeguro(categoria);
     categoriasEl.querySelectorAll(".categoria").forEach(boton => {
-      boton.classList.toggle("activa", boton.dataset.categoria === categoria);
+      boton.classList.toggle("activa", boton.dataset.categoria === categoriaActiva);
     });
     reiniciarCatalogo();
   }
@@ -297,7 +307,7 @@
     mostrarEstado("Cargando productos…");
     try {
       let consulta = supabase.from("catalogo_codmar_publico")
-        .select("id,nombre,presentacion,categoria,precio_publico,precio,imagen_url")
+        .select("id,nombre,presentacion,categoria,precio_publico,tachar_precio_publico,precio,imagen_url")
         .eq("negocio_slug", negocioSlugTienda)
         .order("nombre", { ascending: true })
         .range(pagina * TAMANO_PAGINA, (pagina + 1) * TAMANO_PAGINA - 1);
