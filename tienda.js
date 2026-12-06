@@ -26,6 +26,7 @@
   const TAMANO_PAGINA = 1000;
   let cargando = false;
   let hayMas = true;
+  let secuenciaCargaProductos = 0;
   let observador = null;
   let temporizadorBusqueda = null;
   let carrito = [];
@@ -289,33 +290,42 @@
   }
 
   function reiniciarCatalogo() {
+    // Cada categoría conserva su propia consulta. Invalidar cualquier respuesta
+    // anterior evita que una petición lenta borre o sustituya la categoría actual.
+    secuenciaCargaProductos += 1;
+    cargando = false;
     pagina = 0;
     hayMas = true;
     contenedor.innerHTML = "";
     porId("fin-catalogo").textContent = "";
-    if (observador) observador.disconnect();
+    mostrarEstado("");
+    if (observador) observador.observe(porId("observador-tienda"));
     cargarProductos();
   }
 
   async function cargarProductos() {
     if (cargando || !hayMas) return;
     cargando = true;
+    const secuenciaActual = secuenciaCargaProductos;
+    const categoriaConsultada = categoriaActiva;
+    const terminoConsultado = termino;
+    const paginaConsultada = pagina;
     mostrarEstado("Cargando productos…");
     try {
       let consulta = supabase.from("catalogo_codmar_publico")
         .select("id,nombre,presentacion,categoria,precio_publico,tachar_precio_publico,precio,imagen_url")
         .eq("negocio_slug", negocioSlugTienda)
         .order("nombre", { ascending: true })
-        .range(pagina * TAMANO_PAGINA, (pagina + 1) * TAMANO_PAGINA - 1);
+        .range(paginaConsultada * TAMANO_PAGINA, (paginaConsultada + 1) * TAMANO_PAGINA - 1);
 
       // Cuando hay búsqueda, consultar todas las categorías del negocio.
       // Buscar cada palabra por separado para tolerar espacios dobles o diferencias de separación.
-      if (!termino && categoriaActiva) {
-        consulta = consulta.ilike("categoria", categoriaActiva);
+      if (!terminoConsultado && categoriaConsultada) {
+        consulta = consulta.ilike("categoria", categoriaConsultada);
       }
       let palabrasBusqueda = [];
-      if (termino) {
-        palabrasBusqueda = termino
+      if (terminoConsultado) {
+        palabrasBusqueda = terminoConsultado
           .replace(/[,%()*._]/g, " ")
           .split(/\s+/)
           .map(palabra => palabra.trim().toLocaleLowerCase("es"))
@@ -329,6 +339,9 @@
 
       const { data, error } = await consulta;
       if (error) throw error;
+      // Si el usuario cambió de categoría mientras Supabase respondía,
+      // descartar por completo esa respuesta antigua.
+      if (secuenciaActual !== secuenciaCargaProductos) return;
       const productos = (data || []).filter(producto => {
         if (!palabrasBusqueda.length) return true;
         const textoProducto = (textoSeguro(producto.nombre) + " " +
@@ -350,7 +363,7 @@
       console.error("Error al cargar tienda CODMAR:", error);
       mostrarEstado("No se pudo cargar el catálogo. Actualiza la página para intentarlo de nuevo.", "error");
     } finally {
-      cargando = false;
+      if (secuenciaActual === secuenciaCargaProductos) cargando = false;
     }
   }
 
