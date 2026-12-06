@@ -2144,7 +2144,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 aviso.textContent = terminoBusquedaCatalogo
                     ? "No se encontraron productos que coincidan con: " + terminoBusquedaCatalogo
                     : "Todavía no hay productos registrados en esta categoría.";
-                seccion.appendChild(aviso);
+                lista.appendChild(aviso);
             }
             return;
         }
@@ -2345,7 +2345,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 botonCargarMas.textContent = "Cargando…";
                 await cargarMedicamentosCatalogo(offset + tamanoPagina, true, terminoBusquedaCatalogo);
             });
-            seccion.appendChild(botonCargarMas);
+            lista.appendChild(botonCargarMas);
 
             if ("IntersectionObserver" in window) {
                 seccion._observadorCarga = new IntersectionObserver(
@@ -2355,7 +2355,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                             botonCargarMas.click();
                         }
                     },
-                    { root: contenedor, rootMargin: "250px" }
+                    { root: lista, rootMargin: "250px" }
                 );
                 seccion._observadorCarga.observe(botonCargarMas);
             }
@@ -2368,8 +2368,8 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
         aviso.className = "mensaje-catalogo-medicamentos";
         aviso.textContent = "No se pudieron cargar los productos.";
 
-        if (agregar && seccion) {
-            seccion.appendChild(aviso);
+        if (lista) {
+            lista.appendChild(aviso);
         } else {
             contenedor.innerHTML = "";
             contenedor.appendChild(aviso);
