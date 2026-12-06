@@ -147,13 +147,6 @@
     const categorias = [...categoriasUnicas.values()];
 
     categoriasEl.innerHTML = "";
-    const botonTodos = document.createElement("button");
-    botonTodos.type = "button";
-    botonTodos.className = "categoria activa";
-    botonTodos.dataset.categoria = "";
-    botonTodos.textContent = "Todos";
-    botonTodos.addEventListener("click", () => seleccionarCategoria(""));
-    categoriasEl.appendChild(botonTodos);
 
     categorias.forEach(categoria => {
       const boton = document.createElement("button");
@@ -346,7 +339,7 @@
       if (!contenedor.children.length) {
         mostrarEstado("No encontramos productos con esos criterios.", "vacio");
       } else {
-        mostrarEstado(contenedor.children.length + " productos mostrados.");
+        mostrarEstado(contenedor.querySelectorAll(".producto-tienda").length + " productos mostrados.");
       }
       if (!hayMas) porId("fin-catalogo").textContent = "Has llegado al final del catálogo.";
     } catch (error) {
