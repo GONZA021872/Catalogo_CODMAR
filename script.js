@@ -2355,7 +2355,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                             botonCargarMas.click();
                         }
                     },
-                    { root: lista, rootMargin: "250px" }
+                    { root: contenedor, rootMargin: "250px" }
                 );
                 seccion._observadorCarga.observe(botonCargarMas);
             }
