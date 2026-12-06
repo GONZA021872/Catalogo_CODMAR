@@ -1695,3 +1695,64 @@ main.contenido-tienda > #productos-tienda.rejilla-productos {
     row-gap: 10px !important;
   }
 }
+
+
+/* TARJETAS AMPLIAS: dar prioridad visual a la fotografía del medicamento */
+@media screen and (min-width: 769px) {
+  #productos-tienda.rejilla-productos {
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)) !important;
+    gap: 20px !important;
+  }
+  #productos-tienda .producto-tienda {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  #productos-tienda .imagen-producto {
+    flex: 0 0 250px !important;
+    height: 250px !important;
+    min-height: 250px !important;
+    max-height: 250px !important;
+    padding: 12px !important;
+  }
+  #productos-tienda .imagen-producto img {
+    width: 100% !important;
+    height: 226px !important;
+    max-width: 226px !important;
+    max-height: 226px !important;
+    object-fit: contain !important;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  #productos-tienda .producto-tienda {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 9px !important;
+    align-items: stretch !important;
+  }
+  #productos-tienda .imagen-producto {
+    flex: 0 0 190px !important;
+    width: 100% !important;
+    height: 190px !important;
+    min-height: 190px !important;
+    max-height: 190px !important;
+    margin: 0 0 10px !important;
+    padding: 4px !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+  #productos-tienda .imagen-producto img {
+    display: block !important;
+    width: 100% !important;
+    height: 180px !important;
+    max-width: 100% !important;
+    max-height: 180px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+  }
+  #productos-tienda .datos-producto {
+    width: 100% !important;
+  }
+}
