@@ -22,12 +22,9 @@
 
   let categoriaActiva = "";
   let termino = "";
-  let pagina = 0;
-  const TAMANO_PAGINA = 1000;
   let cargando = false;
-  let hayMas = true;
   let secuenciaCargaProductos = 0;
-  let observador = null;
+  let catalogoCompletoTienda = null;
   let temporizadorBusqueda = null;
   let carrito = [];
   let pedidoEfectivoRegistrado = false;
@@ -49,7 +46,8 @@
       const imagen = document.createElement("img");
       imagen.src = producto.imagen_url;
       imagen.alt = textoSeguro(producto.nombre) || "Producto CODMAR";
-      imagen.loading = "lazy";
+      imagen.loading = "eager";
+      imagen.decoding = "async";
       imagen.onerror = () => {
         imagen.remove();
         zonaImagen.classList.add("sin-imagen");
@@ -289,76 +287,77 @@
     reiniciarCatalogo();
   }
 
+  function normalizarCategoriaTienda(valor) {
+    return textoSeguro(valor)
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .trim()
+      .toLocaleLowerCase("es");
+  }
+
   function reiniciarCatalogo() {
-    // Cada categoría conserva su propia consulta. Invalidar cualquier respuesta
-    // anterior evita que una petición lenta borre o sustituya la categoría actual.
+    // Cambiar de categoría solo vuelve a dibujar la lista filtrada.
+    // El catálogo completo se consulta una sola vez y queda en memoria.
     secuenciaCargaProductos += 1;
     cargando = false;
-    pagina = 0;
-    hayMas = true;
-    contenedor.innerHTML = "";
+    contenedor.querySelectorAll(".producto-tienda").forEach(tarjeta => tarjeta.remove());
     porId("fin-catalogo").textContent = "";
     mostrarEstado("");
-    if (observador) observador.observe(porId("observador-tienda"));
     cargarProductos();
   }
 
   async function cargarProductos() {
-    if (cargando || !hayMas) return;
+    if (cargando) return;
     cargando = true;
     const secuenciaActual = secuenciaCargaProductos;
     const categoriaConsultada = categoriaActiva;
     const terminoConsultado = termino;
-    const paginaConsultada = pagina;
     mostrarEstado("Cargando productos…");
+
     try {
-      let consulta = supabase.from("catalogo_codmar_publico")
-        .select("id,nombre,presentacion,categoria,precio_publico,tachar_precio_publico,precio,imagen_url")
-        .eq("negocio_slug", negocioSlugTienda)
-        .order("nombre", { ascending: true })
-        .range(paginaConsultada * TAMANO_PAGINA, (paginaConsultada + 1) * TAMANO_PAGINA - 1);
+      if (!Array.isArray(catalogoCompletoTienda)) {
+        const { data, error } = await supabase
+          .from("catalogo_codmar_publico")
+          .select("id,nombre,presentacion,categoria,precio_publico,tachar_precio_publico,precio,imagen_url")
+          .eq("negocio_slug", negocioSlugTienda)
+          .order("nombre", { ascending: true });
 
-      // Cuando hay búsqueda, consultar todas las categorías del negocio.
-      // Buscar cada palabra por separado para tolerar espacios dobles o diferencias de separación.
-      if (!terminoConsultado && categoriaConsultada) {
-        consulta = consulta.ilike("categoria", categoriaConsultada);
-      }
-      let palabrasBusqueda = [];
-      if (terminoConsultado) {
-        palabrasBusqueda = terminoConsultado
-          .replace(/[,%()*._]/g, " ")
-          .split(/\s+/)
-          .map(palabra => palabra.trim().toLocaleLowerCase("es"))
-          .filter(Boolean);
-        // Una sola condición .or() en servidor; validar el resto de palabras localmente.
-        const primera = palabrasBusqueda[0].replace(/[\\]/g, "");
-        consulta = consulta.or(
-          "nombre.ilike.%" + primera + "%,presentacion.ilike.%" + primera + "%"
-        );
+        if (error) throw error;
+        if (secuenciaActual !== secuenciaCargaProductos) return;
+        catalogoCompletoTienda = Array.isArray(data) ? data : [];
       }
 
-      const { data, error } = await consulta;
-      if (error) throw error;
-      // Si el usuario cambió de categoría mientras Supabase respondía,
-      // descartar por completo esa respuesta antigua.
       if (secuenciaActual !== secuenciaCargaProductos) return;
-      const productos = (data || []).filter(producto => {
+
+      const categoriaNormalizada = normalizarCategoriaTienda(categoriaConsultada);
+      const palabrasBusqueda = terminoConsultado
+        .replace(/[,%()*._]/g, " ")
+        .split(/\\s+/)
+        .map(palabra => palabra.trim().toLocaleLowerCase("es"))
+        .filter(Boolean);
+
+      const productos = catalogoCompletoTienda.filter(producto => {
+        const coincideCategoria = !categoriaNormalizada ||
+          normalizarCategoriaTienda(producto.categoria) === categoriaNormalizada;
+        if (!coincideCategoria) return false;
         if (!palabrasBusqueda.length) return true;
         const textoProducto = (textoSeguro(producto.nombre) + " " +
           textoSeguro(producto.presentacion)).toLocaleLowerCase("es");
         return palabrasBusqueda.every(palabra => textoProducto.includes(palabra));
       });
-      productos.forEach(producto => contenedor.appendChild(crearTarjeta(producto)));
-      hayMas = productos.length === TAMANO_PAGINA;
-      pagina += 1;
 
-      if (!contenedor.querySelector(".producto-tienda")) {
+      productos.forEach(producto => contenedor.insertBefore(
+        crearTarjeta(producto),
+        porId("fin-catalogo")
+      ));
+
+      if (!productos.length) {
         mostrarEstado("No encontramos productos con esos criterios.", "vacio");
       } else {
-        // No mostrar el contador de productos debajo de las categorías.
         mostrarEstado("");
       }
-      if (!hayMas) porId("fin-catalogo").textContent = "Has llegado al final del catálogo.";
+      // El catálogo se carga completo; no hay paginación ni aviso de final.
+      porId("fin-catalogo").textContent = "";
     } catch (error) {
       console.error("Error al cargar tienda CODMAR:", error);
       mostrarEstado("No se pudo cargar el catálogo. Actualiza la página para intentarlo de nuevo.", "error");
@@ -1000,7 +999,6 @@
   async function iniciar() {
     try {
       await cargarCategorias();
-      prepararCargaAutomatica();
       await cargarProductos();
 
       // Actualiza la tienda en cuanto Administración guarda un cambio.
