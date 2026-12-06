@@ -346,9 +346,30 @@
         return palabrasBusqueda.every(palabra => textoProducto.includes(palabra));
       });
 
+      // Reconstruir la cuadrícula de una sola vez evita conservar nodos
+      // antiguos o estados de presentación que oculten las tarjetas.
+      const tarjetas = document.createDocumentFragment();
       productos.forEach((producto, indice) => {
-        contenedor.appendChild(crearTarjeta(producto, indice));
+        tarjetas.appendChild(crearTarjeta(producto, indice));
       });
+      contenedor.replaceChildren(tarjetas);
+
+      // Reforzar la zona visible y desplazable del catálogo. Las categorías
+      // permanecen arriba y únicamente esta cuadrícula contiene los productos.
+      contenedor.style.display = "grid";
+      contenedor.style.visibility = "visible";
+      contenedor.style.opacity = "1";
+      contenedor.style.position = "relative";
+      contenedor.style.flex = "1 1 auto";
+      contenedor.style.minHeight = "0";
+      contenedor.style.width = "100%";
+      contenedor.style.overflowX = "hidden";
+      contenedor.style.overflowY = "auto";
+      contenedor.style.gridAutoFlow = "row";
+      contenedor.style.alignContent = "start";
+      contenedor.style.gridTemplateColumns = window.matchMedia("(max-width: 768px)").matches
+        ? "repeat(2, minmax(0, 1fr))"
+        : "repeat(auto-fill, minmax(205px, 1fr))";
 
       if (!productos.length) {
         mostrarEstado("No encontramos productos con esos criterios.", "vacio");
