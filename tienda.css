@@ -1756,3 +1756,162 @@ main.contenido-tienda > #productos-tienda.rejilla-productos {
     width: 100% !important;
   }
 }
+
+
+/* AJUSTE FINAL DE PRESENTACIÓN DEL CATÁLOGO EN CELULAR Y ESCRITORIO.
+   Mantiene encabezado/categorías arriba y desplaza únicamente los productos. */
+main.contenido-tienda {
+  position: fixed !important;
+  top: 101px !important;
+  right: 0 !important;
+  bottom: 70px !important;
+  left: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+main.contenido-tienda > .presentacion-tienda,
+main.contenido-tienda > #categorias-tienda,
+main.contenido-tienda > #estado-tienda {
+  display: block !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  visibility: visible !important;
+}
+main.contenido-tienda > #productos-tienda.rejilla-productos {
+  display: grid !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  align-content: start !important;
+  align-items: stretch !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)) !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  -webkit-overflow-scrolling: touch;
+}
+#productos-tienda.rejilla-productos > .producto-tienda {
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: #fff !important;
+}
+#productos-tienda .imagen-producto {
+  display: grid !important;
+  flex: 0 0 190px !important;
+  width: 100% !important;
+  height: 190px !important;
+  min-height: 190px !important;
+  place-items: center !important;
+  visibility: visible !important;
+}
+#productos-tienda .imagen-producto img {
+  display: block !important;
+  width: 100% !important;
+  height: 180px !important;
+  max-width: 180px !important;
+  max-height: 180px !important;
+  object-fit: contain !important;
+}
+#productos-tienda .datos-producto {
+  display: grid !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  grid-template-rows: minmax(38px, auto) auto auto auto 40px !important;
+  gap: 6px !important;
+  padding: 12px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#productos-tienda .datos-producto h2,
+#productos-tienda .datos-producto p,
+#productos-tienda .datos-producto .boton-agregar {
+  display: block !important;
+  position: relative !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#productos-tienda .datos-producto h2 {
+  min-height: 38px !important;
+  height: auto !important;
+  margin: 0 !important;
+  overflow-wrap: anywhere !important;
+  color: #25374a !important;
+}
+#productos-tienda .presentacion-producto,
+#productos-tienda .precio-referencia,
+#productos-tienda .precio-producto {
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 18px !important;
+  margin: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+#productos-tienda .precio-producto {
+  color: #008f91 !important;
+  font-weight: 800 !important;
+}
+#productos-tienda .boton-agregar {
+  width: 100% !important;
+  min-height: 38px !important;
+  height: auto !important;
+  margin: 0 !important;
+  background: #008f91 !important;
+  color: #fff !important;
+}
+@media screen and (max-width: 768px) {
+  main.contenido-tienda {
+    top: 101px !important;
+    bottom: 70px !important;
+    padding: 8px 9px !important;
+  }
+  main.contenido-tienda > #productos-tienda.rejilla-productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  #productos-tienda .imagen-producto {
+    flex-basis: 145px !important;
+    height: 145px !important;
+    min-height: 145px !important;
+  }
+  #productos-tienda .imagen-producto img {
+    height: 136px !important;
+    max-height: 136px !important;
+  }
+  #productos-tienda .datos-producto {
+    padding: 9px !important;
+    gap: 5px !important;
+  }
+  #productos-tienda .datos-producto h2 {
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+  }
+  #productos-tienda .presentacion-producto,
+  #productos-tienda .precio-referencia,
+  #productos-tienda .precio-producto {
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+  }
+  #productos-tienda .boton-agregar {
+    font-size: 11px !important;
+    padding: 8px 4px !important;
+  }
+}
