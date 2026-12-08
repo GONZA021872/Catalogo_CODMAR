@@ -318,7 +318,7 @@
       if (!Array.isArray(catalogoCompletoTienda)) {
         const { data, error } = await supabase
           .from("catalogo_codmar_publico")
-          .select("id,nombre,presentacion,categoria,precio_publico,tachar_precio_publico,precio,imagen_url")
+          .select("id,nombre,presentacion,categoria,precio_publico,tachar_precio_publico,precio,imagen_url,caducidad,existencia")
           .eq("negocio_slug", negocioSlugTienda)
           .order("nombre", { ascending: true });
 
@@ -399,6 +399,11 @@
     porId("titulo-selector-producto").textContent = textoSeguro(producto.nombre) || "Producto sin nombre";
     porId("presentacion-selector-producto").textContent = textoSeguro(producto.presentacion);
     porId("precio-selector-producto").textContent = formatoPrecio.format(Number(producto.precio) || 0);
+    porId("caducidad-selector-producto").textContent = textoSeguro(producto.caducidad) || "No registrada";
+    const existencia = producto.existencia;
+    porId("existencia-selector-producto").textContent = existencia === null || existencia === undefined || existencia === ""
+      ? "No registrada"
+      : `${existencia} ${Number(existencia) === 1 ? "pieza" : "piezas"}`;
     actualizarSelectorProducto();
     porId("fondo-selector-producto").hidden = false;
     document.body.classList.add("selector-producto-abierto");
