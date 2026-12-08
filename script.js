@@ -1345,7 +1345,34 @@ function detenerMovimientoLogotipo() {
                 contadorPedidosRecibidos.hidden = cantidadPendiente < 1;
             }
 
-            if (mostrarLista) dibujarListaPedidosRecibidos(data?.orders || []);
+            if (mostrarLista) {
+                const pedidos = data?.orders || [];
+                const idsProductos = [...new Set(pedidos.flatMap(p =>
+                    (Array.isArray(p.items) ? p.items : [])
+                        .map(item => Number(item.id))
+                        .filter(id => Number.isInteger(id) && id > 0)
+                ))];
+                let distribuidoresPorId = {};
+                if (idsProductos.length) {
+                    const { data: productosPedido, error: errorProductosPedido } = await clienteSupabase
+                        .from("catalogo_codmar")
+                        .select("id, distribuidor")
+                        .in("id", idsProductos);
+                    if (errorProductosPedido) {
+                        console.warn("No se pudieron consultar los distribuidores de los pedidos:", errorProductosPedido);
+                    } else {
+                        distribuidoresPorId = Object.fromEntries(
+                            (productosPedido || []).map(producto => [Number(producto.id), producto.distribuidor || ""])
+                        );
+                    }
+                }
+                pedidos.forEach(pedido => {
+                    (Array.isArray(pedido.items) ? pedido.items : []).forEach(articulo => {
+                        articulo.distribuidor = distribuidoresPorId[Number(articulo.id)] || "";
+                    });
+                });
+                dibujarListaPedidosRecibidos(pedidos);
+            }
             return data;
         } catch (error) {
             console.error("Error al consultar pedidos recibidos:", error);
@@ -1388,13 +1415,90 @@ function detenerMovimientoLogotipo() {
                 const cantidad = Number(articulo.quantity || 0);
                 const nombre = String(articulo.title || "Producto");
                 const precioLinea = Number(articulo.subtotal || 0);
-                listaArticulos.appendChild(crearElementoPedido(
-                    "li",
+                const fila = document.createElement("li");
+                fila.className = "articulo-pedido-interno";
+
+                const detalle = crearElementoPedido(
+                    "span",
                     cantidad + " × " + nombre + " · " +
                     precioLinea.toLocaleString("es-MX", { style: "currency", currency: "MXN" })
-                ));
+                );
+                fila.appendChild(detalle);
+
+                const selectorDistribuidor = document.createElement("select");
+                selectorDistribuidor.className = "selector-distribuidor-pedido";
+                selectorDistribuidor.setAttribute("aria-label", "Distribuidor de " + nombre);
+                [
+                    ["", "Seleccionar proveedor"],
+                    ["Albatros", "Albatros"],
+                    ["La Fragua", "La Fragua"],
+                    ["VICMA", "VICMA"]
+                ].forEach(([valor, etiqueta]) => {
+                    const opcion = document.createElement("option");
+                    opcion.value = valor;
+                    opcion.textContent = etiqueta;
+                    selectorDistribuidor.appendChild(opcion);
+                });
+                selectorDistribuidor.value = articulo.distribuidor || "";
+                selectorDistribuidor.disabled = !Number.isInteger(Number(articulo.id)) || Number(articulo.id) <= 0;
+                selectorDistribuidor.addEventListener("change", async () => {
+                    const distribuidorNuevo = selectorDistribuidor.value;
+                    const distribuidorAnterior = articulo.distribuidor || "";
+                    selectorDistribuidor.disabled = true;
+                    try {
+                        let actualizacion = clienteSupabase
+                            .from("catalogo_codmar")
+                            .update({ distribuidor: distribuidorNuevo || null })
+                            .eq("id", Number(articulo.id));
+                        if (typeof clienteId !== "undefined" && clienteId) {
+                            actualizacion = actualizacion.eq("cliente_id", clienteId);
+                        }
+                        const { data: productoActualizado, error: errorActualizacion } =
+                            await actualizacion.select("id").maybeSingle();
+                        if (errorActualizacion) throw errorActualizacion;
+                        if (!productoActualizado) throw new Error("No se pudo guardar el proveedor de este producto.");
+                        articulo.distribuidor = distribuidorNuevo;
+                    } catch (error) {
+                        selectorDistribuidor.value = distribuidorAnterior;
+                        alert(error.message || "No se pudo guardar el distribuidor.");
+                    } finally {
+                        selectorDistribuidor.disabled = false;
+                    }
+                });
+                fila.appendChild(selectorDistribuidor);
+                listaArticulos.appendChild(fila);
             });
             tarjeta.appendChild(listaArticulos);
+
+            const botonImprimir = crearElementoPedido("button", "IMPRIMIR TICKET");
+            botonImprimir.type = "button";
+            botonImprimir.className = "boton-imprimir-pedido";
+            botonImprimir.addEventListener("click", () => {
+                const ventanaImpresion = window.open("", "_blank", "width=460,height=720");
+                if (!ventanaImpresion) {
+                    alert("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para este sitio.");
+                    return;
+                }
+                const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                }[caracter]));
+                const renglones = (Array.isArray(pedido.items) ? pedido.items : []).map(articulo => {
+                    const cantidad = Number(articulo.quantity || 0);
+                    const precioLinea = Number(articulo.subtotal || 0);
+                    return "<tr><td>" + escapar(cantidad + " × " + (articulo.title || "Producto")) +
+                        "<br><small>Proveedor: " + escapar(articulo.distribuidor || "Sin asignar") +
+                        "</small></td><td>" + escapar(precioLinea.toLocaleString("es-MX", { style: "currency", currency: "MXN" })) + "</td></tr>";
+                }).join("");
+                ventanaImpresion.document.open();
+                ventanaImpresion.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Pedido CODMAR</title><style>body{font:14px Arial,sans-serif;color:#111;margin:18px}h2,p{text-align:center;margin:5px 0}table{width:100%;border-collapse:collapse;margin-top:18px}td{padding:9px 3px;border-bottom:1px solid #ddd;vertical-align:top}td:last-child{text-align:right;white-space:nowrap}small{color:#444}.total{font-weight:bold;text-align:right;margin-top:18px}@media print{body{margin:8mm}}</style></head><body><h2>CODMAR</h2><p>TICKET DE PEDIDO</p><p>Pedido " +
+                    escapar(String(pedido.external_reference || pedido.id).slice(-8).toUpperCase()) +
+                    "</p><p>" + escapar(new Date(pedido.created_at).toLocaleString("es-MX")) +
+                    "</p><table>" + renglones + "</table><p class='total'>TOTAL: " +
+                    escapar(Number(pedido.total_amount || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" })) +
+                    "</p><script>window.onload=function(){window.print();};<\/script></body></html>");
+                ventanaImpresion.document.close();
+            });
+            tarjeta.appendChild(botonImprimir);
 
             tarjeta.appendChild(crearElementoPedido(
                 "p",
