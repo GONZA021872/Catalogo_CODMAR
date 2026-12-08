@@ -2091,3 +2091,10 @@ main.contenido-tienda > #productos-tienda.rejilla-productos {
   #productos-tienda .precio-producto { font-size: 11px !important; line-height: 1.25 !important; }
   #productos-tienda .boton-agregar { font-size: 11px !important; padding: 8px 4px !important; }
 }
+
+
+/* Caducidad y piezas disponibles en la ventana de selección del producto */
+.disponibilidad-selector-producto{display:grid;gap:5px;margin:12px 0;padding:10px 12px;border:1px solid #e1e9ed;border-radius:8px;background:#f7fafb}
+.disponibilidad-selector-producto p{display:flex;justify-content:space-between;gap:10px;margin:0;color:#536273;font-size:13px;line-height:1.4}
+.disponibilidad-selector-producto strong{color:#263746;text-align:right;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:600px){.disponibilidad-selector-producto{margin:8px 0;padding:9px 10px}.disponibilidad-selector-producto p{font-size:12px}}
