@@ -1541,7 +1541,7 @@ function detenerMovimientoLogotipo() {
                         "padding-bottom:8px;margin-bottom:7px}h1{font-size:23px;letter-spacing:1.5px;margin:0 0 6px;" +
                         "font-weight:900}header p{margin:3px 0;font-size:10px}.productos{width:100%}" +
                         ".encabezado-columnas,.fila-producto{display:grid;grid-template-columns:7mm minmax(0,1fr) 12mm 14mm;" +
-                        "column-gap:0;align-items:start;width:100%}.encabezado-columnas{font-size:6.5px;font-weight:700;" +
+                        "column-gap:0;align-items:start;width:100%}.encabezado-columnas{font-size:8px;font-weight:700;" +
                         "border-bottom:1px solid #111;padding:4px 0;text-align:center;white-space:nowrap}" +
                         ".fila-producto{font-size:10px;padding:5px 0;border-bottom:1px dashed #aaa;row-gap:2px}" +
                         ".nombre-ticket{grid-column:1/-1;grid-row:1;text-align:left;font-size:10px;font-weight:700;" +
