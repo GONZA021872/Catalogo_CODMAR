@@ -1548,9 +1548,17 @@ function detenerMovimientoLogotipo() {
                         escapar(numeroPedido) + "</title><style>" +
                         (formato === "carta" ? estilosCarta : estilosTermico) +
                         "</style></head><body>" + (formato === "carta" ? contenidoCarta : contenidoTermico) +
-                        "<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\\/script>" +
                         "</body></html>");
                     ventanaImpresion.document.close();
+                    ventanaImpresion.focus();
+                    setTimeout(() => {
+                        try {
+                            ventanaImpresion.print();
+                        } catch (error) {
+                            console.error("No se pudo abrir el diálogo de impresión:", error);
+                            alert("No se pudo abrir la impresión. Intenta nuevamente desde el botón.");
+                        }
+                    }, 600);
                 });
                 return boton;
             };
