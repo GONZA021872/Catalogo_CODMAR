@@ -4571,3 +4571,37 @@ transform: translateY(-25px);
     font-size: 12px;
     white-space: nowrap;
 }
+
+
+/* OPCIONES DE IMPRESIÓN PARA PEDIDOS CODMAR */
+.acciones-impresion-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 8px 0;
+}
+.acciones-impresion-pedido .boton-imprimir-pedido {
+    flex: 1 1 180px;
+    min-height: 42px;
+    margin: 0;
+    padding: 10px 12px;
+    background: #2457a6;
+    color: #fff;
+    border: 0;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.acciones-impresion-pedido .boton-imprimir-pedido:last-child {
+    background: #16776f;
+}
+@media (max-width: 600px) {
+    .acciones-impresion-pedido {
+        flex-direction: column;
+    }
+    .acciones-impresion-pedido .boton-imprimir-pedido {
+        width: 100%;
+        flex-basis: auto;
+    }
+}
