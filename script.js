@@ -1470,35 +1470,96 @@ function detenerMovimientoLogotipo() {
             });
             tarjeta.appendChild(listaArticulos);
 
-            const botonImprimir = crearElementoPedido("button", "IMPRIMIR TICKET");
-            botonImprimir.type = "button";
-            botonImprimir.className = "boton-imprimir-pedido";
-            botonImprimir.addEventListener("click", () => {
-                const ventanaImpresion = window.open("", "_blank", "width=460,height=720");
-                if (!ventanaImpresion) {
-                    alert("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para este sitio.");
-                    return;
-                }
-                const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, caracter => ({
-                    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-                }[caracter]));
-                const renglones = (Array.isArray(pedido.items) ? pedido.items : []).map(articulo => {
-                    const cantidad = Number(articulo.quantity || 0);
-                    const precioLinea = Number(articulo.subtotal || 0);
-                    return "<tr><td>" + escapar(cantidad + " × " + (articulo.title || "Producto")) +
-                        "<br><small>Proveedor: " + escapar(articulo.distribuidor || "Sin asignar") +
-                        "</small></td><td>" + escapar(precioLinea.toLocaleString("es-MX", { style: "currency", currency: "MXN" })) + "</td></tr>";
-                }).join("");
-                ventanaImpresion.document.open();
-                ventanaImpresion.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Pedido CODMAR</title><style>body{font:14px Arial,sans-serif;color:#111;margin:18px}h2,p{text-align:center;margin:5px 0}table{width:100%;border-collapse:collapse;margin-top:18px}td{padding:9px 3px;border-bottom:1px solid #ddd;vertical-align:top}td:last-child{text-align:right;white-space:nowrap}small{color:#444}.total{font-weight:bold;text-align:right;margin-top:18px}@media print{body{margin:8mm}}</style></head><body><h2>CODMAR</h2><p>TICKET DE PEDIDO</p><p>Pedido " +
-                    escapar(String(pedido.external_reference || pedido.id).slice(-8).toUpperCase()) +
-                    "</p><p>" + escapar(new Date(pedido.created_at).toLocaleString("es-MX")) +
-                    "</p><table>" + renglones + "</table><p class='total'>TOTAL: " +
-                    escapar(Number(pedido.total_amount || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" })) +
-                    "</p><script>window.onload=function(){window.print();};<\/script></body></html>");
-                ventanaImpresion.document.close();
-            });
-            tarjeta.appendChild(botonImprimir);
+            const crearBotonImpresion = (texto, formato) => {
+                const boton = crearElementoPedido("button", texto);
+                boton.type = "button";
+                boton.className = "boton-imprimir-pedido";
+                boton.addEventListener("click", () => {
+                    const ventanaImpresion = window.open("", "_blank", "width=520,height=760");
+                    if (!ventanaImpresion) {
+                        alert("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para este sitio.");
+                        return;
+                    }
+
+                    const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+                        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+                    }[caracter]));
+                    const moneda = valor => Number(valor || 0).toLocaleString("es-MX", {
+                        style: "currency", currency: "MXN"
+                    });
+                    const fechaPedido = new Date(pedido.created_at).toLocaleDateString("es-MX");
+                    const numeroPedido = String(pedido.external_reference || pedido.id).slice(-8).toUpperCase();
+                    const renglones = (Array.isArray(pedido.items) ? pedido.items : []).map(articulo => {
+                        const cantidad = Number(articulo.quantity || 0);
+                        const nombre = escapar(articulo.title || "Producto");
+                        const subtotal = Number(articulo.subtotal || 0);
+                        const unitario = Number(articulo.unit_price ?? (cantidad ? subtotal / cantidad : subtotal));
+                        return formato === "carta"
+                            ? "<tr><td class='cantidad'>" + cantidad + "</td><td class='producto'>" + nombre +
+                              "</td><td class='numero'>" + escapar(moneda(unitario)) + "</td><td class='numero'>" +
+                              escapar(moneda(subtotal)) + "</td></tr>"
+                            : "<div class='articulo'><div class='nombre'>" + nombre + "</div><div class='detalle'>" +
+                              cantidad + " × " + escapar(moneda(unitario)) + "</div><div class='importe'>" +
+                              escapar(moneda(subtotal)) + "</div></div>";
+                    }).join("");
+
+                    const contenidoCarta = "<main class='hoja'><header><h1>CODMAR</h1>" +
+                        "<p>Pedido: " + escapar(numeroPedido) + "</p><p>Fecha: " + escapar(fechaPedido) +
+                        "</p></header><table><thead><tr><th>Cantidad</th><th>Medicamento</th>" +
+                        "<th>Precio unitario</th><th>Importe</th></tr></thead><tbody>" + renglones +
+                        "</tbody></table><div class='total'><span>TOTAL</span><strong>" +
+                        escapar(moneda(pedido.total_amount)) + "</strong></div>" +
+                        "<section class='entrega'><strong>Entrega estimada</strong><br>Por confirmar</section></main>";
+
+                    const contenidoTermico = "<main class='ticket'><header><h1>CODMAR</h1>" +
+                        "<p>Pedido: " + escapar(numeroPedido) + "</p><p>Fecha: " + escapar(fechaPedido) +
+                        "</p></header><section class='productos'>" + renglones +
+                        "</section><div class='total'><span>TOTAL</span><strong>" +
+                        escapar(moneda(pedido.total_amount)) + "</strong></div>" +
+                        "<section class='entrega'><strong>Entrega estimada</strong><br>Por confirmar</section></main>";
+
+                    const estilosCarta = "@page{size:letter portrait;margin:14mm}*{box-sizing:border-box}" +
+                        "body{margin:0;color:#17232d;font:14px Arial,sans-serif}.hoja{width:100%}" +
+                        "header{text-align:center;border-bottom:2px solid #1d7773;padding:0 0 16px;margin-bottom:24px}" +
+                        "h1{font-size:38px;letter-spacing:3px;margin:0 0 12px;color:#145b59;font-weight:900}" +
+                        "header p{margin:4px;font-size:13px}table{width:100%;border-collapse:collapse}" +
+                        "th{background:#edf4f3;text-align:left;padding:11px 8px;font-size:12px}" +
+                        "td{padding:12px 8px;border-bottom:1px solid #d9e1e0;vertical-align:top}" +
+                        ".cantidad{text-align:center;width:12%;font-weight:700}.numero{text-align:right;white-space:nowrap}" +
+                        ".producto{width:42%}.total{display:flex;justify-content:flex-end;gap:35px;align-items:center;" +
+                        "margin:28px 0 0;padding:16px 8px;border-top:2px solid #1d7773;font-size:18px}" +
+                        ".total strong{font-size:22px}.entrega{margin-top:38px;padding:14px;border:1px solid #cbd9d7;" +
+                        "border-radius:8px;text-align:center;line-height:1.6}";
+
+                    const estilosTermico = "@page{size:57mm auto;margin:0}*{box-sizing:border-box}" +
+                        "html,body{width:57mm;margin:0;padding:0;color:#111;font:11px Arial,sans-serif}" +
+                        ".ticket{width:57mm;padding:3mm 3mm 4mm}header{text-align:center;border-bottom:1px dashed #333;" +
+                        "padding-bottom:8px;margin-bottom:8px}h1{font-size:23px;letter-spacing:1.5px;margin:0 0 6px;" +
+                        "font-weight:900}header p{margin:3px 0;font-size:10px}.articulo{padding:7px 0;" +
+                        "border-bottom:1px dashed #aaa}.nombre{font-weight:700;overflow-wrap:anywhere}" +
+                        ".detalle{margin-top:3px;font-size:10px}.importe{text-align:right;font-weight:700}" +
+                        ".total{display:flex;justify-content:space-between;gap:5px;padding:10px 0;" +
+                        "border-top:1px solid #111;font-size:13px;font-weight:700}.entrega{text-align:center;" +
+                        "border-top:1px dashed #333;padding-top:8px;line-height:1.5;font-size:10px}";
+
+                    ventanaImpresion.document.open();
+                    ventanaImpresion.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'>" +
+                        "<meta name='viewport' content='width=device-width, initial-scale=1'><title>CODMAR " +
+                        escapar(numeroPedido) + "</title><style>" +
+                        (formato === "carta" ? estilosCarta : estilosTermico) +
+                        "</style></head><body>" + (formato === "carta" ? contenidoCarta : contenidoTermico) +
+                        "<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\\/script>" +
+                        "</body></html>");
+                    ventanaImpresion.document.close();
+                });
+                return boton;
+            };
+
+            const accionesImpresion = crearElementoPedido("div");
+            accionesImpresion.className = "acciones-impresion-pedido";
+            accionesImpresion.appendChild(crearBotonImpresion("IMPRIMIR HOJA CARTA", "carta"));
+            accionesImpresion.appendChild(crearBotonImpresion("IMPRIMIR TICKET 57 MM", "termico"));
+            tarjeta.appendChild(accionesImpresion);
 
             tarjeta.appendChild(crearElementoPedido(
                 "p",
