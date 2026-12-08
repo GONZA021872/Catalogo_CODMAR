@@ -1500,8 +1500,8 @@ function detenerMovimientoLogotipo() {
                             ? "<tr><td class='cantidad'>" + cantidad + "</td><td class='producto'>" + nombre +
                               "</td><td class='numero'>" + escapar(moneda(unitario)) + "</td><td class='numero'>" +
                               escapar(moneda(subtotal)) + "</td></tr>"
-                            : "<div class='fila-producto'><div class='cantidad-ticket'>" + cantidad +
-                              "</div><div class='producto-ticket'>" + nombre +
+                            : "<div class='fila-producto'><div class='nombre-ticket'>" + nombre +
+                              "</div><div class='cantidad-ticket'>" + cantidad +
                               "</div><div class='unitario-ticket'>" + escapar(moneda(unitario)) +
                               "</div><div class='importe-ticket'>" + escapar(moneda(subtotal)) + "</div></div>";
                     }).join("");
@@ -1543,11 +1543,13 @@ function detenerMovimientoLogotipo() {
                         ".encabezado-columnas,.fila-producto{display:grid;grid-template-columns:7mm minmax(0,1fr) 12mm 14mm;" +
                         "column-gap:0;align-items:start;width:100%}.encabezado-columnas{font-size:6.5px;font-weight:700;" +
                         "border-bottom:1px solid #111;padding:4px 0;text-align:center;white-space:nowrap}" +
-                        ".fila-producto{font-size:8px;padding:5px 0;border-bottom:1px dashed #aaa}" +
-                        ".cantidad-ticket{text-align:center;font-weight:700}.producto-ticket{font-weight:700;" +
-                        "overflow-wrap:anywhere;padding-right:1px}.unitario-ticket,.importe-ticket{text-align:right;" +
-                        "white-space:nowrap;font-variant-numeric:tabular-nums;font-size:7.5px}" +
-                        ".importe-ticket{font-weight:700}.total{display:flex;justify-content:space-between;gap:5px;" +
+                        ".fila-producto{font-size:10px;padding:5px 0;border-bottom:1px dashed #aaa;row-gap:2px}" +
+                        ".nombre-ticket{grid-column:1/-1;grid-row:1;text-align:left;font-size:10px;font-weight:700;" +
+                        "line-height:1.25;overflow-wrap:anywhere;padding-bottom:1px}.cantidad-ticket{grid-column:1;grid-row:2;" +
+                        "text-align:center;font-weight:700;font-size:9.5px}.unitario-ticket{grid-column:3;grid-row:2;" +
+                        "text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:9px}" +
+                        ".importe-ticket{grid-column:4;grid-row:2;text-align:right;white-space:nowrap;" +
+                        "font-variant-numeric:tabular-nums;font-size:9px;font-weight:700}.total{display:flex;justify-content:space-between;gap:5px;" +
                         "padding:10px 0;border-top:1px solid #111;font-size:13px;font-weight:700}" +
                         ".entrega{text-align:center;border-top:1px dashed #333;padding-top:8px;line-height:1.5;font-size:10px}";
 
