@@ -766,61 +766,91 @@
     }
   }
 
-  function enviarPedido() {
+  async function enviarPedido() {
     if (!carrito.length) return;
     if (!telefonoPedidosTienda) {
       mostrarEstado("Esta tienda aún no ha configurado su WhatsApp para recibir pedidos.", "error");
       return;
     }
+    // Abrir una pestaña durante el gesto del usuario para evitar que el navegador bloquee WhatsApp.
+    const ventanaWhatsApp = window.open("about:blank", "_blank");
     const total = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
     const fecha = new Date().toLocaleString("es-MX", {
       day: "2-digit", month: "2-digit", year: "numeric",
       hour: "2-digit", minute: "2-digit"
     });
-    // Ticket para celular: encabezado único, producto en su renglón
-    // y cantidad, precio e importe alineados debajo en una sola línea.
-    const monedaTicket = valor => "$" + (Number(valor) || 0).toLocaleString("es-MX", {
-      maximumFractionDigits: 0
-    });
-    const anchoCantidad = 8;
-    const anchoPrecio = 9;
-    const encabezado = "CANTIDAD".padEnd(anchoCantidad) +
-      "PRECIO".padStart(anchoPrecio) +
-      "IMPORTE".padStart(9);
-    const separadorPunteado = "................................";
-    const anchoNombre = 26;
-    const ajustarNombreTicket = texto => {
-      const nombre = String(texto || "").replace(/\s+/g, " ").trim();
-      if (nombre.length <= anchoNombre) return nombre;
-      const espacioRestante = anchoNombre - 1;
-      const caracteresInicio = Math.ceil(espacioRestante / 2);
-      const caracteresFinal = Math.floor(espacioRestante / 2);
-      return nombre.slice(0, caracteresInicio) + "…" +
-        nombre.slice(-caracteresFinal);
-    };
-    const lineasProductos = carrito.flatMap(item => {
-      const nombreCompleto = (item.nombre + (item.presentacion ? " " + item.presentacion : "")).trim();
-      const nombre = ajustarNombreTicket(nombreCompleto);
-      const valores = String(item.cantidad).padStart(3).padEnd(anchoCantidad) +
-        monedaTicket(item.precio).padStart(anchoPrecio) +
-        monedaTicket(item.precio * item.cantidad).padStart(9);
-      return [nombre, valores, ""];
-    });
-    const totalTexto = "TOTAL".padEnd(17) + monedaTicket(total).padStart(9);
-    const mensaje = [
-      nombreTiendaActiva,
-      "TICKET DE PEDIDO",
-      "Fecha: " + fecha,
-      "",
-      "```",
-      encabezado,
-      "",
-      ...lineasProductos,
-      separadorPunteado,
-      totalTexto,
-      "```",
-    ].join("\n");
-    window.open("https://wa.me/" + telefonoPedidosTienda + "?text=" + encodeURIComponent(mensaje), "_blank", "noopener");
+    try {
+      const requestId = crypto.randomUUID();
+      const { data, error } = await supabase.functions.invoke("codmar-mercadopago", {
+        body: {
+          action: "create_whatsapp_order",
+          negocio_slug: negocioSlugTienda,
+          request_id: requestId,
+          items: carrito.map(item => ({ id: item.id, quantity: item.cantidad }))
+        }
+      });
+      if (error) {
+        let detalle = "";
+        try {
+          const respuesta = error.context?.clone ? await error.context.clone().json() : null;
+          detalle = respuesta?.error || "";
+        } catch (_) {}
+        throw new Error(detalle || "No se pudo guardar el pedido antes de abrir WhatsApp.");
+      }
+      if (!data?.success || !data?.order?.id) {
+        throw new Error(data?.error || "No se confirmó el registro del pedido.");
+      }
+      const folio = String(data.order.external_reference || data.order.id).slice(-8).toUpperCase();
+      const monedaTicket = valor => "$" + (Number(valor) || 0).toLocaleString("es-MX", {
+        maximumFractionDigits: 0
+      });
+      const anchoCantidad = 8;
+      const anchoPrecio = 9;
+      const encabezado = "CANTIDAD".padEnd(anchoCantidad) +
+        "PRECIO".padStart(anchoPrecio) +
+        "IMPORTE".padStart(9);
+      const separadorPunteado = "................................";
+      const anchoNombre = 26;
+      const ajustarNombreTicket = texto => {
+        const nombre = String(texto || "").replace(/\s+/g, " ").trim();
+        if (nombre.length <= anchoNombre) return nombre;
+        const espacioRestante = anchoNombre - 1;
+        const caracteresInicio = Math.ceil(espacioRestante / 2);
+        const caracteresFinal = Math.floor(espacioRestante / 2);
+        return nombre.slice(0, caracteresInicio) + "…" + nombre.slice(-caracteresFinal);
+      };
+      const lineasProductos = carrito.flatMap(item => {
+        const nombreCompleto = (item.nombre + (item.presentacion ? " " + item.presentacion : "")).trim();
+        const nombre = ajustarNombreTicket(nombreCompleto);
+        const valores = String(item.cantidad).padStart(3).padEnd(anchoCantidad) +
+          monedaTicket(item.precio).padStart(anchoPrecio) +
+          monedaTicket(item.precio * item.cantidad).padStart(9);
+        return [nombre, valores, ""];
+      });
+      const totalTexto = "TOTAL".padEnd(17) + monedaTicket(total).padStart(9);
+      const mensaje = [
+        nombreTiendaActiva,
+        "TICKET DE PEDIDO",
+        "Folio: " + folio,
+        "Fecha: " + fecha,
+        "",
+        "```",
+        encabezado,
+        "",
+        ...lineasProductos,
+        separadorPunteado,
+        totalTexto,
+        "```",
+      ].join("\n");
+      const urlWhatsApp = "https://wa.me/" + telefonoPedidosTienda + "?text=" + encodeURIComponent(mensaje);
+      if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
+      else window.location.href = urlWhatsApp;
+      mostrarEstado("Pedido guardado en CODMAR. Folio: " + folio + ". Ahora confirma el envío en WhatsApp.", "exito");
+    } catch (error) {
+      if (ventanaWhatsApp && !ventanaWhatsApp.closed) ventanaWhatsApp.close();
+      console.error("Error al registrar pedido de WhatsApp:", error);
+      mostrarEstado(error.message || "No se pudo registrar el pedido. No se abrió WhatsApp.", "error");
+    }
   }
 
   const listaSugerencias = porId("resultados-busqueda-tienda");
