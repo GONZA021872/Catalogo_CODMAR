@@ -4283,6 +4283,19 @@ hacerVentanaMovible(ventana, titulo);
     precioCodmar.step = "0.01";
     precioCodmar.placeholder = "Precio CODMAR";
 
+    const existenciaMedicamento = document.createElement("input");
+    existenciaMedicamento.type = "number";
+    existenciaMedicamento.min = "0";
+    existenciaMedicamento.step = "1";
+    existenciaMedicamento.placeholder = "Existencia (piezas)";
+    existenciaMedicamento.setAttribute("aria-label", "Existencia en piezas");
+
+    const caducidadMedicamento = document.createElement("input");
+    caducidadMedicamento.type = "text";
+    caducidadMedicamento.maxLength = 30;
+    caducidadMedicamento.placeholder = "Caducidad (ej. AGO.27)";
+    caducidadMedicamento.setAttribute("aria-label", "Caducidad");
+
     const opcionTacharPrecio = document.createElement("label");
 
 opcionTacharPrecio.className = "opcion-tachar-precio";
@@ -4327,6 +4340,8 @@ opcionTacharPrecio.appendChild(
 ventanaPrecios.appendChild(nombreMostrado);
 ventanaPrecios.appendChild(precioPublico);
 ventanaPrecios.appendChild(precioCodmar);
+ventanaPrecios.appendChild(existenciaMedicamento);
+ventanaPrecios.appendChild(caducidadMedicamento);
 
 // OPCIÓN PARA TACHAR EL PRECIO PÚBLICO
 
@@ -4357,6 +4372,27 @@ botonGuardarProducto.addEventListener(
 
         const publico = precioPublico.value.trim();
         const codmar = precioCodmar.value.trim();
+        const existenciaTexto = existenciaMedicamento.value.trim();
+        const caducidadTexto = caducidadMedicamento.value.trim();
+
+        // VALIDAR EXISTENCIA Y CADUCIDAD
+        if (
+            existenciaTexto === "" ||
+            !Number.isInteger(Number(existenciaTexto)) ||
+            Number(existenciaTexto) < 0
+        ) {
+            mensajePrecios.textContent =
+                "Escribe la existencia en piezas, con un número entero igual o mayor que cero.";
+            existenciaMedicamento.focus();
+            return;
+        }
+
+        if (!caducidadTexto) {
+            mensajePrecios.textContent =
+                "Escribe la caducidad del medicamento. Ejemplo: AGO.27.";
+            caducidadMedicamento.focus();
+            return;
+        }
 
         // VALIDAR PRECIOS
 
@@ -4457,7 +4493,9 @@ rutaImagen =
     precio_publico: Number(publico),
 
     precio_codmar: Number(codmar),
-tachar_precio_publico: tacharPrecioPublico.checked,
+    existencia: Number(existenciaTexto),
+    caducidad: caducidadTexto,
+    tachar_precio_publico: tacharPrecioPublico.checked,
 
     imagen_url: urlImagen.publicUrl,
 
