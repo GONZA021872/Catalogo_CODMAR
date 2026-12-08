@@ -1537,7 +1537,7 @@ function detenerMovimientoLogotipo() {
                         "padding-bottom:8px;margin-bottom:8px}h1{font-size:23px;letter-spacing:1.5px;margin:0 0 6px;" +
                         "font-weight:900}header p{margin:3px 0;font-size:10px}.articulo{padding:7px 0;" +
                         "border-bottom:1px dashed #aaa}.nombre{font-weight:700;overflow-wrap:anywhere}" +
-                        ".detalle{margin-top:3px;font-size:10px}.importe{text-align:right;font-weight:700}" +
+                        ".detalle{margin-top:3px;font-size:10px;text-align:center}.importe{text-align:right;font-weight:700}" +
                         ".total{display:flex;justify-content:space-between;gap:5px;padding:10px 0;" +
                         "border-top:1px solid #111;font-size:13px;font-weight:700}.entrega{text-align:center;" +
                         "border-top:1px dashed #333;padding-top:8px;line-height:1.5;font-size:10px}";
@@ -1555,7 +1555,7 @@ function detenerMovimientoLogotipo() {
                 return boton;
             };
 
-            const accionesImpresion = crearElementoPedido("div");
+            const accionesImpresion = crearElementoPedido("div", "");
             accionesImpresion.className = "acciones-impresion-pedido";
             accionesImpresion.appendChild(crearBotonImpresion("IMPRIMIR HOJA CARTA", "carta"));
             accionesImpresion.appendChild(crearBotonImpresion("IMPRIMIR TICKET 57 MM", "termico"));
