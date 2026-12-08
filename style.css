@@ -4379,6 +4379,34 @@ transform: translateY(-25px);
 .total-pedido-recibido { font-weight: 700; }
 .estado-pedido-confirmado { color: #167447; font-weight: 700; }
 .pedido-revisado { color: #666; font-size: 13px; }
+
+.articulo-pedido-interno {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid #eee;
+}
+.selector-distribuidor-pedido {
+    min-width: 155px;
+    max-width: 100%;
+    padding: 7px 9px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    background: #fff;
+    color: #222;
+    font: inherit;
+}
+.tarjeta-pedido-recibido .boton-imprimir-pedido {
+    margin: 4px 8px 4px 0;
+    background: #2457a6;
+}
+@media print {
+    .ventana-pedidos-codmar { display: none !important; }
+}
+
 .tarjeta-pedido-recibido button,
 .acciones-ventana-pedidos button {
     border: 0;
