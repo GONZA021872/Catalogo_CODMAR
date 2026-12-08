@@ -1389,7 +1389,7 @@ function detenerMovimientoLogotipo() {
         contenidoListaPedidos.replaceChildren();
         if (!pedidos.length) {
             contenidoListaPedidos.appendChild(
-                crearElementoPedido("p", "Todavía no hay pedidos pagados pendientes de revisión.")
+                crearElementoPedido("p", "Todavía no hay pedidos recibidos pendientes de revisión.")
             );
             return;
         }
@@ -1571,7 +1571,7 @@ function detenerMovimientoLogotipo() {
 
             tarjeta.appendChild(crearElementoPedido(
                 "p",
-                "Total pagado: " + Number(pedido.total_amount || 0).toLocaleString(
+                (pedido.mp_status === "whatsapp" ? "Total del pedido: " : "Total pagado: ") + Number(pedido.total_amount || 0).toLocaleString(
                     "es-MX", { style: "currency", currency: "MXN" }
                 ),
                 "total-pedido-recibido"
@@ -1581,7 +1581,7 @@ function detenerMovimientoLogotipo() {
             }
             tarjeta.appendChild(crearElementoPedido(
                 "p",
-                "Estado: PAGADO Y CONFIRMADO",
+                pedido.mp_status === "whatsapp" ? "Estado: RECIBIDO POR WHATSAPP · PENDIENTE DE CONFIRMACIÓN" : "Estado: PAGADO Y CONFIRMADO",
                 "estado-pedido-confirmado"
             ));
 
