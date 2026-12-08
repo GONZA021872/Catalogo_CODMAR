@@ -773,6 +773,7 @@
       return;
     }
     // Abrir una pestaña durante el gesto del usuario para evitar que el navegador bloquee WhatsApp.
+    mostrarEstado("Registrando el pedido en CODMAR...", "info");
     const ventanaWhatsApp = window.open("about:blank", "_blank");
     const total = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
     const fecha = new Date().toLocaleString("es-MX", {
