@@ -1500,9 +1500,10 @@ function detenerMovimientoLogotipo() {
                             ? "<tr><td class='cantidad'>" + cantidad + "</td><td class='producto'>" + nombre +
                               "</td><td class='numero'>" + escapar(moneda(unitario)) + "</td><td class='numero'>" +
                               escapar(moneda(subtotal)) + "</td></tr>"
-                            : "<div class='articulo'><div class='nombre'>" + nombre + "</div><div class='detalle'>" +
-                              cantidad + " × " + escapar(moneda(unitario)) + "</div><div class='importe'>" +
-                              escapar(moneda(subtotal)) + "</div></div>";
+                            : "<div class='fila-producto'><div class='cantidad-ticket'>" + cantidad +
+                              "</div><div class='producto-ticket'>" + nombre +
+                              "</div><div class='unitario-ticket'>" + escapar(moneda(unitario)) +
+                              "</div><div class='importe-ticket'>" + escapar(moneda(subtotal)) + "</div></div>";
                     }).join("");
 
                     const contenidoCarta = "<main class='hoja'><header><h1>CODMAR</h1>" +
@@ -1515,8 +1516,9 @@ function detenerMovimientoLogotipo() {
 
                     const contenidoTermico = "<main class='ticket'><header><h1>CODMAR</h1>" +
                         "<p>Pedido: " + escapar(numeroPedido) + "</p><p>Fecha: " + escapar(fechaPedido) +
-                        "</p></header><section class='productos'>" + renglones +
-                        "</section><div class='total'><span>TOTAL</span><strong>" +
+                        "</p></header><section class='productos'><div class='encabezado-columnas'>" +
+                        "<span>CANT.</span><span>PRODUCTO</span><span>P.UNIT.</span><span>IMPORTE</span>" +
+                        "</div>" + renglones + "</section><div class='total'><span>TOTAL</span><strong>" +
                         escapar(moneda(pedido.total_amount)) + "</strong></div>" +
                         "<section class='entrega'><strong>Entrega estimada</strong><br>Por confirmar</section></main>";
 
@@ -1535,14 +1537,19 @@ function detenerMovimientoLogotipo() {
 
                     const estilosTermico = "@page{size:57mm auto;margin:0}*{box-sizing:border-box}" +
                         "html,body{width:57mm;margin:0;padding:0;color:#111;font:11px Arial,sans-serif}" +
-                        ".ticket{width:57mm;padding:3mm 3mm 4mm}header{text-align:center;border-bottom:1px dashed #333;" +
-                        "padding-bottom:8px;margin-bottom:8px}h1{font-size:23px;letter-spacing:1.5px;margin:0 0 6px;" +
-                        "font-weight:900}header p{margin:3px 0;font-size:10px}.articulo{padding:7px 0;" +
-                        "border-bottom:1px dashed #aaa}.nombre{font-weight:700;overflow-wrap:anywhere}" +
-                        ".detalle{margin-top:3px;font-size:10px;text-align:center}.importe{text-align:right;font-weight:700}" +
-                        ".total{display:flex;justify-content:space-between;gap:5px;padding:10px 0;" +
-                        "border-top:1px solid #111;font-size:13px;font-weight:700}.entrega{text-align:center;" +
-                        "border-top:1px dashed #333;padding-top:8px;line-height:1.5;font-size:10px}";
+                        ".ticket{width:57mm;padding:3mm 2mm 4mm}header{text-align:center;border-bottom:1px dashed #333;" +
+                        "padding-bottom:8px;margin-bottom:7px}h1{font-size:23px;letter-spacing:1.5px;margin:0 0 6px;" +
+                        "font-weight:900}header p{margin:3px 0;font-size:10px}.productos{width:100%}" +
+                        ".encabezado-columnas,.fila-producto{display:grid;grid-template-columns:7mm minmax(0,1fr) 12mm 14mm;" +
+                        "column-gap:0;align-items:start;width:100%}.encabezado-columnas{font-size:6.5px;font-weight:700;" +
+                        "border-bottom:1px solid #111;padding:4px 0;text-align:center;white-space:nowrap}" +
+                        ".fila-producto{font-size:8px;padding:5px 0;border-bottom:1px dashed #aaa}" +
+                        ".cantidad-ticket{text-align:center;font-weight:700}.producto-ticket{font-weight:700;" +
+                        "overflow-wrap:anywhere;padding-right:1px}.unitario-ticket,.importe-ticket{text-align:right;" +
+                        "white-space:nowrap;font-variant-numeric:tabular-nums;font-size:7.5px}" +
+                        ".importe-ticket{font-weight:700}.total{display:flex;justify-content:space-between;gap:5px;" +
+                        "padding:10px 0;border-top:1px solid #111;font-size:13px;font-weight:700}" +
+                        ".entrega{text-align:center;border-top:1px dashed #333;padding-top:8px;line-height:1.5;font-size:10px}";
 
                     ventanaImpresion.document.open();
                     ventanaImpresion.document.write("<!doctype html><html lang='es'><head><meta charset='utf-8'>" +
