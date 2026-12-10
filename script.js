@@ -1950,8 +1950,9 @@ function detenerMovimientoLogotipo() {
             productoPrecioSeleccionado = { ...productoPrecioSeleccionado, ...data };
             campoPrecioPublicoEditar.value = Number(data.precio_publico).toFixed(2);
             campoPrecioCodmarEditar.value = Number(data.precio_codmar).toFixed(2);
+            const presentacionActualizada = limpiarPresentacionDuplicada(data.nombre, data.presentacion);
             productoSeleccionadoPrecio.textContent = data.nombre +
-                (data.presentacion ? " · " + data.presentacion : "") +
+                (presentacionActualizada ? " · " + presentacionActualizada : "") +
                 " · Precios actualizados";
 
             mensajeActualizarPrecios.textContent = "¡Precios actualizados correctamente!";
