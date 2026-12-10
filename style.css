@@ -4664,3 +4664,14 @@ transform: translateY(-25px);
         z-index: 5001 !important;
     }
 }
+
+
+/* Ocultar las dos franjas y sus controles mientras se recupera la configuración.
+   Se retira la clase "cargando" cuando termina la carga inicial. */
+.barra-inicio-superior.cargando,
+.barra-inicio-superior.cargando .buscador,
+.barra-inicio-superior.cargando .boton-carrito,
+.barra-inicio-inferior.cargando,
+.barra-inicio-inferior.cargando .boton-menu {
+    visibility: hidden !important;
+}
