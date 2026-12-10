@@ -117,61 +117,9 @@
     </section>
   </div>
   <footer class="pie-tienda">Catálogo en línea</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://sdk.mercadopago.com/js/v2"></script>
-  <script>
-    window.__codmarTiendaScriptCargado = false;
-    const estadoInicioTienda = document.getElementById("estado-tienda");
-    let intentoFallbackSupabase = false;
-
-    function mostrarErrorInicioTienda(mensaje) {
-      if (!estadoInicioTienda) return;
-      estadoInicioTienda.textContent = mensaje;
-      estadoInicioTienda.classList.add("error");
-    }
-
-    function cargarArchivoTienda() {
-      const archivo = document.createElement("script");
-      archivo.src = "./tienda.js?v=20261210-reversion-presentaciones-1";
-      archivo.onerror = () => mostrarErrorInicioTienda("No se pudo cargar el programa de la tienda. Recarga la página.");
-      document.body.appendChild(archivo);
-    }
-
-    function cargarSupabase(url, esAlternativa) {
-      const archivo = document.createElement("script");
-      archivo.src = url;
-      archivo.onload = () => {
-        if (window.supabase && typeof window.supabase.createClient === "function") {
-          cargarArchivoTienda();
-        } else if (!esAlternativa) {
-          cargarSupabase("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js", true);
-        } else {
-          mostrarErrorInicioTienda("No se pudo iniciar la conexión del catálogo. Los productos siguen guardados; intenta recargar en un momento.");
-        }
-      };
-      archivo.onerror = () => {
-        if (!esAlternativa) {
-          cargarSupabase("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js", true);
-        } else {
-          mostrarErrorInicioTienda("No se pudo conectar con el servicio que carga el catálogo. Intenta recargar la página.");
-        }
-      };
-      document.head.appendChild(archivo);
-    }
-
-    window.setTimeout(() => {
-      if (!window.__codmarTiendaScriptCargado) {
-        mostrarErrorInicioTienda("La tienda no pudo terminar de iniciar. Comprueba tu conexión y recarga la página.");
-      }
-    }, 15000);
-
-    window.addEventListener("error", evento => {
-      if (evento.error && !window.__codmarTiendaScriptCargado) {
-        console.error("Error al iniciar la tienda CODMAR:", evento.error);
-        mostrarErrorInicioTienda("Ocurrió un error al iniciar el catálogo. Recarga la página.");
-      }
-    });
-
-    cargarSupabase("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", false);
-  </script>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+  <script src="tienda.js?v=20261210-restauracion-base-1"></script>
 </body>
 </html>
