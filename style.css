@@ -4649,28 +4649,17 @@ transform: translateY(-25px);
     }
 }
 
-
-/* Botón flotante independiente del encabezado */
-#pagina-inicio > #boton-menu.boton-menu {
-    position: fixed !important;
-    z-index: 2147483647 !important;
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-@media (max-width: 768px) {
-    #pagina-inicio > #boton-menu.boton-menu {
-        top: auto !important;
-        bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
-        left: 15px !important;
-        right: auto !important;
-        background: #159c96 !important;
-        color: #ffffff !important;
-        min-width: 96px !important;
-        min-height: 42px !important;
-        font-size: 15px !important;
-        border: 2px solid #ffffff !important;
-        border-radius: 9px !important;
-        box-shadow: 0 3px 12px rgba(0,0,0,.4) !important;
-    }
+/* Botón Menú dentro de la franja turquesa inferior */
+.barra-inicio-inferior .boton-menu {
+    position: absolute !important;
+    top: 50% !important;
+    left: 15px !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    z-index: 1001 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 3px 12px !important;
+    font-size: 13px !important;
 }
