@@ -34,7 +34,7 @@
 
   function limpiarPresentacionDuplicada(nombre, presentacion) {
     const canon = valor => String(valor || "")
-      .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLocaleLowerCase("es")
       .replace(/miligramos?|miligramas?/g, "mg")
       .replace(/microgramos?/g, "mcg")
@@ -43,8 +43,8 @@
       .replace(/tabletas?/g, "tableta")
       .replace(/capsulas?/g, "capsula")
       .replace(/cajas?/g, "caja")
-      .replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
-    const originales = String(presentacion || "").trim().split(/\\s+/).filter(Boolean);
+      .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+    const originales = String(presentacion || "").trim().split(/\s+/).filter(Boolean);
     const baseNombre = canon(nombre).split(" ").filter(Boolean);
     let tokens = originales.map(palabra => ({ original: palabra, clave: canon(palabra) }));
     const clavesNombre = baseNombre.join(" ");
@@ -68,7 +68,7 @@
         else i++;
       }
     }
-    let resultado = tokens.map(t => t.original).join(" ").replace(/^[,;:.\\s]*(?:de|del|con|y|en|por|para)\\b\\s*/i, "").replace(/\\s+(?:de|del|con|y|en|por|para)[,;:.\\s]*$/i, "").replace(/\\s+([,;.])/g, "$1").trim();
+    let resultado = tokens.map(t => t.original).join(" ").replace(/^[,;:.\s]*(?:de|del|con|y|en|por|para)\\b\s*/i, "").replace(/\s+(?:de|del|con|y|en|por|para)[,;:.\s]*$/i, "").replace(/\s+([,;.])/g, "$1").trim();
     return resultado;
   }
 
