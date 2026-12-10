@@ -3867,6 +3867,18 @@ franjaSuperior.classList.remove("cargando");
 /*                    MENÚ                           */
 /* ================================================= */
 
+// Sacar el botón del encabezado para que ningún panel o franja lo tape.
+if (botonMenu && paginaInicio && botonMenu.parentElement !== paginaInicio) {
+    paginaInicio.appendChild(botonMenu);
+}
+if (botonMenu) {
+    botonMenu.style.setProperty("position", "fixed", "important");
+    botonMenu.style.setProperty("z-index", "2147483647", "important");
+    botonMenu.style.setProperty("display", "block", "important");
+    botonMenu.style.setProperty("visibility", "visible", "important");
+    botonMenu.style.setProperty("opacity", "1", "important");
+}
+
 botonMenu.addEventListener("click", function () {
 
     panelMenu.classList.toggle("menu-abierto");
