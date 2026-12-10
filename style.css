@@ -4607,25 +4607,31 @@ transform: translateY(-25px);
 }
 
 
-/* Corrección de visibilidad del menú en teléfonos */
+
+
+/* Ajuste: el botón Menú debe quedar accesible al abrir el panel */
 @media (max-width: 768px) {
+    /* Se conserva la posición anterior del botón en el teléfono. */
     #boton-menu.boton-menu {
         position: fixed !important;
-        top: auto !important;
-        bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+        top: 85vh !important;
+        bottom: auto !important;
         left: 15px !important;
         right: auto !important;
-        z-index: 10000 !important;
+        z-index: 4000 !important;
         display: block !important;
         visibility: visible !important;
         opacity: 1 !important;
         pointer-events: auto !important;
         transform: none !important;
-        min-height: 38px;
-        padding: 7px 13px;
+    }
+
+    /* El panel queda debajo de la franja superior, donde vive el botón. */
+    .barra-inicio-superior {
+        z-index: 3000 !important;
     }
 
     #panel-menu.panel-menu {
-        z-index: 9999 !important;
+        z-index: 2500 !important;
     }
 }
