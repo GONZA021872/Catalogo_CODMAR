@@ -8,10 +8,13 @@
   <meta http-equiv="Expires" content="0">
   <meta name="theme-color" content="#ffffff">
   <title>Tienda en línea</title>
-  <link rel="stylesheet" href="tienda.css?v=20261210-carga-inicial-3">
   <style>
-    /* Estilos críticos: evitan mostrar las categorías como texto pegado
-       mientras termina de descargarse la hoja principal. */
+    /* Evitar que el HTML sin diseño aparezca antes de cargar la tienda. */
+    body.tienda-cargando .encabezado-tienda,
+    body.tienda-cargando .barra-inicio-inferior,
+    body.tienda-cargando .contenido-tienda,
+    body.tienda-cargando .pie-tienda { visibility:hidden !important; }
+    body.tienda-cargando header#encabezado-tienda { display:none !important; }
     .presentacion-tienda{display:block;padding:28px 4px 24px}
     .presentacion-tienda h1{margin:0 0 8px;font-size:clamp(25px,3vw,38px);color:#1d3044}
     .presentacion-tienda p{margin:0 0 8px}
@@ -19,6 +22,7 @@
     .categorias-tienda .categoria{flex:0 0 auto;white-space:nowrap;padding:10px 17px;border:1px solid #d7dfe7;border-radius:22px;background:#fff;color:#405268}
     @media(max-width:700px){.presentacion-tienda{padding-top:15px}.categorias-tienda{gap:8px;padding:8px 0 16px}}
   </style>
+  <link rel="stylesheet" href="tienda.css?v=20261210-carga-inicial-4">
 
 </head>
 <body class="tienda-cargando">
@@ -131,6 +135,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://sdk.mercadopago.com/js/v2"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
-  <script src="tienda.js?v=20261210-carga-inicial-3"></script>
+  <script src="tienda.js?v=20261210-carga-inicial-4"></script>
 </body>
 </html>
