@@ -1982,6 +1982,46 @@ let categoriaSeleccionadaAdministracion = "";
 let modoSeleccionBorradoAdministracion = false;
 const productosSeleccionadosAdministracion = new Map();
 
+function limpiarPresentacionDuplicada(nombre, presentacion) {
+  const canon = valor => String(valor || "")
+    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .toLocaleLowerCase("es")
+    .replace(/miligramos?|miligramas?/g, "mg")
+    .replace(/microgramos?/g, "mcg")
+    .replace(/gramos?/g, "g")
+    .replace(/mililitros?/g, "ml")
+    .replace(/tabletas?/g, "tableta")
+    .replace(/capsulas?/g, "capsula")
+    .replace(/cajas?/g, "caja")
+    .replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+  const originales = String(presentacion || "").trim().split(/\\s+/).filter(Boolean);
+  const baseNombre = canon(nombre).split(" ").filter(Boolean);
+  let tokens = originales.map(palabra => ({ original: palabra, clave: canon(palabra) }));
+  const clavesNombre = baseNombre.join(" ");
+  // Quita de la presentación las frases de dos o más palabras que ya aparecen en el nombre.
+  for (let largo = Math.min(7, tokens.length); largo >= 2; largo--) {
+    for (let i = 0; i <= tokens.length - largo;) {
+      const frase = tokens.slice(i, i + largo).map(t => t.clave).join(" ");
+      if (frase && clavesNombre.includes(" " + frase + " ")) tokens.splice(i, largo);
+      else i++;
+    }
+  }
+  // Elimina frases repetidas dentro de la propia presentación.
+  for (let largo = Math.min(7, Math.floor(tokens.length / 2)); largo >= 2; largo--) {
+    for (let i = 0; i <= tokens.length - largo;) {
+      const frase = tokens.slice(i, i + largo).map(t => t.clave).join(" ");
+      let repetida = -1;
+      for (let j = i + largo; j <= tokens.length - largo; j++) {
+        if (tokens.slice(j, j + largo).map(t => t.clave).join(" ") === frase) { repetida = j; break; }
+      }
+      if (repetida >= 0) tokens.splice(repetida, largo);
+      else i++;
+    }
+  }
+  let resultado = tokens.map(t => t.original).join(" ").replace(/^[,;:.\\s]*(?:de|del|con|y|en|por|para)\\b\\s*/i, "").replace(/\\s+(?:de|del|con|y|en|por|para)[,;:.\\s]*$/i, "").replace(/\\s+([,;.])/g, "$1").trim();
+  return resultado;
+}
+
 function normalizarCategoriaAdministracion(categoria) {
     return String(categoria || "")
         .trim()
@@ -2525,10 +2565,11 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             nombre.textContent = medicamento.nombre || "Sin nombre";
             tarjeta.appendChild(nombre);
 
-            if (medicamento.presentacion) {
+            const presentacionLimpia = limpiarPresentacionDuplicada(medicamento.nombre, medicamento.presentacion);
+            if (presentacionLimpia) {
                 const presentacion = document.createElement("p");
                 presentacion.className = "presentacion-medicamento-codmar";
-                presentacion.textContent = medicamento.presentacion;
+                presentacion.textContent = presentacionLimpia;
                 tarjeta.appendChild(presentacion);
             }
 
