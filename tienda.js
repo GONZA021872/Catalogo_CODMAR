@@ -1,18 +1,15 @@
 (() => {
   "use strict";
+
   const SUPABASE_URL = "https://lkajqjiiqatleydroibw.supabase.co";
   const SUPABASE_KEY = "sb_publishable_tfOFSgp4Rq8Q6WKSWhstaA_VsdxHk9D";
   const TELEFONO_PEDIDOS = "5212282116197";
   // Evitar que el navegador reutilice respuestas antiguas al recargar la tienda.
-  if (!window.supabase || typeof window.supabase.createClient !== "function") {
-    throw new Error("La librería de conexión con el catálogo no está disponible.");
-  }
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     global: {
       fetch: (input, init = {}) => fetch(input, { ...init, cache: "no-store" })
     }
   });
-  window.__codmarTiendaScriptCargado = true;
 
   const porId = (id) => document.getElementById(id);
   const contenedor = porId("productos-tienda");
@@ -23,7 +20,7 @@
   const parametrosTienda = new URLSearchParams(window.location.search);
   const negocioSlugTienda = (parametrosTienda.get("negocio") || "co-d-mar-1").trim();
 
-  let categoriaActiva = "Medicamentos";
+  let categoriaActiva = "";
   let termino = "";
   let cargando = false;
   let secuenciaCargaProductos = 0;
@@ -34,6 +31,77 @@
   let pedidoEfectivoEnCurso = false;
   let telefonoPedidosTienda = "";
   let nombreTiendaActiva = "CODMAR";
+
+  function textoSeguro(valor) {
+    return String(valor ?? "").trim();
+  }
+
+  function crearTarjeta(producto, indice = 0) {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "producto-tienda";
+
+    const zonaImagen = document.createElement("div");
+    zonaImagen.className = "imagen-producto";
+    if (producto.imagen_url) {
+      const imagen = document.createElement("img");
+      imagen.src = producto.imagen_url;
+      imagen.alt = textoSeguro(producto.nombre) || "Producto CODMAR";
+      imagen.loading = indice < 12 ? "eager" : "lazy";
+      imagen.decoding = "async";
+      imagen.onerror = () => {
+        imagen.remove();
+        zonaImagen.classList.add("sin-imagen");
+        zonaImagen.textContent = "Imagen no disponible";
+      };
+      zonaImagen.appendChild(imagen);
+    } else {
+      zonaImagen.classList.add("sin-imagen");
+      zonaImagen.textContent = "Imagen no disponible";
+    }
+
+    const datos = document.createElement("div");
+    datos.className = "datos-producto";
+    const nombre = document.createElement("h2");
+    nombre.textContent = textoSeguro(producto.nombre) || "Producto sin nombre";
+    datos.appendChild(nombre);
+
+    if (producto.presentacion) {
+      const presentacion = document.createElement("p");
+      presentacion.className = "presentacion-producto";
+      presentacion.textContent = textoSeguro(producto.presentacion);
+      datos.appendChild(presentacion);
+    }
+
+    const precioReferencia = document.createElement("p");
+    precioReferencia.className = "precio-referencia";
+    precioReferencia.textContent =
+      formatoPrecio.format(Number(producto.precio_publico) || 0);
+    if (producto.tachar_precio_publico === true) {
+      precioReferencia.classList.add("precio-tachado");
+    }
+    datos.appendChild(precioReferencia);
+
+    const precio = document.createElement("p");
+    precio.className = "precio-producto";
+    precio.textContent = "Precio: " +
+      formatoPrecio.format(Number(producto.precio) || 0);
+    datos.appendChild(precio);
+
+    const agregar = document.createElement("button");
+    agregar.type = "button";
+    agregar.className = "boton-agregar";
+    agregar.textContent = "Agregar al carrito";
+    agregar.addEventListener("click", () => abrirSelectorProducto(producto));
+    datos.appendChild(agregar);
+
+    tarjeta.append(zonaImagen, datos);
+    return tarjeta;
+  }
+
+  function mostrarEstado(mensaje, tipo = "") {
+    estado.textContent = mensaje;
+    estado.className = "estado-tienda" + (tipo ? " " + tipo : "");
+  }
 
   async function cargarCategorias() {
     // Leer configuración y aplicar la identidad de la tienda.
@@ -968,37 +1036,34 @@
   }
 
   async function iniciar() {
-    // El catálogo no debe depender de que termine primero la consulta de identidad.
-    // Si la configuración tarda, los medicamentos se solicitan de todas formas.
-    const cargaCategorias = cargarCategorias().catch(error => {
-      console.error("No se pudieron cargar las categorías de la tienda:", error);
-      return null;
-    });
-
-    const cargaProductos = cargarProductos();
-
-    // Mantener la sincronización de la identidad sin bloquear la carga inicial.
-    supabase
-      .channel("sincronizacion-configuracion-tienda")
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "configuracion_inicio"
-        },
-        () => actualizarConfiguracionTienda()
-      )
-      .subscribe();
-
-    window.setInterval(actualizarConfiguracionTienda, 2000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) actualizarConfiguracionTienda();
-    });
-
     try {
-      await Promise.allSettled([cargaCategorias, cargaProductos]);
+      await cargarCategorias();
+      await cargarProductos();
+
+      // Actualiza la tienda en cuanto Administración guarda un cambio.
+      // Se conserva la consulta periódica como respaldo si Realtime no está disponible.
+      supabase
+        .channel("sincronizacion-configuracion-tienda")
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "configuracion_inicio"
+          },
+          () => actualizarConfiguracionTienda()
+        )
+        .subscribe();
+
+      window.setInterval(actualizarConfiguracionTienda, 2000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) actualizarConfiguracionTienda();
+      });
+    } catch (error) {
+      console.error("No se pudo iniciar la tienda CODMAR:", error);
+      mostrarEstado("No se pudo conectar con la tienda CODMAR.", "error");
     } finally {
+      // Mostrar encabezado, buscador, carrito y catálogo juntos, ya con su configuración aplicada.
       document.body.classList.remove("tienda-cargando");
     }
   }
