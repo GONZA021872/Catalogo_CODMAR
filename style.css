@@ -4605,3 +4605,27 @@ transform: translateY(-25px);
         flex-basis: auto;
     }
 }
+
+
+/* Corrección de visibilidad del menú en teléfonos */
+@media (max-width: 768px) {
+    #boton-menu.boton-menu {
+        position: fixed !important;
+        top: auto !important;
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 15px !important;
+        right: auto !important;
+        z-index: 10000 !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        min-height: 38px;
+        padding: 7px 13px;
+    }
+
+    #panel-menu.panel-menu {
+        z-index: 9999 !important;
+    }
+}
