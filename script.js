@@ -1999,6 +1999,7 @@ function limpiarPresentacionDuplicada(nombre, presentacion) {
         .replace(/tabletas?/g, "tableta")
         .replace(/capsulas?/g, "capsula")
         .replace(/cajas?/g, "caja")
+        .replace(/(\d+)\s*amp\b/g, "$1 amp")
         .replace(/ampollas?/g, "amp")
         .replace(/ampulas?/g, "ampula")
         .replace(/tabs?|tbs?/g, "tableta")
@@ -2535,7 +2536,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                         if (ventanaActualizarPrecios?.classList.contains("formulario-abierto")) {
                             productoPrecioSeleccionado = medicamento;
                             productoSeleccionadoPrecio.textContent = medicamento.nombre +
-                                (medicamento.presentacion ? " · " + medicamento.presentacion : "");
+                                (limpiarPresentacionDuplicada(medicamento.nombre, medicamento.presentacion) ? " · " + limpiarPresentacionDuplicada(medicamento.nombre, medicamento.presentacion) : "");
                             campoPrecioPublicoEditar.value = Number(medicamento.precio_publico ?? 0).toFixed(2);
                             campoPrecioCodmarEditar.value = Number(medicamento.precio_codmar ?? 0).toFixed(2);
                             mensajeActualizarPrecios.textContent = "Medicamento seleccionado. Modifica los precios y guarda los cambios.";
@@ -6981,7 +6982,7 @@ if (botonBusqueda && buscador) {
                     const nombre = document.createElement("strong");
                     nombre.textContent = producto.nombre || "Producto sin nombre";
                     const presentacion = document.createElement("small");
-                    presentacion.textContent = producto.presentacion || "";
+                    presentacion.textContent = limpiarPresentacionDuplicada(producto.nombre, producto.presentacion);
                     datos.append(nombre, presentacion);
 
                     const precio = document.createElement("b");
