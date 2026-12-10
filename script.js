@@ -1950,9 +1950,8 @@ function detenerMovimientoLogotipo() {
             productoPrecioSeleccionado = { ...productoPrecioSeleccionado, ...data };
             campoPrecioPublicoEditar.value = Number(data.precio_publico).toFixed(2);
             campoPrecioCodmarEditar.value = Number(data.precio_codmar).toFixed(2);
-            const presentacionActualizada = limpiarPresentacionDuplicada(data.nombre, data.presentacion);
             productoSeleccionadoPrecio.textContent = data.nombre +
-                (presentacionActualizada ? " · " + presentacionActualizada : "") +
+                (data.presentacion ? " · " + data.presentacion : "") +
                 " · Precios actualizados";
 
             mensajeActualizarPrecios.textContent = "¡Precios actualizados correctamente!";
@@ -1982,82 +1981,6 @@ let secuenciaCargaCatalogo = 0;
 let categoriaSeleccionadaAdministracion = "";
 let modoSeleccionBorradoAdministracion = false;
 const productosSeleccionadosAdministracion = new Map();
-
-function limpiarPresentacionDuplicada(nombre, presentacion) {
-    const normalizarTokens = valor => String(valor || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLocaleLowerCase("es")
-        .replace(/c\s*\/\s*(\d+)/g, " caja con $1 ")
-        .replace(/(\d+)\s*(miligramos?|miligramas?|mg)\b/g, "$1 mg")
-        .replace(/(\d+)\s*(microgramos?|mcg)\b/g, "$1 mcg")
-        .replace(/(\d+)\s*(gramos?|g)\b/g, "$1 g")
-        .replace(/(\d+)\s*(mililitros?|ml)\b/g, "$1 ml")
-        .replace(/miligramos?|miligramas?/g, "mg")
-        .replace(/microgramos?/g, "mcg")
-        .replace(/gramos?/g, "g")
-        .replace(/mililitros?/g, "ml")
-        .replace(/tabletas?/g, "tableta")
-        .replace(/capsulas?/g, "capsula")
-        .replace(/cajas?/g, "caja")
-        .replace(/(\d+)\s*amp\b/g, "$1 amp")
-        .replace(/ampollas?/g, "amp")
-        .replace(/ampulas?/g, "ampula")
-        .replace(/tabs?|tbs?/g, "tableta")
-        .replace(/frascos?/g, "frasco")
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
-
-    const originales = String(presentacion || "").trim().split(/\s+/).filter(Boolean);
-    if (!originales.length) return "";
-
-    const tokens = originales.map(original => ({
-        original,
-        clave: normalizarTokens(original).join(" ")
-    }));
-    const nombreTokens = normalizarTokens(nombre).join(" ").split(/\s+/).filter(Boolean);
-
-    // Convierte cada palabra original en tokens comparables (por ejemplo, 1mg = 1 mg).
-    const expandir = lista => lista.flatMap(item => item.clave ? item.clave.split(/\s+/) : []);
-    let trabajo = tokens.map(t => ({ original: t.original, clave: t.clave ? t.clave.split(/\s+/).join(" ") : "" }));
-
-    // Elimina de la presentación las secuencias completas que ya están en el nombre,
-    // incluyendo equivalencias como "C/28" y "caja con 28", o "1MG" y "1 mg".
-    for (let i = 0; i < trabajo.length;) {
-        let mejor = 0;
-        for (let j = i + 1; j <= trabajo.length; j++) {
-            const candidato = expandir(trabajo.slice(i, j));
-            if (!candidato.length) continue;
-            const frase = " " + candidato.join(" ") + " ";
-            if ((" " + nombreTokens.join(" ") + " ").includes(frase)) mejor = j - i;
-        }
-        if (mejor > 0) trabajo.splice(i, mejor);
-        else i++;
-    }
-
-    // Quita secuencias repetidas dentro de la presentación, conservando la primera.
-    for (let i = 0; i < trabajo.length; i++) {
-        for (let j = trabajo.length - 1; j > i; j--) {
-            let largo = 0;
-            while (i + largo < j && j + largo < trabajo.length) {
-                const a = expandir(trabajo.slice(i, i + largo + 1)).join(" ");
-                const b = expandir(trabajo.slice(j, j + largo + 1)).join(" ");
-                if (!a || a !== b) break;
-                largo++;
-            }
-            if (largo >= 2) trabajo.splice(j, largo);
-        }
-    }
-
-    return trabajo.map(t => t.original).join(" ")
-        .replace(/^[,;:.\s]*(?:de|del|con|y|en|por|para)\b\s*/i, "")
-        .replace(/\s+(?:de|del|con|y|en|por|para)[,;:.\s]*$/i, "")
-        .replace(/\s+([,;.])/g, "$1")
-        .replace(/\s{2,}/g, " ")
-        .trim();
-}
 
 function normalizarCategoriaAdministracion(categoria) {
     return String(categoria || "")
@@ -2537,7 +2460,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                         if (ventanaActualizarPrecios?.classList.contains("formulario-abierto")) {
                             productoPrecioSeleccionado = medicamento;
                             productoSeleccionadoPrecio.textContent = medicamento.nombre +
-                                (limpiarPresentacionDuplicada(medicamento.nombre, medicamento.presentacion) ? " · " + limpiarPresentacionDuplicada(medicamento.nombre, medicamento.presentacion) : "");
+                                (medicamento.presentacion ? " · " + medicamento.presentacion : "");
                             campoPrecioPublicoEditar.value = Number(medicamento.precio_publico ?? 0).toFixed(2);
                             campoPrecioCodmarEditar.value = Number(medicamento.precio_codmar ?? 0).toFixed(2);
                             mensajeActualizarPrecios.textContent = "Medicamento seleccionado. Modifica los precios y guarda los cambios.";
@@ -2602,11 +2525,10 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             nombre.textContent = medicamento.nombre || "Sin nombre";
             tarjeta.appendChild(nombre);
 
-            const presentacionLimpia = limpiarPresentacionDuplicada(medicamento.nombre, medicamento.presentacion);
-            if (presentacionLimpia) {
+            if (medicamento.presentacion) {
                 const presentacion = document.createElement("p");
                 presentacion.className = "presentacion-medicamento-codmar";
-                presentacion.textContent = presentacionLimpia;
+                presentacion.textContent = medicamento.presentacion;
                 tarjeta.appendChild(presentacion);
             }
 
@@ -6983,7 +6905,7 @@ if (botonBusqueda && buscador) {
                     const nombre = document.createElement("strong");
                     nombre.textContent = producto.nombre || "Producto sin nombre";
                     const presentacion = document.createElement("small");
-                    presentacion.textContent = limpiarPresentacionDuplicada(producto.nombre, producto.presentacion);
+                    presentacion.textContent = producto.presentacion || "";
                     datos.append(nombre, presentacion);
 
                     const precio = document.createElement("b");
