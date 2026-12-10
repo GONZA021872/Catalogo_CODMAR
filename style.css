@@ -3101,22 +3101,7 @@ transform: translateY(-25px);
     }
 
 
-    /* ------------------------- */
-    /* BOTÓN MENÚ                */
-    /* ------------------------- */
-
-    .boton-menu {
-        position: fixed;
-        top: 85vh;
-        left: 15px;
-        z-index: 4000;
-        transform: none;
-        padding: 3px 10px;
-        font-size: 13px;
-        height: 25px;
-        -webkit-tap-highlight-color: transparent;
-        outline: none;
-    }
+    /* El botón se posiciona dentro de la franja inferior mediante la regla final. */
 
     .boton-menu:active,
     .boton-menu:focus {
@@ -4638,4 +4623,44 @@ transform: translateY(-25px);
     visibility: visible !important;
     display: block !important;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* Visibilidad y ubicación definitiva del botón Menú en la franja inferior. */
+.barra-inicio-inferior {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    z-index: 5000 !important;
+}
+.barra-inicio-inferior .boton-menu {
+    position: absolute !important;
+    top: 50% !important;
+    bottom: auto !important;
+    left: 15px !important;
+    right: auto !important;
+    transform: translateY(-50%) !important;
+    z-index: 5001 !important;
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+@media (max-width: 768px) {
+    .barra-inicio-inferior {
+        height: 70px !important;
+        bottom: 0 !important;
+        z-index: 5000 !important;
+    }
+    .barra-inicio-inferior .boton-menu {
+        position: absolute !important;
+        top: 50% !important;
+        bottom: auto !important;
+        left: 15px !important;
+        height: 25px !important;
+        min-height: 0 !important;
+        padding: 3px 10px !important;
+        font-size: 13px !important;
+        transform: translateY(-50%) !important;
+        z-index: 5001 !important;
+    }
 }
