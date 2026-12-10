@@ -120,6 +120,18 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://sdk.mercadopago.com/js/v2"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
-  <script src="tienda.js?v=20261209-restauracion-tienda-1"></script>
+  <script>
+    window.__codmarTiendaScriptCargado = false;
+    window.setTimeout(() => {
+      if (!window.__codmarTiendaScriptCargado) {
+        const estado = document.getElementById("estado-tienda");
+        if (estado) {
+          estado.textContent = "No se pudo iniciar el catálogo. El archivo de la tienda no terminó de cargar.";
+          estado.classList.add("error");
+        }
+      }
+    }, 8000);
+  </script>
+  <script src="./tienda.js?v=20261210-recuperacion-catalogo-2" onerror="document.getElementById('estado-tienda').textContent='No se pudo cargar el archivo de la tienda.';document.getElementById('estado-tienda').classList.add('error');"></script>
 </body>
 </html>
