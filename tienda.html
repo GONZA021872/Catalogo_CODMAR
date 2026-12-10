@@ -9,6 +9,9 @@
   <meta name="theme-color" content="#ffffff">
   <title>Tienda en línea</title>
   <style>
+    /* Ocultar toda la página durante la carga: opacity también cubre elementos internos con visibility propia. */
+    body.tienda-cargando { opacity:0 !important; pointer-events:none !important; }
+    body { transition:opacity .12s ease-out; }
     /* Evitar que el HTML sin diseño aparezca antes de cargar la tienda. */
     body.tienda-cargando .encabezado-tienda,
     body.tienda-cargando .barra-inicio-inferior,
@@ -22,7 +25,7 @@
     .categorias-tienda .categoria{flex:0 0 auto;white-space:nowrap;padding:10px 17px;border:1px solid #d7dfe7;border-radius:22px;background:#fff;color:#405268}
     @media(max-width:700px){.presentacion-tienda{padding-top:15px}.categorias-tienda{gap:8px;padding:8px 0 16px}}
   </style>
-  <link rel="stylesheet" href="tienda.css?v=20261210-carga-inicial-4">
+  <link rel="stylesheet" href="tienda.css?v=20261210-carga-inicial-5">
 
 </head>
 <body class="tienda-cargando">
@@ -135,6 +138,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://sdk.mercadopago.com/js/v2"></script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
-  <script src="tienda.js?v=20261210-carga-inicial-4"></script>
+  <script src="tienda.js?v=20261210-carga-inicial-5"></script>
 </body>
 </html>
