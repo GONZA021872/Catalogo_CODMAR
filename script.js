@@ -2534,8 +2534,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
 
             const precioPublico = document.createElement("p");
             precioPublico.className = "precio-publico-medicamento";
-            precioPublico.textContent = "Precio público: " +
-                formatoPrecioActualizar.format(Number(medicamento.precio_publico));
+            precioPublico.textContent = formatoPrecioActualizar.format(Number(medicamento.precio_publico));
 
             if (medicamento.tachar_precio_publico) {
                 precioPublico.classList.add("precio-tachado");
