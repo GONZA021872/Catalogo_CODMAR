@@ -1475,28 +1475,7 @@ body.selector-producto-abierto{overflow:hidden}
 }
 
 
-/* Evitar mostrar buscador y contador antes de que el catálogo esté listo. */
-body.tienda-cargando .encabezado-tienda,
-body.tienda-cargando .barra-inicio-inferior,
-body.tienda-cargando .contenido-tienda,
-body.tienda-cargando .pie-tienda {
-  visibility: hidden !important;
-}
-body:not(.tienda-cargando) .encabezado-tienda,
-body:not(.tienda-cargando) .contenido-tienda {
-  animation: mostrar-tienda-lista .16s ease-out both;
-}
-@keyframes mostrar-tienda-lista {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-
-/* Durante la carga inicial, ocultar por completo el encabezado.
-   display:none evita que el contador rojo se muestre por sus reglas propias. */
-body.tienda-cargando header#encabezado-tienda {
-  display: none !important;
-}
+/* La tienda se muestra con sus estilos desde el primer pintado. */
 
 
 /* ESCRITORIO: reservar espacio debajo del encabezado fijo.
