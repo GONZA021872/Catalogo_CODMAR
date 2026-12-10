@@ -2020,7 +2020,7 @@ function limpiarPresentacionDuplicada(nombre, presentacion) {
 
     // Convierte cada palabra original en tokens comparables (por ejemplo, 1mg = 1 mg).
     const expandir = lista => lista.flatMap(item => item.clave ? item.clave.split(/\s+/) : []);
-    let trabajo = tokens.map(t => ({ original: t.original, claves: t.clave ? t.clave.split(/\s+/) : [] }));
+    let trabajo = tokens.map(t => ({ original: t.original, clave: t.clave ? t.clave.split(/\s+/).join(" ") : "" }));
 
     // Elimina de la presentación las secuencias completas que ya están en el nombre,
     // incluyendo equivalencias como "C/28" y "caja con 28", o "1MG" y "1 mg".
