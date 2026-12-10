@@ -1036,12 +1036,23 @@
   }
 
   async function iniciar() {
-    try {
-      await cargarCategorias();
-      await cargarProductos();
+    // La configuración y el catálogo se cargan por separado: un fallo al leer
+    // las categorías no debe impedir que los productos aparezcan.
+    const resultadosIniciales = await Promise.allSettled([
+      cargarCategorias(),
+      cargarProductos()
+    ]);
+    resultadosIniciales.forEach((resultado, indice) => {
+      if (resultado.status === "rejected") {
+        console.error(indice === 0
+          ? "No se pudo cargar la configuración visual de la tienda:"
+          : "No se pudo cargar el catálogo:", resultado.reason);
+      }
+    });
 
-      // Actualiza la tienda en cuanto Administración guarda un cambio.
-      // Se conserva la consulta periódica como respaldo si Realtime no está disponible.
+    // Actualiza la tienda en cuanto Administración guarda un cambio.
+    // Se conserva la consulta periódica como respaldo si Realtime no está disponible.
+    try {
       supabase
         .channel("sincronizacion-configuracion-tienda")
         .on(
@@ -1054,16 +1065,14 @@
           () => actualizarConfiguracionTienda()
         )
         .subscribe();
-
       window.setInterval(actualizarConfiguracionTienda, 2000);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) actualizarConfiguracionTienda();
       });
     } catch (error) {
-      console.error("No se pudo iniciar la tienda CODMAR:", error);
-      mostrarEstado("No se pudo conectar con la tienda CODMAR.", "error");
+      console.error("No se pudo activar la actualización automática:", error);
     } finally {
-      // Mostrar encabezado, buscador, carrito y catálogo juntos, ya con su configuración aplicada.
+      // La tienda se muestra sin un aviso fatal si el catálogo sí cargó.
       document.body.classList.remove("tienda-cargando");
     }
   }
