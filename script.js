@@ -1983,43 +1983,74 @@ let modoSeleccionBorradoAdministracion = false;
 const productosSeleccionadosAdministracion = new Map();
 
 function limpiarPresentacionDuplicada(nombre, presentacion) {
-  const canon = valor => String(valor || "")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("es")
-    .replace(/miligramos?|miligramas?/g, "mg")
-    .replace(/microgramos?/g, "mcg")
-    .replace(/gramos?/g, "g")
-    .replace(/mililitros?/g, "ml")
-    .replace(/tabletas?/g, "tableta")
-    .replace(/capsulas?/g, "capsula")
-    .replace(/cajas?/g, "caja")
-    .replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
-  const originales = String(presentacion || "").trim().split(/\s+/).filter(Boolean);
-  const baseNombre = canon(nombre).split(" ").filter(Boolean);
-  let tokens = originales.map(palabra => ({ original: palabra, clave: canon(palabra) }));
-  const clavesNombre = " " + baseNombre.join(" ") + " ";
-  // Quita de la presentación las frases de dos o más palabras que ya aparecen en el nombre.
-  for (let largo = Math.min(7, tokens.length); largo >= 2; largo--) {
-    for (let i = 0; i <= tokens.length - largo;) {
-      const frase = tokens.slice(i, i + largo).map(t => t.clave).join(" ");
-      if (frase && clavesNombre.includes(" " + frase + " ")) tokens.splice(i, largo);
-      else i++;
+    const normalizarTokens = valor => String(valor || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("es")
+        .replace(/c\s*\/\s*(\d+)/g, " caja con $1 ")
+        .replace(/(\d+)\s*(miligramos?|miligramas?|mg)\b/g, "$1 mg")
+        .replace(/(\d+)\s*(microgramos?|mcg)\b/g, "$1 mcg")
+        .replace(/(\d+)\s*(gramos?|g)\b/g, "$1 g")
+        .replace(/(\d+)\s*(mililitros?|ml)\b/g, "$1 ml")
+        .replace(/miligramos?|miligramas?/g, "mg")
+        .replace(/microgramos?/g, "mcg")
+        .replace(/gramos?/g, "g")
+        .replace(/mililitros?/g, "ml")
+        .replace(/tabletas?/g, "tableta")
+        .replace(/capsulas?/g, "capsula")
+        .replace(/cajas?/g, "caja")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    const originales = String(presentacion || "").trim().split(/\s+/).filter(Boolean);
+    if (!originales.length) return "";
+
+    const tokens = originales.map(original => ({
+        original,
+        clave: normalizarTokens(original).join(" ")
+    }));
+    const nombreTokens = normalizarTokens(nombre).join(" ").split(/\s+/).filter(Boolean);
+
+    // Convierte cada palabra original en tokens comparables (por ejemplo, 1mg = 1 mg).
+    const expandir = lista => lista.flatMap(item => item.clave ? item.clave.split(/\s+/) : []);
+    let trabajo = tokens.map(t => ({ original: t.original, claves: t.clave ? t.clave.split(/\s+/) : [] }));
+
+    // Elimina de la presentación las secuencias completas que ya están en el nombre,
+    // incluyendo equivalencias como "C/28" y "caja con 28", o "1MG" y "1 mg".
+    for (let i = 0; i < trabajo.length;) {
+        let mejor = 0;
+        for (let j = i + 1; j <= trabajo.length; j++) {
+            const candidato = expandir(trabajo.slice(i, j));
+            if (!candidato.length) continue;
+            const frase = " " + candidato.join(" ") + " ";
+            if ((" " + nombreTokens.join(" ") + " ").includes(frase)) mejor = j - i;
+        }
+        if (mejor > 0) trabajo.splice(i, mejor);
+        else i++;
     }
-  }
-  // Elimina frases repetidas dentro de la propia presentación.
-  for (let largo = Math.min(7, Math.floor(tokens.length / 2)); largo >= 2; largo--) {
-    for (let i = 0; i <= tokens.length - largo;) {
-      const frase = tokens.slice(i, i + largo).map(t => t.clave).join(" ");
-      let repetida = -1;
-      for (let j = i + largo; j <= tokens.length - largo; j++) {
-        if (tokens.slice(j, j + largo).map(t => t.clave).join(" ") === frase) { repetida = j; break; }
-      }
-      if (repetida >= 0) tokens.splice(repetida, largo);
-      else i++;
+
+    // Quita secuencias repetidas dentro de la presentación, conservando la primera.
+    for (let i = 0; i < trabajo.length; i++) {
+        for (let j = trabajo.length - 1; j > i; j--) {
+            let largo = 0;
+            while (i + largo < j && j + largo < trabajo.length) {
+                const a = expandir(trabajo.slice(i, i + largo + 1)).join(" ");
+                const b = expandir(trabajo.slice(j, j + largo + 1)).join(" ");
+                if (!a || a !== b) break;
+                largo++;
+            }
+            if (largo >= 2) trabajo.splice(j, largo);
+        }
     }
-  }
-  let resultado = tokens.map(t => t.original).join(" ").replace(/^[,;:.\s]*(?:de|del|con|y|en|por|para)\\b\s*/i, "").replace(/\s+(?:de|del|con|y|en|por|para)[,;:.\s]*$/i, "").replace(/\s+([,;.])/g, "$1").trim();
-  return resultado;
+
+    return trabajo.map(t => t.original).join(" ")
+        .replace(/^[,;:.\s]*(?:de|del|con|y|en|por|para)\b\s*/i, "")
+        .replace(/\s+(?:de|del|con|y|en|por|para)[,;:.\s]*$/i, "")
+        .replace(/\s+([,;.])/g, "$1")
+        .replace(/\s{2,}/g, " ")
+        .trim();
 }
 
 function normalizarCategoriaAdministracion(categoria) {
