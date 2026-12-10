@@ -3861,6 +3861,7 @@ if (
 /* ================================================= */
 
 franjaSuperior.classList.remove("cargando");
+franjaInferior?.classList.remove("cargando");
 
 
 /* ================================================= */
