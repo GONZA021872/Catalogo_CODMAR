@@ -4695,3 +4695,21 @@ transform: translateY(-25px);
     overflow: visible !important;
   }
 }
+
+
+/* PRECIO DE REFERENCIA EN ADMINISTRACIÓN: solo importe, ligeramente más visible */
+.precio-publico-medicamento {
+    min-height: 24px !important;
+    font-size: 15px !important;
+    line-height: 1.25 !important;
+    font-weight: 600 !important;
+    color: #626b73 !important;
+}
+.precio-publico-medicamento.precio-tachado {
+    text-decoration: line-through !important;
+}
+@media (max-width: 600px) {
+    .precio-publico-medicamento {
+        font-size: 15px !important;
+    }
+}
