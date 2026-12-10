@@ -1997,7 +1997,7 @@ function limpiarPresentacionDuplicada(nombre, presentacion) {
   const originales = String(presentacion || "").trim().split(/\s+/).filter(Boolean);
   const baseNombre = canon(nombre).split(" ").filter(Boolean);
   let tokens = originales.map(palabra => ({ original: palabra, clave: canon(palabra) }));
-  const clavesNombre = baseNombre.join(" ");
+  const clavesNombre = " " + baseNombre.join(" ") + " ";
   // Quita de la presentación las frases de dos o más palabras que ya aparecen en el nombre.
   for (let largo = Math.min(7, tokens.length); largo >= 2; largo--) {
     for (let i = 0; i <= tokens.length - largo;) {
