@@ -1,16 +1,18 @@
 (() => {
   "use strict";
-  window.__codmarTiendaScriptCargado = true;
-
   const SUPABASE_URL = "https://lkajqjiiqatleydroibw.supabase.co";
   const SUPABASE_KEY = "sb_publishable_tfOFSgp4Rq8Q6WKSWhstaA_VsdxHk9D";
   const TELEFONO_PEDIDOS = "5212282116197";
   // Evitar que el navegador reutilice respuestas antiguas al recargar la tienda.
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    throw new Error("La librería de conexión con el catálogo no está disponible.");
+  }
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     global: {
       fetch: (input, init = {}) => fetch(input, { ...init, cache: "no-store" })
     }
   });
+  window.__codmarTiendaScriptCargado = true;
 
   const porId = (id) => document.getElementById(id);
   const contenedor = porId("productos-tienda");
