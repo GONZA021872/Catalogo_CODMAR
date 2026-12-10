@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  window.__codmarTiendaScriptCargado = true;
 
   const SUPABASE_URL = "https://lkajqjiiqatleydroibw.supabase.co";
   const SUPABASE_KEY = "sb_publishable_tfOFSgp4Rq8Q6WKSWhstaA_VsdxHk9D";
@@ -20,7 +21,7 @@
   const parametrosTienda = new URLSearchParams(window.location.search);
   const negocioSlugTienda = (parametrosTienda.get("negocio") || "co-d-mar-1").trim();
 
-  let categoriaActiva = "";
+  let categoriaActiva = "Medicamentos";
   let termino = "";
   let cargando = false;
   let secuenciaCargaProductos = 0;
@@ -1040,34 +1041,37 @@
   }
 
   async function iniciar() {
+    // El catálogo no debe depender de que termine primero la consulta de identidad.
+    // Si la configuración tarda, los medicamentos se solicitan de todas formas.
+    const cargaCategorias = cargarCategorias().catch(error => {
+      console.error("No se pudieron cargar las categorías de la tienda:", error);
+      return null;
+    });
+
+    const cargaProductos = cargarProductos();
+
+    // Mantener la sincronización de la identidad sin bloquear la carga inicial.
+    supabase
+      .channel("sincronizacion-configuracion-tienda")
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "configuracion_inicio"
+        },
+        () => actualizarConfiguracionTienda()
+      )
+      .subscribe();
+
+    window.setInterval(actualizarConfiguracionTienda, 2000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) actualizarConfiguracionTienda();
+    });
+
     try {
-      await cargarCategorias();
-      await cargarProductos();
-
-      // Actualiza la tienda en cuanto Administración guarda un cambio.
-      // Se conserva la consulta periódica como respaldo si Realtime no está disponible.
-      supabase
-        .channel("sincronizacion-configuracion-tienda")
-        .on(
-          "postgres_changes",
-          {
-            event: "UPDATE",
-            schema: "public",
-            table: "configuracion_inicio"
-          },
-          () => actualizarConfiguracionTienda()
-        )
-        .subscribe();
-
-      window.setInterval(actualizarConfiguracionTienda, 2000);
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) actualizarConfiguracionTienda();
-      });
-    } catch (error) {
-      console.error("No se pudo iniciar la tienda CODMAR:", error);
-      mostrarEstado("No se pudo conectar con la tienda CODMAR.", "error");
+      await Promise.allSettled([cargaCategorias, cargaProductos]);
     } finally {
-      // Mostrar encabezado, buscador, carrito y catálogo juntos, ya con su configuración aplicada.
       document.body.classList.remove("tienda-cargando");
     }
   }
