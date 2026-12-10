@@ -4675,3 +4675,23 @@ transform: translateY(-25px);
 .barra-inicio-inferior.cargando .boton-menu {
     visibility: hidden !important;
 }
+
+
+/* DESPLAZAMIENTO NATURAL EN ADMINISTRACIÓN PARA CHROME ANDROID */
+/* Chrome oculta su barra inferior cuando se desplaza la página raíz.
+   Administración debe desplazar el documento, no quedar atrapada en un marco de 100vh. */
+@media screen and (max-width: 768px) {
+  html, body {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #pagina-inicio {
+    height: auto !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+}
