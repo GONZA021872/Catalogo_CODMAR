@@ -4609,47 +4609,8 @@ transform: translateY(-25px);
 
 
 
-/* Recuperación definitiva de visibilidad del botón Menú en móviles */
-@media (max-width: 768px) {
-    #boton-menu.boton-menu {
-        display: block !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-        position: fixed !important;
-        top: 85vh !important;
-        bottom: auto !important;
-        left: 15px !important;
-        right: auto !important;
-        z-index: 100000 !important;
-        width: auto !important;
-        min-width: 88px !important;
-        height: 38px !important;
-        padding: 6px 12px !important;
-        background: #159c96 !important;
-        color: #ffffff !important;
-        border: 2px solid #ffffff !important;
-        border-radius: 8px !important;
-        font-size: 14px !important;
-        font-weight: 700 !important;
-        line-height: 1.2 !important;
-        text-shadow: none !important;
-        box-shadow: 0 2px 8px rgba(0,0,0,.35) !important;
-        transform: none !important;
-        pointer-events: auto !important;
-        clip: auto !important;
-        clip-path: none !important;
-    }
-
-    .barra-inicio-superior {
-        z-index: 3000 !important;
-    }
-
-    #panel-menu.panel-menu {
-        z-index: 2500 !important;
-    }
-}
-
-/* Botón Menú dentro de la franja turquesa inferior */
+/* Botón Menú: diseño compacto dentro de la franja inferior.
+   Los colores siguen ligados a las variables que actualiza Configuración de inicio. */
 .barra-inicio-inferior .boton-menu {
     position: absolute !important;
     top: 50% !important;
@@ -4658,8 +4619,23 @@ transform: translateY(-25px);
     bottom: auto !important;
     transform: translateY(-50%) !important;
     z-index: 1001 !important;
-    height: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 25px !important;
     min-height: 0 !important;
-    padding: 3px 12px !important;
+    padding: 3px 10px !important;
+    background-color: var(--color-boton-menu) !important;
+    color: var(--color-texto-menu) !important;
+    border: 1px solid #b8b8b8 !important;
+    border-radius: 7px !important;
+    font-family: "Arial Narrow", "Roboto Condensed", sans-serif !important;
     font-size: 13px !important;
+    font-weight: 300 !important;
+    line-height: normal !important;
+    box-shadow: 0 1px 0 #ffffff, 0 2px 4px rgba(0, 0, 0, 0.25) !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
+    -webkit-tap-highlight-color: transparent;
 }
