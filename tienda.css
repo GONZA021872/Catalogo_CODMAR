@@ -2078,6 +2078,3 @@ main.contenido-tienda > #productos-tienda.rejilla-productos {
 .disponibilidad-selector-producto strong{color:#263746;text-align:right;font-weight:700;overflow-wrap:anywhere}
 @media(max-width:600px){.disponibilidad-selector-producto{margin:8px 0;padding:9px 10px}.disponibilidad-selector-producto p{font-size:12px}}
 
-
-/* La tienda pública no muestra el encabezado genérico duplicado debajo de CODMAR. */
-.presentacion-tienda{display:none!important}
