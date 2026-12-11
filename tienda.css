@@ -1932,7 +1932,7 @@ main.contenido-tienda > #estado-tienda {
 main.contenido-tienda > #categorias-tienda {
   position: sticky !important;
   top: 101px !important;
-  z-index: 100 !important;
+  z-index: 10 !important;
   display: flex !important;
   flex: none !important;
   width: 100% !important;
