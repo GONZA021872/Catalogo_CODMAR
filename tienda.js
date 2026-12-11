@@ -65,12 +65,13 @@
     nombre.textContent = textoSeguro(producto.nombre) || "Producto sin nombre";
     datos.appendChild(nombre);
 
-    if (producto.presentacion) {
-      const presentacion = document.createElement("p");
-      presentacion.className = "presentacion-producto";
-      presentacion.textContent = textoSeguro(producto.presentacion);
-      datos.appendChild(presentacion);
-    }
+    // Reservar siempre el mismo espacio para la presentación.
+    // Así, cuando un producto no la tenga, los precios y el botón
+    // conservan la misma alineación que el resto de las tarjetas.
+    const presentacion = document.createElement("p");
+    presentacion.className = "presentacion-producto";
+    presentacion.textContent = textoSeguro(producto.presentacion || "");
+    datos.appendChild(presentacion);
 
     const precioReferencia = document.createElement("p");
     precioReferencia.className = "precio-referencia";
