@@ -2190,3 +2190,24 @@ main.contenido-tienda > #productos-tienda.rejilla-productos {
     font-size: 11px !important;
   }
 }
+
+
+/* AJUSTE FINO SOLO PARA CELULAR: tarjetas mas compactas sin alterar escritorio */
+@media screen and (max-width: 768px) {
+  #productos-tienda.rejilla-productos > .producto-tienda {
+    height: 340px !important;
+    min-height: 340px !important;
+    max-height: 340px !important;
+  }
+  #productos-tienda .producto-tienda > .imagen-producto {
+    flex-basis: 122px !important;
+    height: 122px !important;
+    min-height: 122px !important;
+    max-height: 122px !important;
+    margin-bottom: 5px !important;
+  }
+  #productos-tienda .producto-tienda > .imagen-producto img {
+    height: 114px !important;
+    max-height: 114px !important;
+  }
+}
