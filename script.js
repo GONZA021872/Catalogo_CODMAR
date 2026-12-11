@@ -4375,22 +4375,16 @@ botonGuardarProducto.addEventListener(
         const existenciaTexto = existenciaMedicamento.value.trim();
         const caducidadTexto = caducidadMedicamento.value.trim();
 
-        // VALIDAR EXISTENCIA Y CADUCIDAD
+        // EXISTENCIA Y CADUCIDAD SON OPCIONALES.
+        // Si se captura existencia, debe ser un entero igual o mayor que cero.
         if (
-            existenciaTexto === "" ||
-            !Number.isInteger(Number(existenciaTexto)) ||
-            Number(existenciaTexto) < 0
+            existenciaTexto !== "" &&
+            (!Number.isInteger(Number(existenciaTexto)) ||
+                Number(existenciaTexto) < 0)
         ) {
             mensajePrecios.textContent =
-                "Escribe la existencia en piezas, con un número entero igual o mayor que cero.";
+                "La existencia debe ser un número entero igual o mayor que cero.";
             existenciaMedicamento.focus();
-            return;
-        }
-
-        if (!caducidadTexto) {
-            mensajePrecios.textContent =
-                "Escribe la caducidad del medicamento. Ejemplo: AGO.27.";
-            caducidadMedicamento.focus();
             return;
         }
 
@@ -4493,8 +4487,8 @@ rutaImagen =
     precio_publico: Number(publico),
 
     precio_codmar: Number(codmar),
-    existencia: Number(existenciaTexto),
-    caducidad: caducidadTexto,
+    existencia: existenciaTexto === "" ? null : Number(existenciaTexto),
+    caducidad: caducidadTexto || null,
     tachar_precio_publico: tacharPrecioPublico.checked,
 
     imagen_url: urlImagen.publicUrl,
