@@ -308,36 +308,6 @@
     cargarProductos();
   }
 
-  function pintarProductosPorLotes(productos, secuenciaActual) {
-    contenedor.replaceChildren();
-    const tamanoLote = 24;
-    let indice = 0;
-
-    return new Promise(resolve => {
-      function pintarLote() {
-        if (secuenciaActual !== secuenciaCargaProductos) {
-          resolve();
-          return;
-        }
-
-        const tarjetas = document.createDocumentFragment();
-        const limite = Math.min(indice + tamanoLote, productos.length);
-        for (; indice < limite; indice += 1) {
-          tarjetas.appendChild(crearTarjeta(productos[indice], indice));
-        }
-        contenedor.appendChild(tarjetas);
-
-        if (indice < productos.length) {
-          window.requestAnimationFrame(pintarLote);
-        } else {
-          resolve();
-        }
-      }
-
-      pintarLote();
-    });
-  }
-
   async function cargarProductos() {
     if (cargando) return;
     cargando = true;
@@ -378,9 +348,13 @@
         return palabrasBusqueda.every(palabra => textoProducto.includes(palabra));
       });
 
-      // Mostrar primero un grupo pequeño y completar la cuadrícula por lotes.
-      // Así el usuario ve productos sin esperar a construir cientos de tarjetas.
-      await pintarProductosPorLotes(productos, secuenciaActual);
+      // Construir y mostrar el resultado completo en una sola operación,
+      // conservando el comportamiento anterior de la tienda.
+      const tarjetas = document.createDocumentFragment();
+      productos.forEach((producto, indice) => {
+        tarjetas.appendChild(crearTarjeta(producto, indice));
+      });
+      contenedor.replaceChildren(tarjetas);
 
       // Reforzar la zona visible y desplazable del catálogo. Las categorías
       // permanecen arriba y únicamente esta cuadrícula contiene los productos.
@@ -1062,19 +1036,20 @@
   }
 
   async function iniciar() {
-    // La configuración y el catálogo se cargan por separado: un fallo al leer
-    // las categorías no debe impedir que los productos aparezcan.
-    const resultadosIniciales = await Promise.allSettled([
-      cargarCategorias(),
-      cargarProductos()
-    ]);
-    resultadosIniciales.forEach((resultado, indice) => {
-      if (resultado.status === "rejected") {
-        console.error(indice === 0
-          ? "No se pudo cargar la configuración visual de la tienda:"
-          : "No se pudo cargar el catálogo:", resultado.reason);
-      }
-    });
+    // Primero se establece la categoría inicial y después se consulta/renderiza
+    // el catálogo. Así la primera carga nunca muestra productos de otras secciones.
+    try {
+      await cargarCategorias();
+    } catch (error) {
+      console.error("No se pudo cargar la configuración visual de la tienda:", error);
+      if (!categoriaActiva) categoriaActiva = "Medicamentos";
+    }
+
+    try {
+      await cargarProductos();
+    } catch (error) {
+      console.error("No se pudo cargar el catálogo:", error);
+    }
 
     // Actualiza la tienda en cuanto Administración guarda un cambio.
     // Se conserva la consulta periódica como respaldo si Realtime no está disponible.
