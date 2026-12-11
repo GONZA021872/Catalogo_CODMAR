@@ -1035,8 +1035,14 @@
   }
 
   async function iniciar() {
-    // Primero se establece la categoría inicial y después se consulta/renderiza
-    // el catálogo. Así la primera carga nunca muestra productos de otras secciones.
+    // Consultar los productos al mismo tiempo que se prepara la identidad
+    // y las categorías. Así no esperamos una consulta para iniciar la otra.
+    const consultaInicialCatalogo = supabase
+      .from("catalogo_codmar_publico")
+      .select("id,nombre,presentacion,categoria,precio_publico,tachar_precio_publico,precio,imagen_url,caducidad,existencia")
+      .eq("negocio_slug", negocioSlugTienda)
+      .order("nombre", { ascending: true });
+
     try {
       await cargarCategorias();
     } catch (error) {
@@ -1045,9 +1051,13 @@
     }
 
     try {
+      const { data, error } = await consultaInicialCatalogo;
+      if (error) throw error;
+      catalogoCompletoTienda = Array.isArray(data) ? data : [];
       await cargarProductos();
     } catch (error) {
       console.error("No se pudo cargar el catálogo:", error);
+      mostrarEstado("No se pudo cargar el catálogo. Actualiza la página para intentarlo de nuevo.", "error");
     }
 
     // Actualiza la tienda en cuanto Administración guarda un cambio.
