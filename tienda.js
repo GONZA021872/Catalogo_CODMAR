@@ -308,6 +308,36 @@
     cargarProductos();
   }
 
+  function pintarProductosPorLotes(productos, secuenciaActual) {
+    contenedor.replaceChildren();
+    const tamanoLote = 24;
+    let indice = 0;
+
+    return new Promise(resolve => {
+      function pintarLote() {
+        if (secuenciaActual !== secuenciaCargaProductos) {
+          resolve();
+          return;
+        }
+
+        const tarjetas = document.createDocumentFragment();
+        const limite = Math.min(indice + tamanoLote, productos.length);
+        for (; indice < limite; indice += 1) {
+          tarjetas.appendChild(crearTarjeta(productos[indice], indice));
+        }
+        contenedor.appendChild(tarjetas);
+
+        if (indice < productos.length) {
+          window.requestAnimationFrame(pintarLote);
+        } else {
+          resolve();
+        }
+      }
+
+      pintarLote();
+    });
+  }
+
   async function cargarProductos() {
     if (cargando) return;
     cargando = true;
@@ -348,13 +378,9 @@
         return palabrasBusqueda.every(palabra => textoProducto.includes(palabra));
       });
 
-      // Reconstruir la cuadrícula de una sola vez evita conservar nodos
-      // antiguos o estados de presentación que oculten las tarjetas.
-      const tarjetas = document.createDocumentFragment();
-      productos.forEach((producto, indice) => {
-        tarjetas.appendChild(crearTarjeta(producto, indice));
-      });
-      contenedor.replaceChildren(tarjetas);
+      // Mostrar primero un grupo pequeño y completar la cuadrícula por lotes.
+      // Así el usuario ve productos sin esperar a construir cientos de tarjetas.
+      await pintarProductosPorLotes(productos, secuenciaActual);
 
       // Reforzar la zona visible y desplazable del catálogo. Las categorías
       // permanecen arriba y únicamente esta cuadrícula contiene los productos.
