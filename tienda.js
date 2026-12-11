@@ -314,7 +314,6 @@
     const secuenciaActual = secuenciaCargaProductos;
     const categoriaConsultada = categoriaActiva;
     const terminoConsultado = termino;
-    mostrarEstado("Cargando productos…");
 
     try {
       if (!Array.isArray(catalogoCompletoTienda)) {
