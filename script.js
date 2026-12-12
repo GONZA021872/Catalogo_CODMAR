@@ -2215,9 +2215,9 @@ async function mostrarInventarioAdministracion(contenedor) {
             const clave = String(valor || "")
                 .trim()
                 .normalize("NFD")
-                .replace(/[\\u0300-\\u036f]/g, "")
+                .replace(/[\u0300-\u036f]/g, "")
                 .toLocaleLowerCase("es")
-                .replace(/\\s+/g, " ");
+                .replace(/\s+/g, " ");
 
             const equivalencias = {
                 "medicamentos": "medicamentos",
