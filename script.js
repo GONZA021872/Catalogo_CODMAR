@@ -2157,6 +2157,14 @@ async function mostrarInventarioAdministracion(contenedor) {
     buscar.placeholder = "Buscar producto...";
     buscar.setAttribute("aria-label", "Buscar producto en inventario");
     buscar.style.cssText = "min-width:220px;max-width:100%;padding:9px;border:1px solid #ccc;border-radius:6px;";
+    const categoria = document.createElement("select");
+    categoria.setAttribute("aria-label", "Filtrar por categoría");
+    categoria.style.cssText = "padding:9px;border:1px solid #ccc;border-radius:6px;min-width:190px;";
+    const opcionTodasCategorias = document.createElement("option");
+    opcionTodasCategorias.value = "";
+    opcionTodasCategorias.textContent = "Todas las categorías";
+    categoria.appendChild(opcionTodasCategorias);
+
     const proveedor = document.createElement("select");
     proveedor.setAttribute("aria-label", "Filtrar por proveedor");
     proveedor.style.cssText = "padding:9px;border:1px solid #ccc;border-radius:6px;";
@@ -2166,7 +2174,7 @@ async function mostrarInventarioAdministracion(contenedor) {
         opcion.textContent = etiqueta;
         proveedor.appendChild(opcion);
     });
-    filtros.append(buscar, proveedor);
+    filtros.append(buscar, categoria, proveedor);
 
     const estado = document.createElement("p");
     estado.textContent = "Cargando inventario...";
@@ -2201,6 +2209,20 @@ async function mostrarInventarioAdministracion(contenedor) {
         if (error) throw error;
 
         const productos = Array.isArray(data) ? data : [];
+
+        // Crear el filtro con las categorías realmente registradas en el catálogo,
+        // sin renombrar ni modificar los productos almacenados.
+        const categoriasInventario = [...new Set(productos
+            .map(producto => String(producto.categoria || "").trim())
+            .filter(Boolean))]
+            .sort((a, b) => a.localeCompare(b, "es"));
+        categoriasInventario.forEach(nombreCategoria => {
+            const opcion = document.createElement("option");
+            opcion.value = nombreCategoria;
+            opcion.textContent = nombreCategoria;
+            categoria.appendChild(opcion);
+        });
+
         const totalUnidades = productos.reduce((suma, producto) => suma + (Number.isInteger(producto.existencia) ? producto.existencia : 0), 0);
         const conExistencia = productos.filter(producto => producto.existencia !== null && producto.existencia !== undefined).length;
         const tarjetasResumen = [
@@ -2224,13 +2246,16 @@ async function mostrarInventarioAdministracion(contenedor) {
         function dibujarFilas() {
             const termino = buscar.value.trim().toLocaleLowerCase("es");
             const filtroProveedor = proveedor.value;
+            const filtroCategoria = categoria.value;
             const visibles = productos.filter(producto => {
                 const nombreCompleto = (String(producto.nombre || "") + " " + String(producto.presentacion || "")).toLocaleLowerCase("es");
                 const coincideTexto = !termino || nombreCompleto.includes(termino);
                 const distribuidor = String(producto.distribuidor || "").trim();
                 const coincideProveedor = !filtroProveedor ||
                     (filtroProveedor === "__sin__" ? !distribuidor : distribuidor.toLocaleLowerCase("es") === filtroProveedor.toLocaleLowerCase("es"));
-                return coincideTexto && coincideProveedor;
+                const coincideCategoria = !filtroCategoria ||
+                    String(producto.categoria || "").trim() === filtroCategoria;
+                return coincideTexto && coincideProveedor && coincideCategoria;
             });
             tbody.replaceChildren();
             visibles.forEach(producto => {
@@ -2252,6 +2277,7 @@ async function mostrarInventarioAdministracion(contenedor) {
             estado.textContent = visibles.length.toLocaleString("es-MX") + " productos mostrados de " + productos.length.toLocaleString("es-MX") + ".";
         }
         buscar.addEventListener("input", dibujarFilas);
+        categoria.addEventListener("change", dibujarFilas);
         proveedor.addEventListener("change", dibujarFilas);
         dibujarFilas();
     } catch (error) {
