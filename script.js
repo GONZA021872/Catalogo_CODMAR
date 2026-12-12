@@ -1871,6 +1871,7 @@ function detenerMovimientoLogotipo() {
     const productoSeleccionadoPrecio = document.getElementById("producto-seleccionado-precio");
     const campoPrecioPublicoEditar = document.getElementById("precio-publico-editar");
     const campoPrecioCodmarEditar = document.getElementById("precio-codmar-editar");
+    const campoPrecioCostoEditar = document.getElementById("precio-costo-editar");
     const botonGuardarPrecios = document.getElementById("guardar-precios-producto");
     const mensajeActualizarPrecios = document.getElementById("mensaje-actualizar-precios");
     let productoPrecioSeleccionado = null;
@@ -1885,6 +1886,7 @@ function detenerMovimientoLogotipo() {
         if (productoSeleccionadoPrecio) productoSeleccionadoPrecio.textContent = "Toca la foto del medicamento que deseas actualizar.";
         if (campoPrecioPublicoEditar) campoPrecioPublicoEditar.value = "";
         if (campoPrecioCodmarEditar) campoPrecioCodmarEditar.value = "";
+        if (campoPrecioCostoEditar) campoPrecioCostoEditar.value = "";
         if (mensajeActualizarPrecios) mensajeActualizarPrecios.textContent = "";
     }
 
@@ -1906,6 +1908,8 @@ function detenerMovimientoLogotipo() {
 
         const precioPublico = Number(campoPrecioPublicoEditar.value);
         const precioCodmar = Number(campoPrecioCodmarEditar.value);
+        const costoTexto = campoPrecioCostoEditar?.value.trim() || "";
+        const precioCosto = costoTexto === "" ? null : Number(costoTexto);
 
         if (campoPrecioPublicoEditar.value.trim() === "" ||
             campoPrecioCodmarEditar.value.trim() === "" ||
@@ -1913,7 +1917,13 @@ function detenerMovimientoLogotipo() {
             !Number.isFinite(precioCodmar) ||
             precioPublico < 0 ||
             precioCodmar < 0) {
-            mensajeActualizarPrecios.textContent = "Escribe ambos precios con cantidades válidas, iguales o mayores que cero.";
+            mensajeActualizarPrecios.textContent = "Escribe el precio público y el precio CODMAR con cantidades válidas, iguales o mayores que cero.";
+            return;
+        }
+
+        if (costoTexto !== "" && (!Number.isFinite(precioCosto) || precioCosto < 0)) {
+            mensajeActualizarPrecios.textContent = "El precio de costo debe ser una cantidad válida, igual o mayor que cero.";
+            campoPrecioCostoEditar.focus();
             return;
         }
 
@@ -1926,16 +1936,22 @@ function detenerMovimientoLogotipo() {
         mensajeActualizarPrecios.textContent = "Guardando precios...";
 
         try {
+            const datosPreciosActualizar = {
+                precio_publico: precioPublico,
+                precio_codmar: precioCodmar
+            };
+            // El costo es opcional: si queda vacío, conserva el costo previamente registrado.
+            if (costoTexto !== "") {
+                datosPreciosActualizar.precio_costo = precioCosto;
+            }
+
             const { data, error } = await clienteSupabase
                 .from("catalogo_codmar")
-                .update({
-                    precio_publico: precioPublico,
-                    precio_codmar: precioCodmar
-                })
+                .update(datosPreciosActualizar)
                 .eq("id", productoPrecioSeleccionado.id)
                 .eq("cliente_id", clienteId)
                 .eq("activo", true)
-                .select("id,nombre,presentacion,precio_publico,precio_codmar")
+                .select("id,nombre,presentacion,precio_publico,precio_codmar,precio_costo")
                 .maybeSingle();
 
             if (error) throw error;
@@ -1947,6 +1963,11 @@ function detenerMovimientoLogotipo() {
             productoPrecioSeleccionado = { ...productoPrecioSeleccionado, ...data };
             campoPrecioPublicoEditar.value = Number(data.precio_publico).toFixed(2);
             campoPrecioCodmarEditar.value = Number(data.precio_codmar).toFixed(2);
+            if (campoPrecioCostoEditar) {
+                campoPrecioCostoEditar.value = data.precio_costo === null || data.precio_costo === undefined
+                    ? ""
+                    : Number(data.precio_costo).toFixed(2);
+            }
             productoSeleccionadoPrecio.textContent = data.nombre +
                 (data.presentacion ? " · " + data.presentacion : "") +
                 " · Precios actualizados";
@@ -2192,7 +2213,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     try {
         const { data, error } = await clienteSupabase
             .from("catalogo_codmar")
-            .select("id,nombre,categoria,existencia,caducidad,precio_publico,precio_codmar,precio_costo")
+            .select("id,nombre,categoria,existencia,caducidad,precio_publico,precio_codmar")
             .eq("cliente_id", clienteId)
             .eq("activo", true)
             .order("nombre", { ascending: true })
@@ -2270,7 +2291,7 @@ async function mostrarInventarioAdministracion(contenedor) {
             const filtroCategoria = categoria.value;
             const mostrarPreciosMedicamentos = normalizarCategoriaInventario(filtroCategoria) === "medicamentos";
             const encabezados = ["Producto", "Existencia", "Caducidad"];
-            if (mostrarPreciosMedicamentos) encabezados.push("Precio máximo público", "Precio CODMAR", "Precio de costo");
+            if (mostrarPreciosMedicamentos) encabezados.push("Precio máximo público", "Precio CODMAR");
             filaTitulos.replaceChildren();
             encabezados.forEach(texto => {
                 const th = document.createElement("th");
@@ -2278,7 +2299,7 @@ async function mostrarInventarioAdministracion(contenedor) {
                 th.style.cssText = "padding:10px;border-bottom:1px solid #ddd;background:#f5f7f7;white-space:nowrap;";
                 filaTitulos.appendChild(th);
             });
-            tabla.style.minWidth = mostrarPreciosMedicamentos ? "1050px" : "560px";
+            tabla.style.minWidth = mostrarPreciosMedicamentos ? "820px" : "560px";
 
             const visibles = productos.filter(producto => {
                 const nombreCompleto = String(producto.nombre || "").toLocaleLowerCase("es");
@@ -2315,59 +2336,6 @@ async function mostrarInventarioAdministracion(contenedor) {
                         fila.appendChild(td);
                     });
 
-                    const tdCosto = document.createElement("td");
-                    tdCosto.style.cssText = "padding:7px 9px;border-bottom:1px solid #eee;white-space:nowrap;";
-                    const entradaCosto = document.createElement("input");
-                    entradaCosto.type = "number";
-                    entradaCosto.min = "0";
-                    entradaCosto.step = "0.01";
-                    entradaCosto.inputMode = "decimal";
-                    entradaCosto.placeholder = "Capturar costo";
-                    entradaCosto.setAttribute("aria-label", "Precio de costo de " + (producto.nombre || "producto"));
-                    entradaCosto.value = producto.precio_costo === null || producto.precio_costo === undefined
-                        ? ""
-                        : String(producto.precio_costo);
-                    entradaCosto.style.cssText = "width:112px;max-width:100%;padding:7px;border:1px solid #ccc;border-radius:5px;";
-                    const guardarCosto = document.createElement("button");
-                    guardarCosto.type = "button";
-                    guardarCosto.textContent = "Guardar";
-                    guardarCosto.style.cssText = "margin-left:5px;padding:7px 9px;border:0;border-radius:5px;background:#176b52;color:#fff;cursor:pointer;";
-                    guardarCosto.addEventListener("click", async () => {
-                        const valorTexto = entradaCosto.value.trim();
-                        const costo = valorTexto === "" ? null : Number(valorTexto);
-                        if (costo !== null && (!Number.isFinite(costo) || costo < 0)) {
-                            estado.textContent = "Escribe un precio de costo válido, igual o mayor que cero.";
-                            entradaCosto.focus();
-                            return;
-                        }
-                        entradaCosto.disabled = true;
-                        guardarCosto.disabled = true;
-                        guardarCosto.textContent = "Guardando…";
-                        try {
-                            const { data: actualizado, error: errorCosto } = await clienteSupabase
-                                .from("catalogo_codmar")
-                                .update({ precio_costo: costo })
-                                .eq("id", Number(producto.id))
-                                .eq("cliente_id", clienteId)
-                                .eq("activo", true)
-                                .select("id,precio_costo")
-                                .maybeSingle();
-                            if (errorCosto) throw errorCosto;
-                            if (!actualizado) throw new Error("No se pudo guardar el costo de este medicamento.");
-                            producto.precio_costo = actualizado.precio_costo;
-                            entradaCosto.value = actualizado.precio_costo === null ? "" : String(actualizado.precio_costo);
-                            estado.textContent = "Precio de costo guardado para " + (producto.nombre || "el medicamento") + ".";
-                        } catch (errorCosto) {
-                            console.error("Error al guardar el precio de costo:", errorCosto);
-                            estado.textContent = "No se pudo guardar el precio de costo: " + (errorCosto.message || "error desconocido.");
-                        } finally {
-                            entradaCosto.disabled = false;
-                            guardarCosto.disabled = false;
-                            guardarCosto.textContent = "Guardar";
-                        }
-                    });
-                    tdCosto.append(entradaCosto, guardarCosto);
-                    fila.appendChild(tdCosto);
                 }
                 tbody.appendChild(fila);
             });
@@ -2727,7 +2695,12 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                                 (medicamento.presentacion ? " · " + medicamento.presentacion : "");
                             campoPrecioPublicoEditar.value = Number(medicamento.precio_publico ?? 0).toFixed(2);
                             campoPrecioCodmarEditar.value = Number(medicamento.precio_codmar ?? 0).toFixed(2);
-                            mensajeActualizarPrecios.textContent = "Medicamento seleccionado. Modifica los precios y guarda los cambios.";
+                            if (campoPrecioCostoEditar) {
+                                campoPrecioCostoEditar.value = medicamento.precio_costo === null || medicamento.precio_costo === undefined
+                                    ? ""
+                                    : Number(medicamento.precio_costo).toFixed(2);
+                            }
+                            mensajeActualizarPrecios.textContent = "Medicamento seleccionado. Modifica los precios y guarda los cambios. El costo es opcional; vacío conserva el costo anterior.";
                             return;
                         }
 
