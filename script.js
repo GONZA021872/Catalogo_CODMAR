@@ -2210,12 +2210,39 @@ async function mostrarInventarioAdministracion(contenedor) {
 
         const productos = Array.isArray(data) ? data : [];
 
-        // Crear el filtro con las categorías realmente registradas en el catálogo,
-        // sin renombrar ni modificar los productos almacenados.
-        const categoriasInventario = [...new Set(productos
-            .map(producto => String(producto.categoria || "").trim())
-            .filter(Boolean))]
-            .sort((a, b) => a.localeCompare(b, "es"));
+        // Categorías estándar de CODMAR: iguales para todos los clientes y a la tienda.
+        const categoriasInventario = [
+            "Medicamentos",
+            "Medicamentos similares",
+            "Medicamentos OTC",
+            "Material de curación",
+            "Perfumería",
+            "Misceláneos"
+        ];
+
+        function normalizarCategoriaInventario(valor) {
+            const clave = String(valor || "")
+                .trim()
+                .normalize("NFD")
+                .replace(/[\\u0300-\\u036f]/g, "")
+                .toLocaleLowerCase("es")
+                .replace(/\\s+/g, " ");
+
+            const equivalencias = {
+                "medicamentos": "medicamentos",
+                "medicamentos similares": "medicamentos similares",
+                "medicamentos otc": "medicamentos otc",
+                "medicamentos de otc": "medicamentos otc",
+                "medicamento otc": "medicamentos otc",
+                "otc": "medicamentos otc",
+                "material de curacion": "material de curacion",
+                "perfumeria": "perfumeria",
+                "miscelaneos": "miscelaneos"
+            };
+
+            return equivalencias[clave] || clave;
+        }
+
         categoriasInventario.forEach(nombreCategoria => {
             const opcion = document.createElement("option");
             opcion.value = nombreCategoria;
@@ -2254,7 +2281,7 @@ async function mostrarInventarioAdministracion(contenedor) {
                 const coincideProveedor = !filtroProveedor ||
                     (filtroProveedor === "__sin__" ? !distribuidor : distribuidor.toLocaleLowerCase("es") === filtroProveedor.toLocaleLowerCase("es"));
                 const coincideCategoria = !filtroCategoria ||
-                    String(producto.categoria || "").trim() === filtroCategoria;
+                    normalizarCategoriaInventario(producto.categoria) === normalizarCategoriaInventario(filtroCategoria);
                 return coincideTexto && coincideProveedor && coincideCategoria;
             });
             tbody.replaceChildren();
