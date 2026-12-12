@@ -4468,19 +4468,6 @@ hacerVentanaMovible(ventana, titulo);
     precioCodmar.step = "0.01";
     precioCodmar.placeholder = "Precio CODMAR";
 
-    const existenciaMedicamento = document.createElement("input");
-    existenciaMedicamento.type = "number";
-    existenciaMedicamento.min = "0";
-    existenciaMedicamento.step = "1";
-    existenciaMedicamento.placeholder = "Existencia (piezas)";
-    existenciaMedicamento.setAttribute("aria-label", "Existencia en piezas");
-
-    const caducidadMedicamento = document.createElement("input");
-    caducidadMedicamento.type = "text";
-    caducidadMedicamento.maxLength = 30;
-    caducidadMedicamento.placeholder = "Caducidad (ej. AGO.27)";
-    caducidadMedicamento.setAttribute("aria-label", "Caducidad");
-
     const opcionTacharPrecio = document.createElement("label");
 
 opcionTacharPrecio.className = "opcion-tachar-precio";
@@ -4525,9 +4512,6 @@ opcionTacharPrecio.appendChild(
 ventanaPrecios.appendChild(nombreMostrado);
 ventanaPrecios.appendChild(precioPublico);
 ventanaPrecios.appendChild(precioCodmar);
-ventanaPrecios.appendChild(existenciaMedicamento);
-ventanaPrecios.appendChild(caducidadMedicamento);
-
 // OPCIÓN PARA TACHAR EL PRECIO PÚBLICO
 
 ventanaPrecios.appendChild(opcionTacharPrecio);
@@ -4557,22 +4541,6 @@ botonGuardarProducto.addEventListener(
 
         const publico = precioPublico.value.trim();
         const codmar = precioCodmar.value.trim();
-        const existenciaTexto = existenciaMedicamento.value.trim();
-        const caducidadTexto = caducidadMedicamento.value.trim();
-
-        // EXISTENCIA Y CADUCIDAD SON OPCIONALES.
-        // Si se captura existencia, debe ser un entero igual o mayor que cero.
-        if (
-            existenciaTexto !== "" &&
-            (!Number.isInteger(Number(existenciaTexto)) ||
-                Number(existenciaTexto) < 0)
-        ) {
-            mensajePrecios.textContent =
-                "La existencia debe ser un número entero igual o mayor que cero.";
-            existenciaMedicamento.focus();
-            return;
-        }
-
         // VALIDAR PRECIOS
 
         if (
@@ -4672,8 +4640,6 @@ rutaImagen =
     precio_publico: Number(publico),
 
     precio_codmar: Number(codmar),
-    existencia: existenciaTexto === "" ? null : Number(existenciaTexto),
-    caducidad: caducidadTexto || null,
     tachar_precio_publico: tacharPrecioPublico.checked,
 
     imagen_url: urlImagen.publicUrl,
