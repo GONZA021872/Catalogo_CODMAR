@@ -1783,7 +1783,6 @@ function detenerMovimientoLogotipo() {
     }
 
     botonPedidosRecibidos?.addEventListener("click", abrirVentanaPedidosRecibidos);
-    botonPedidosPorCobrar?.addEventListener("click", abrirVentanaPedidosPorCobrar);
     cerrarVentanaPedidos?.addEventListener("click", () => { ventanaPedidos.hidden = true; });
     ventanaPedidos.addEventListener("click", (evento) => {
         if (evento.target === ventanaPedidos) ventanaPedidos.hidden = true;
@@ -1850,10 +1849,8 @@ function detenerMovimientoLogotipo() {
     });
 
     consultarPedidosRecibidos(false);
-    consultarPedidosPorCobrar(false);
     window.setInterval(() => {
         consultarPedidosRecibidos(false);
-        consultarPedidosPorCobrar(false);
     }, 60000);
 
     const enlaceTiendaNegocio = document.getElementById("boton-abrir-tienda");
@@ -2126,6 +2123,143 @@ async function eliminarProductosSeleccionadosAdministracion(opcion, boton) {
     }
 }
 
+
+async function mostrarInventarioAdministracion(contenedor) {
+    if (!contenedor) return;
+
+    contenedor.replaceChildren();
+    const seccion = document.createElement("section");
+    seccion.className = "catalogo-medicamentos-codmar inventario-administracion";
+    seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:16px;box-sizing:border-box;";
+
+    const encabezado = document.createElement("div");
+    encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;";
+    const titulo = document.createElement("h2");
+    titulo.textContent = "INVENTARIO";
+    const regresar = document.createElement("button");
+    regresar.type = "button";
+    regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
+    regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
+    encabezado.append(titulo, regresar);
+    seccion.appendChild(encabezado);
+
+    const nota = document.createElement("p");
+    nota.textContent = "Consulta de existencias registradas por producto y proveedor. Esta pantalla no modifica cantidades.";
+    nota.style.cssText = "margin:0 0 16px;color:#555;";
+    seccion.appendChild(nota);
+
+    const resumen = document.createElement("div");
+    resumen.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;";
+    const filtros = document.createElement("div");
+    filtros.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;";
+    const buscar = document.createElement("input");
+    buscar.type = "search";
+    buscar.placeholder = "Buscar producto...";
+    buscar.setAttribute("aria-label", "Buscar producto en inventario");
+    buscar.style.cssText = "min-width:220px;max-width:100%;padding:9px;border:1px solid #ccc;border-radius:6px;";
+    const proveedor = document.createElement("select");
+    proveedor.setAttribute("aria-label", "Filtrar por proveedor");
+    proveedor.style.cssText = "padding:9px;border:1px solid #ccc;border-radius:6px;";
+    [["", "Todos los proveedores"], ["Albatros", "Albatros"], ["La Fragua", "La Fragua"], ["__sin__", "Sin proveedor"]].forEach(([valor, etiqueta]) => {
+        const opcion = document.createElement("option");
+        opcion.value = valor;
+        opcion.textContent = etiqueta;
+        proveedor.appendChild(opcion);
+    });
+    filtros.append(buscar, proveedor);
+
+    const estado = document.createElement("p");
+    estado.textContent = "Cargando inventario...";
+    estado.setAttribute("role", "status");
+    const tablaContenedor = document.createElement("div");
+    tablaContenedor.style.cssText = "width:100%;overflow-x:auto;border:1px solid #ddd;border-radius:8px;";
+    const tabla = document.createElement("table");
+    tabla.style.cssText = "width:100%;min-width:680px;border-collapse:collapse;text-align:left;";
+    const thead = document.createElement("thead");
+    const filaTitulos = document.createElement("tr");
+    ["Producto", "Presentación", "Proveedor", "Existencia", "Caducidad"].forEach(texto => {
+        const th = document.createElement("th");
+        th.textContent = texto;
+        th.style.cssText = "padding:10px;border-bottom:1px solid #ddd;background:#f5f7f7;white-space:nowrap;";
+        filaTitulos.appendChild(th);
+    });
+    thead.appendChild(filaTitulos);
+    const tbody = document.createElement("tbody");
+    tabla.append(thead, tbody);
+    tablaContenedor.appendChild(tabla);
+    seccion.append(resumen, filtros, estado, tablaContenedor);
+    contenedor.appendChild(seccion);
+
+    try {
+        const { data, error } = await clienteSupabase
+            .from("catalogo_codmar")
+            .select("id,nombre,presentacion,categoria,existencia,distribuidor,caducidad")
+            .eq("cliente_id", clienteId)
+            .eq("activo", true)
+            .order("nombre", { ascending: true })
+            .range(0, 1999);
+        if (error) throw error;
+
+        const productos = Array.isArray(data) ? data : [];
+        const totalUnidades = productos.reduce((suma, producto) => suma + (Number.isInteger(producto.existencia) ? producto.existencia : 0), 0);
+        const conExistencia = productos.filter(producto => producto.existencia !== null && producto.existencia !== undefined).length;
+        const tarjetasResumen = [
+            ["Productos activos", productos.length],
+            ["Con existencia registrada", conExistencia],
+            ["Unidades registradas", totalUnidades]
+        ];
+        tarjetasResumen.forEach(([etiqueta, valor]) => {
+            const tarjeta = document.createElement("div");
+            tarjeta.style.cssText = "padding:10px 14px;border:1px solid #ddd;border-radius:8px;min-width:150px;background:#fff;";
+            const nombre = document.createElement("div");
+            nombre.textContent = etiqueta;
+            nombre.style.cssText = "font-size:12px;color:#666;";
+            const numero = document.createElement("strong");
+            numero.textContent = Number(valor).toLocaleString("es-MX");
+            numero.style.cssText = "display:block;font-size:20px;margin-top:3px;";
+            tarjeta.append(nombre, numero);
+            resumen.appendChild(tarjeta);
+        });
+
+        function dibujarFilas() {
+            const termino = buscar.value.trim().toLocaleLowerCase("es");
+            const filtroProveedor = proveedor.value;
+            const visibles = productos.filter(producto => {
+                const nombreCompleto = (String(producto.nombre || "") + " " + String(producto.presentacion || "")).toLocaleLowerCase("es");
+                const coincideTexto = !termino || nombreCompleto.includes(termino);
+                const distribuidor = String(producto.distribuidor || "").trim();
+                const coincideProveedor = !filtroProveedor ||
+                    (filtroProveedor === "__sin__" ? !distribuidor : distribuidor.toLocaleLowerCase("es") === filtroProveedor.toLocaleLowerCase("es"));
+                return coincideTexto && coincideProveedor;
+            });
+            tbody.replaceChildren();
+            visibles.forEach(producto => {
+                const fila = document.createElement("tr");
+                [producto.nombre || "Sin nombre", producto.presentacion || "—", producto.distribuidor || "Sin proveedor",
+                    producto.existencia === null || producto.existencia === undefined ? "Sin dato" : String(producto.existencia),
+                    producto.caducidad || "—"].forEach((valor, indice) => {
+                    const td = document.createElement("td");
+                    td.textContent = valor;
+                    td.style.cssText = "padding:9px 10px;border-bottom:1px solid #eee;vertical-align:top;";
+                    if (indice === 3) {
+                        td.style.fontWeight = "600";
+                        td.style.textAlign = "center";
+                    }
+                    fila.appendChild(td);
+                });
+                tbody.appendChild(fila);
+            });
+            estado.textContent = visibles.length.toLocaleString("es-MX") + " productos mostrados de " + productos.length.toLocaleString("es-MX") + ".";
+        }
+        buscar.addEventListener("input", dibujarFilas);
+        proveedor.addEventListener("change", dibujarFilas);
+        dibujarFilas();
+    } catch (error) {
+        console.error("Error al cargar inventario:", error);
+        estado.textContent = "No se pudo cargar el inventario: " + (error.message || "error desconocido.");
+    }
+}
+
 async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBusqueda = terminoBusquedaCatalogo) {
     const idSolicitudCatalogo = ++secuenciaCargaCatalogo;
     terminoBusquedaCatalogo = String(terminoBusqueda || "").trim();
@@ -2212,15 +2346,23 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             });
             controlesModo.appendChild(botonSeleccion);
 
+            const botonInventario = document.createElement("button");
+            botonInventario.type = "button";
+            botonInventario.textContent = "INVENTARIO";
+            botonInventario.classList.add("modo-activo");
+            botonInventario.addEventListener("click", function () {
+                mostrarInventarioAdministracion(document.querySelector(".contenido-inicio"));
+            });
+            controlesModo.appendChild(botonInventario);
+
             // Los accesos de pedidos comparten la misma fila y apariencia
             // que Administración, Actualizar precios y Seleccionar productos.
             const accesosPedidosPendientes = document.getElementById("accesos-pedidos-pendientes");
             const botonPedidosRecibidosFila = document.getElementById("boton-pedidos-recibidos");
-            const botonPedidosPorCobrarFila = document.getElementById("boton-pedidos-por-cobrar");
-            [botonPedidosRecibidosFila, botonPedidosPorCobrarFila].forEach(function (boton) {
+            [botonPedidosRecibidosFila].forEach(function (boton) {
                 if (!boton) return;
                 boton.classList.add("modo-activo");
-                boton.classList.remove("acceso-pedido", "acceso-pedido-recibido", "acceso-pedido-cobrar");
+                boton.classList.remove("acceso-pedido", "acceso-pedido-recibido");
                 controlesModo.appendChild(boton);
             });
 
