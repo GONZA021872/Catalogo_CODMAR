@@ -7240,7 +7240,59 @@ hacerVentanaMovible(
     document.querySelector("#formulario-categorias h2")
 );
 
-hacerVentanaMovible(
+// La ventana de precios usa arrastre compatible con ratón y pantalla táctil.
+configurarArrastreVentanaPrecios(
     document.getElementById("formulario-actualizar-precios"),
     document.querySelector("#formulario-actualizar-precios h2")
 );
+
+function configurarArrastreVentanaPrecios(ventana, encabezado) {
+    if (!ventana || !encabezado) return;
+
+    let arrastrando = false;
+    let desplazamientoX = 0;
+    let desplazamientoY = 0;
+
+    encabezado.style.cursor = "move";
+    encabezado.style.touchAction = "none";
+
+    encabezado.addEventListener("pointerdown", function(evento) {
+        if (evento.pointerType === "mouse" && evento.button !== 0) return;
+        if (evento.target.closest("button, input, select, textarea, a")) return;
+
+        const rect = ventana.getBoundingClientRect();
+        desplazamientoX = evento.clientX - rect.left;
+        desplazamientoY = evento.clientY - rect.top;
+
+        ventana.style.position = "fixed";
+        ventana.style.left = rect.left + "px";
+        ventana.style.top = rect.top + "px";
+        ventana.style.right = "auto";
+        ventana.style.bottom = "auto";
+        ventana.style.margin = "0";
+        ventana.style.transform = "none";
+
+        arrastrando = true;
+        encabezado.setPointerCapture(evento.pointerId);
+        evento.preventDefault();
+    });
+
+    encabezado.addEventListener("pointermove", function(evento) {
+        if (!arrastrando) return;
+
+        const maxX = Math.max(0, window.innerWidth - ventana.offsetWidth);
+        const maxY = Math.max(0, window.innerHeight - ventana.offsetHeight);
+        const nuevoX = Math.min(maxX, Math.max(0, evento.clientX - desplazamientoX));
+        const nuevoY = Math.min(maxY, Math.max(0, evento.clientY - desplazamientoY));
+
+        ventana.style.left = nuevoX + "px";
+        ventana.style.top = nuevoY + "px";
+    });
+
+    function detenerArrastre() {
+        arrastrando = false;
+    }
+
+    encabezado.addEventListener("pointerup", detenerArrastre);
+    encabezado.addEventListener("pointercancel", detenerArrastre);
+}
