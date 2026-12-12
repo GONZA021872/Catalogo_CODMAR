@@ -3435,11 +3435,11 @@ transform: translateY(-25px);
 ===================================================== */
 .ventana-actualizar-precios {
     position: fixed !important;
-    top: auto !important;
-    right: 14px !important;
-    bottom: 18px !important;
-    left: auto !important;
-    transform: none !important;
+    top: auto;
+    right: 14px;
+    bottom: 18px;
+    left: auto;
+    transform: none;
     width: min(470px, calc(100vw - 28px)) !important;
     max-height: 48vh !important;
     min-height: 0 !important;
