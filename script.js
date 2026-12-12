@@ -2173,10 +2173,10 @@ async function mostrarInventarioAdministracion(contenedor) {
     const tablaContenedor = document.createElement("div");
     tablaContenedor.style.cssText = "width:100%;overflow-x:auto;border:1px solid #ddd;border-radius:8px;";
     const tabla = document.createElement("table");
-    tabla.style.cssText = "width:100%;min-width:680px;border-collapse:collapse;text-align:left;";
+    tabla.style.cssText = "width:100%;min-width:560px;border-collapse:collapse;text-align:left;";
     const thead = document.createElement("thead");
     const filaTitulos = document.createElement("tr");
-    ["Producto", "Presentación", "Existencia", "Caducidad"].forEach(texto => {
+    ["Producto", "Existencia", "Caducidad"].forEach(texto => {
         const th = document.createElement("th");
         th.textContent = texto;
         th.style.cssText = "padding:10px;border-bottom:1px solid #ddd;background:#f5f7f7;white-space:nowrap;";
@@ -2192,7 +2192,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     try {
         const { data, error } = await clienteSupabase
             .from("catalogo_codmar")
-            .select("id,nombre,presentacion,categoria,existencia,caducidad")
+            .select("id,nombre,categoria,existencia,caducidad")
             .eq("cliente_id", clienteId)
             .eq("activo", true)
             .order("nombre", { ascending: true })
@@ -2265,7 +2265,7 @@ async function mostrarInventarioAdministracion(contenedor) {
             const termino = buscar.value.trim().toLocaleLowerCase("es");
             const filtroCategoria = categoria.value;
             const visibles = productos.filter(producto => {
-                const nombreCompleto = (String(producto.nombre || "") + " " + String(producto.presentacion || "")).toLocaleLowerCase("es");
+                const nombreCompleto = String(producto.nombre || "").toLocaleLowerCase("es");
                 const coincideTexto = !termino || nombreCompleto.includes(termino);
                 const coincideCategoria = !filtroCategoria ||
                     normalizarCategoriaInventario(producto.categoria) === normalizarCategoriaInventario(filtroCategoria);
@@ -2274,13 +2274,13 @@ async function mostrarInventarioAdministracion(contenedor) {
             tbody.replaceChildren();
             visibles.forEach(producto => {
                 const fila = document.createElement("tr");
-                [producto.nombre || "Sin nombre", producto.presentacion || "—",
+                [producto.nombre || "Sin nombre",
                     producto.existencia === null || producto.existencia === undefined ? "Sin dato" : String(producto.existencia),
                     producto.caducidad || "—"].forEach((valor, indice) => {
                     const td = document.createElement("td");
                     td.textContent = valor;
                     td.style.cssText = "padding:9px 10px;border-bottom:1px solid #eee;vertical-align:top;";
-                    if (indice === 3) {
+                    if (indice === 2) {
                         td.style.fontWeight = "600";
                         td.style.textAlign = "center";
                     }
