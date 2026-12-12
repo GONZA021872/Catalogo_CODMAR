@@ -2510,7 +2510,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
 
         let consultaCatalogo = clienteSupabase
             .from("catalogo_codmar")
-            .select("id,nombre,presentacion,categoria,precio_publico,precio_codmar,tachar_precio_publico,imagen_url,imagen_path")
+            .select("id,nombre,presentacion,categoria,precio_publico,precio_codmar,precio_costo,tachar_precio_publico,imagen_url,imagen_path")
             .eq("cliente_id", clienteId)
             .eq("activo", true);
 
@@ -2577,7 +2577,7 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
         if (terminoBusquedaCatalogo && medicamentos.length === 0) {
             const { data: catalogoCompleto, error: errorRespaldo } = await clienteSupabase
                 .from("catalogo_codmar")
-                .select("id,nombre,presentacion,categoria,precio_publico,precio_codmar,tachar_precio_publico,imagen_url,imagen_path")
+                .select("id,nombre,presentacion,categoria,precio_publico,precio_codmar,precio_costo,tachar_precio_publico,imagen_url,imagen_path")
                 .eq("cliente_id", clienteId)
                 .eq("activo", true)
                 .order("nombre", { ascending: true })
