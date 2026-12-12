@@ -2192,7 +2192,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     try {
         const { data, error } = await clienteSupabase
             .from("catalogo_codmar")
-            .select("id,nombre,categoria,existencia,caducidad")
+            .select("id,nombre,categoria,existencia,caducidad,precio_publico,precio_codmar,precio_costo")
             .eq("cliente_id", clienteId)
             .eq("activo", true)
             .order("nombre", { ascending: true })
@@ -2268,6 +2268,18 @@ async function mostrarInventarioAdministracion(contenedor) {
         function dibujarFilas() {
             const termino = buscar.value.trim().toLocaleLowerCase("es");
             const filtroCategoria = categoria.value;
+            const mostrarPreciosMedicamentos = normalizarCategoriaInventario(filtroCategoria) === "medicamentos";
+            const encabezados = ["Producto", "Existencia", "Caducidad"];
+            if (mostrarPreciosMedicamentos) encabezados.push("Precio máximo público", "Precio CODMAR", "Precio de costo");
+            filaTitulos.replaceChildren();
+            encabezados.forEach(texto => {
+                const th = document.createElement("th");
+                th.textContent = texto;
+                th.style.cssText = "padding:10px;border-bottom:1px solid #ddd;background:#f5f7f7;white-space:nowrap;";
+                filaTitulos.appendChild(th);
+            });
+            tabla.style.minWidth = mostrarPreciosMedicamentos ? "1050px" : "560px";
+
             const visibles = productos.filter(producto => {
                 const nombreCompleto = String(producto.nombre || "").toLocaleLowerCase("es");
                 const coincideTexto = !termino || nombreCompleto.includes(termino);
@@ -2290,6 +2302,73 @@ async function mostrarInventarioAdministracion(contenedor) {
                     }
                     fila.appendChild(td);
                 });
+
+                if (mostrarPreciosMedicamentos) {
+                    const formatoPrecio = valor => valor === null || valor === undefined || valor === ""
+                        ? "Sin dato"
+                        : Number(valor).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+
+                    [producto.precio_publico, producto.precio_codmar].forEach(valor => {
+                        const td = document.createElement("td");
+                        td.textContent = formatoPrecio(valor);
+                        td.style.cssText = "padding:9px 10px;border-bottom:1px solid #eee;white-space:nowrap;";
+                        fila.appendChild(td);
+                    });
+
+                    const tdCosto = document.createElement("td");
+                    tdCosto.style.cssText = "padding:7px 9px;border-bottom:1px solid #eee;white-space:nowrap;";
+                    const entradaCosto = document.createElement("input");
+                    entradaCosto.type = "number";
+                    entradaCosto.min = "0";
+                    entradaCosto.step = "0.01";
+                    entradaCosto.inputMode = "decimal";
+                    entradaCosto.placeholder = "Capturar costo";
+                    entradaCosto.setAttribute("aria-label", "Precio de costo de " + (producto.nombre || "producto"));
+                    entradaCosto.value = producto.precio_costo === null || producto.precio_costo === undefined
+                        ? ""
+                        : String(producto.precio_costo);
+                    entradaCosto.style.cssText = "width:112px;max-width:100%;padding:7px;border:1px solid #ccc;border-radius:5px;";
+                    const guardarCosto = document.createElement("button");
+                    guardarCosto.type = "button";
+                    guardarCosto.textContent = "Guardar";
+                    guardarCosto.style.cssText = "margin-left:5px;padding:7px 9px;border:0;border-radius:5px;background:#176b52;color:#fff;cursor:pointer;";
+                    guardarCosto.addEventListener("click", async () => {
+                        const valorTexto = entradaCosto.value.trim();
+                        const costo = valorTexto === "" ? null : Number(valorTexto);
+                        if (costo !== null && (!Number.isFinite(costo) || costo < 0)) {
+                            estado.textContent = "Escribe un precio de costo válido, igual o mayor que cero.";
+                            entradaCosto.focus();
+                            return;
+                        }
+                        entradaCosto.disabled = true;
+                        guardarCosto.disabled = true;
+                        guardarCosto.textContent = "Guardando…";
+                        try {
+                            const { data: actualizado, error: errorCosto } = await clienteSupabase
+                                .from("catalogo_codmar")
+                                .update({ precio_costo: costo })
+                                .eq("id", Number(producto.id))
+                                .eq("cliente_id", clienteId)
+                                .eq("activo", true)
+                                .select("id,precio_costo")
+                                .maybeSingle();
+                            if (errorCosto) throw errorCosto;
+                            if (!actualizado) throw new Error("No se pudo guardar el costo de este medicamento.");
+                            producto.precio_costo = actualizado.precio_costo;
+                            entradaCosto.value = actualizado.precio_costo === null ? "" : String(actualizado.precio_costo);
+                            estado.textContent = "Precio de costo guardado para " + (producto.nombre || "el medicamento") + ".";
+                        } catch (errorCosto) {
+                            console.error("Error al guardar el precio de costo:", errorCosto);
+                            estado.textContent = "No se pudo guardar el precio de costo: " + (errorCosto.message || "error desconocido.");
+                        } finally {
+                            entradaCosto.disabled = false;
+                            guardarCosto.disabled = false;
+                            guardarCosto.textContent = "Guardar";
+                        }
+                    });
+                    tdCosto.append(entradaCosto, guardarCosto);
+                    fila.appendChild(tdCosto);
+                }
                 tbody.appendChild(fila);
             });
             estado.textContent = visibles.length.toLocaleString("es-MX") + " productos mostrados de " + productos.length.toLocaleString("es-MX") + ".";
