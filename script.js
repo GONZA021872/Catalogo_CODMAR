@@ -2241,6 +2241,10 @@ async function mostrarInventarioAdministracion(contenedor) {
             categoria.appendChild(opcion);
         });
 
+        // Al abrir Inventario, mostrar Medicamentos por defecto.
+        // El usuario puede cambiar de categoría desde el mismo selector.
+        categoria.value = "Medicamentos";
+
         const totalUnidades = productos.reduce((suma, producto) => suma + (Number.isInteger(producto.existencia) ? producto.existencia : 0), 0);
         const conExistencia = productos.filter(producto => producto.existencia !== null && producto.existencia !== undefined).length;
         const tarjetasResumen = [
