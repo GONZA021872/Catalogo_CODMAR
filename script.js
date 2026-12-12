@@ -2144,7 +2144,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     seccion.appendChild(encabezado);
 
     const nota = document.createElement("p");
-    nota.textContent = "Consulta de existencias registradas por producto y proveedor. Esta pantalla no modifica cantidades.";
+    nota.textContent = "Consulta de existencias registradas por producto y categoría. Los distribuidores se consultan y administran desde los pedidos.";
     nota.style.cssText = "margin:0 0 16px;color:#555;";
     seccion.appendChild(nota);
 
@@ -2165,16 +2165,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     opcionTodasCategorias.textContent = "Todas las categorías";
     categoria.appendChild(opcionTodasCategorias);
 
-    const proveedor = document.createElement("select");
-    proveedor.setAttribute("aria-label", "Filtrar por proveedor");
-    proveedor.style.cssText = "padding:9px;border:1px solid #ccc;border-radius:6px;";
-    [["", "Todos los proveedores"], ["Albatros", "Albatros"], ["La Fragua", "La Fragua"], ["__sin__", "Sin proveedor"]].forEach(([valor, etiqueta]) => {
-        const opcion = document.createElement("option");
-        opcion.value = valor;
-        opcion.textContent = etiqueta;
-        proveedor.appendChild(opcion);
-    });
-    filtros.append(buscar, categoria, proveedor);
+    filtros.append(buscar, categoria);
 
     const estado = document.createElement("p");
     estado.textContent = "Cargando inventario...";
@@ -2185,7 +2176,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     tabla.style.cssText = "width:100%;min-width:680px;border-collapse:collapse;text-align:left;";
     const thead = document.createElement("thead");
     const filaTitulos = document.createElement("tr");
-    ["Producto", "Presentación", "Proveedor", "Existencia", "Caducidad"].forEach(texto => {
+    ["Producto", "Presentación", "Existencia", "Caducidad"].forEach(texto => {
         const th = document.createElement("th");
         th.textContent = texto;
         th.style.cssText = "padding:10px;border-bottom:1px solid #ddd;background:#f5f7f7;white-space:nowrap;";
@@ -2201,7 +2192,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     try {
         const { data, error } = await clienteSupabase
             .from("catalogo_codmar")
-            .select("id,nombre,presentacion,categoria,existencia,distribuidor,caducidad")
+            .select("id,nombre,presentacion,categoria,existencia,caducidad")
             .eq("cliente_id", clienteId)
             .eq("activo", true)
             .order("nombre", { ascending: true })
@@ -2272,22 +2263,18 @@ async function mostrarInventarioAdministracion(contenedor) {
 
         function dibujarFilas() {
             const termino = buscar.value.trim().toLocaleLowerCase("es");
-            const filtroProveedor = proveedor.value;
             const filtroCategoria = categoria.value;
             const visibles = productos.filter(producto => {
                 const nombreCompleto = (String(producto.nombre || "") + " " + String(producto.presentacion || "")).toLocaleLowerCase("es");
                 const coincideTexto = !termino || nombreCompleto.includes(termino);
-                const distribuidor = String(producto.distribuidor || "").trim();
-                const coincideProveedor = !filtroProveedor ||
-                    (filtroProveedor === "__sin__" ? !distribuidor : distribuidor.toLocaleLowerCase("es") === filtroProveedor.toLocaleLowerCase("es"));
                 const coincideCategoria = !filtroCategoria ||
                     normalizarCategoriaInventario(producto.categoria) === normalizarCategoriaInventario(filtroCategoria);
-                return coincideTexto && coincideProveedor && coincideCategoria;
+                return coincideTexto && coincideCategoria;
             });
             tbody.replaceChildren();
             visibles.forEach(producto => {
                 const fila = document.createElement("tr");
-                [producto.nombre || "Sin nombre", producto.presentacion || "—", producto.distribuidor || "Sin proveedor",
+                [producto.nombre || "Sin nombre", producto.presentacion || "—",
                     producto.existencia === null || producto.existencia === undefined ? "Sin dato" : String(producto.existencia),
                     producto.caducidad || "—"].forEach((valor, indice) => {
                     const td = document.createElement("td");
@@ -2305,7 +2292,6 @@ async function mostrarInventarioAdministracion(contenedor) {
         }
         buscar.addEventListener("input", dibujarFilas);
         categoria.addEventListener("change", dibujarFilas);
-        proveedor.addEventListener("change", dibujarFilas);
         dibujarFilas();
     } catch (error) {
         console.error("Error al cargar inventario:", error);
