@@ -2178,6 +2178,15 @@ async function mostrarInventarioAdministracion(contenedor) {
     buscar.placeholder = "Buscar producto...";
     buscar.setAttribute("aria-label", "Buscar producto en inventario");
     buscar.style.cssText = "min-width:220px;max-width:100%;padding:9px;border:1px solid #ccc;border-radius:6px;";
+
+    // Lector EAN: los lectores USB escriben el código como teclado y envían Enter.
+    const lectorCodigo = document.createElement("input");
+    lectorCodigo.type = "text";
+    lectorCodigo.inputMode = "numeric";
+    lectorCodigo.autocomplete = "off";
+    lectorCodigo.placeholder = "Escanear código de barras EAN...";
+    lectorCodigo.setAttribute("aria-label", "Escanear código de barras EAN");
+    lectorCodigo.style.cssText = "min-width:240px;max-width:100%;padding:9px;border:2px solid #159c96;border-radius:6px;";
     const categoria = document.createElement("select");
     categoria.setAttribute("aria-label", "Filtrar por categoría");
     categoria.style.cssText = "padding:9px;border:1px solid #ccc;border-radius:6px;min-width:190px;";
@@ -2186,7 +2195,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     opcionTodasCategorias.textContent = "Todas las categorías";
     categoria.appendChild(opcionTodasCategorias);
 
-    filtros.append(buscar, categoria);
+    filtros.append(buscar, lectorCodigo, categoria);
 
     const estado = document.createElement("p");
     estado.textContent = "Cargando inventario...";
@@ -2197,7 +2206,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     tabla.style.cssText = "width:100%;min-width:560px;border-collapse:collapse;text-align:left;";
     const thead = document.createElement("thead");
     const filaTitulos = document.createElement("tr");
-    ["Producto", "Existencia", "Caducidad"].forEach(texto => {
+    ["Producto", "EAN / Código de barras", "Existencia", "Caducidad"].forEach(texto => {
         const th = document.createElement("th");
         th.textContent = texto;
         th.style.cssText = "padding:10px;border-bottom:1px solid #ddd;background:#f5f7f7;white-space:nowrap;";
@@ -2213,7 +2222,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     try {
         const { data, error } = await clienteSupabase
             .from("catalogo_codmar")
-            .select("id,nombre,categoria,existencia,caducidad,precio_publico,precio_codmar,precio_costo")
+            .select("id,nombre,categoria,codigo_barras,existencia,caducidad,precio_publico,precio_codmar,precio_costo")
             .eq("cliente_id", clienteId)
             .eq("activo", true)
             .order("nombre", { ascending: true })
@@ -2290,7 +2299,7 @@ async function mostrarInventarioAdministracion(contenedor) {
             const termino = buscar.value.trim().toLocaleLowerCase("es");
             const filtroCategoria = categoria.value;
             const mostrarPreciosMedicamentos = normalizarCategoriaInventario(filtroCategoria) === "medicamentos";
-            const encabezados = ["Producto", "Existencia", "Caducidad"];
+            const encabezados = ["Producto", "EAN / Código de barras", "Existencia", "Caducidad"];
             if (mostrarPreciosMedicamentos) encabezados.push("Precio máximo público", "Precio CODMAR", "Precio costo");
             filaTitulos.replaceChildren();
             encabezados.forEach(texto => {
@@ -2299,7 +2308,7 @@ async function mostrarInventarioAdministracion(contenedor) {
                 th.style.cssText = "padding:10px;border-bottom:1px solid #ddd;background:#f5f7f7;white-space:nowrap;";
                 filaTitulos.appendChild(th);
             });
-            tabla.style.minWidth = mostrarPreciosMedicamentos ? "820px" : "560px";
+            tabla.style.minWidth = mostrarPreciosMedicamentos ? "980px" : "700px";
 
             const visibles = productos.filter(producto => {
                 const nombreCompleto = String(producto.nombre || "").toLocaleLowerCase("es");
@@ -2311,13 +2320,19 @@ async function mostrarInventarioAdministracion(contenedor) {
             tbody.replaceChildren();
             visibles.forEach(producto => {
                 const fila = document.createElement("tr");
+                fila.dataset.productoId = String(producto.id);
                 [producto.nombre || "Sin nombre",
+                    producto.codigo_barras || "—",
                     producto.existencia === null || producto.existencia === undefined ? "Sin dato" : String(producto.existencia),
                     producto.caducidad || "—"].forEach((valor, indice) => {
                     const td = document.createElement("td");
                     td.textContent = valor;
                     td.style.cssText = "padding:9px 10px;border-bottom:1px solid #eee;vertical-align:top;";
-                    if (indice === 2) {
+                    if (indice === 1) {
+                        td.style.fontFamily = "monospace";
+                        td.style.whiteSpace = "nowrap";
+                    }
+                    if (indice === 3) {
                         td.style.fontWeight = "600";
                         td.style.textAlign = "center";
                     }
@@ -2341,9 +2356,49 @@ async function mostrarInventarioAdministracion(contenedor) {
             });
             estado.textContent = visibles.length.toLocaleString("es-MX") + " productos mostrados de " + productos.length.toLocaleString("es-MX") + ".";
         }
+        // El lector localiza el producto por coincidencia exacta del EAN.
+        lectorCodigo.addEventListener("keydown", function (evento) {
+            if (evento.key !== "Enter") return;
+            evento.preventDefault();
+
+            const codigoLeido = String(lectorCodigo.value || "").replace(/\D/g, "");
+            if (!codigoLeido) return;
+
+            const encontrado = productos.find(producto =>
+                String(producto.codigo_barras || "").replace(/\D/g, "") === codigoLeido
+            );
+
+            if (!encontrado) {
+                estado.textContent = "No encontré un producto con el código EAN " + codigoLeido + ". Verifica que el código esté registrado.";
+                lectorCodigo.select();
+                return;
+            }
+
+            buscar.value = "";
+            const opcionCategoria = Array.from(categoria.options).find(opcion =>
+                normalizarCategoriaInventario(opcion.value) === normalizarCategoriaInventario(encontrado.categoria)
+            );
+            categoria.value = opcionCategoria ? opcionCategoria.value : "";
+            dibujarFilas();
+
+            const filaEncontrada = Array.from(tbody.querySelectorAll("tr")).find(fila =>
+                fila.dataset.productoId === String(encontrado.id)
+            );
+            if (filaEncontrada) {
+                filaEncontrada.style.background = "#e7f7f4";
+                filaEncontrada.style.outline = "2px solid #159c96";
+                filaEncontrada.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+
+            estado.textContent = "Código leído correctamente: " + encontrado.nombre + " · EAN " + codigoLeido;
+            lectorCodigo.value = "";
+            lectorCodigo.focus();
+        });
+
         buscar.addEventListener("input", dibujarFilas);
         categoria.addEventListener("change", dibujarFilas);
         dibujarFilas();
+        lectorCodigo.focus();
     } catch (error) {
         console.error("Error al cargar inventario:", error);
         estado.textContent = "No se pudo cargar el inventario: " + (error.message || "error desconocido.");
