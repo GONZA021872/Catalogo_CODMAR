@@ -2213,7 +2213,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     try {
         const { data, error } = await clienteSupabase
             .from("catalogo_codmar")
-            .select("id,nombre,categoria,existencia,caducidad,precio_publico,precio_codmar")
+            .select("id,nombre,categoria,existencia,caducidad,precio_publico,precio_codmar,precio_costo")
             .eq("cliente_id", clienteId)
             .eq("activo", true)
             .order("nombre", { ascending: true })
@@ -2291,7 +2291,7 @@ async function mostrarInventarioAdministracion(contenedor) {
             const filtroCategoria = categoria.value;
             const mostrarPreciosMedicamentos = normalizarCategoriaInventario(filtroCategoria) === "medicamentos";
             const encabezados = ["Producto", "Existencia", "Caducidad"];
-            if (mostrarPreciosMedicamentos) encabezados.push("Precio máximo público", "Precio CODMAR");
+            if (mostrarPreciosMedicamentos) encabezados.push("Precio máximo público", "Precio CODMAR", "Precio costo");
             filaTitulos.replaceChildren();
             encabezados.forEach(texto => {
                 const th = document.createElement("th");
@@ -2329,7 +2329,7 @@ async function mostrarInventarioAdministracion(contenedor) {
                         ? "Sin dato"
                         : Number(valor).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
 
-                    [producto.precio_publico, producto.precio_codmar].forEach(valor => {
+                    [producto.precio_publico, producto.precio_codmar, producto.precio_costo].forEach(valor => {
                         const td = document.createElement("td");
                         td.textContent = formatoPrecio(valor);
                         td.style.cssText = "padding:9px 10px;border-bottom:1px solid #eee;white-space:nowrap;";
