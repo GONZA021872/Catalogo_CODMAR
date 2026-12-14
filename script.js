@@ -2406,8 +2406,13 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
             formaPago.value = "";
             buscar.value = "";
             resultados.replaceChildren();
-            await cargarProductosVenta();
             dibujarCarrito();
+            try {
+                await cargarProductosVenta();
+            } catch (errorRecarga) {
+                console.error("La venta se registró, pero no se pudo actualizar la lista de existencias:", errorRecarga);
+                estado.textContent = "La venta quedó registrada. Actualiza la pantalla para consultar las existencias recientes.";
+            }
             lector.focus();
         } catch (error) {
             console.error("No se pudo registrar la venta de mostrador:", error);
