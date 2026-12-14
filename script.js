@@ -2145,6 +2145,303 @@ async function eliminarProductosSeleccionadosAdministracion(opcion, boton) {
 }
 
 
+async function mostrarVentasMostradorAdministracion(contenedor) {
+    if (!contenedor) return;
+
+    contenedor.replaceChildren();
+    const seccion = document.createElement("section");
+    seccion.className = "catalogo-medicamentos-codmar ventas-mostrador-administracion";
+    seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:16px;box-sizing:border-box;";
+
+    const encabezado = document.createElement("div");
+    encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;";
+    const titulo = document.createElement("h2");
+    titulo.textContent = "VENTA DE MOSTRADOR";
+    const regresar = document.createElement("button");
+    regresar.type = "button";
+    regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
+    regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
+    encabezado.append(titulo, regresar);
+
+    const nota = document.createElement("p");
+    nota.textContent = "Busca por nombre o escanea el código EAN. La existencia se descuenta únicamente al confirmar la venta.";
+    nota.style.cssText = "margin:0 0 14px;color:#555;";
+
+    const controles = document.createElement("div");
+    controles.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;";
+    const buscar = document.createElement("input");
+    buscar.type = "search";
+    buscar.placeholder = "Buscar producto por nombre...";
+    buscar.setAttribute("aria-label", "Buscar producto para venta de mostrador");
+    buscar.style.cssText = "flex:1;min-width:220px;padding:10px;border:1px solid #ccc;border-radius:7px;";
+    const lector = document.createElement("input");
+    lector.type = "text";
+    lector.inputMode = "numeric";
+    lector.autocomplete = "off";
+    lector.placeholder = "Escanear código EAN y presionar Enter";
+    lector.setAttribute("aria-label", "Escanear código EAN para venta");
+    lector.style.cssText = "flex:1;min-width:240px;padding:10px;border:2px solid #159c96;border-radius:7px;";
+    controles.append(buscar, lector);
+
+    const resultados = document.createElement("div");
+    resultados.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:10px 0 18px;";
+    const tituloCarrito = document.createElement("h3");
+    tituloCarrito.textContent = "Productos de esta venta";
+    const carrito = document.createElement("div");
+    carrito.style.cssText = "width:100%;overflow-x:auto;border:1px solid #ddd;border-radius:8px;";
+    const tabla = document.createElement("table");
+    tabla.style.cssText = "width:100%;min-width:620px;border-collapse:collapse;text-align:left;";
+    const thead = document.createElement("thead");
+    const filaTitulos = document.createElement("tr");
+    ["Producto", "Existencia", "Cantidad", "Precio", "Importe", ""].forEach(texto => {
+        const th = document.createElement("th");
+        th.textContent = texto;
+        th.style.cssText = "padding:9px;background:#f5f7f7;border-bottom:1px solid #ddd;white-space:nowrap;";
+        filaTitulos.appendChild(th);
+    });
+    thead.appendChild(filaTitulos);
+    const tbody = document.createElement("tbody");
+    tabla.append(thead, tbody);
+    carrito.appendChild(tabla);
+
+    const datosCliente = document.createElement("div");
+    datosCliente.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;margin:14px 0;";
+    const clienteNombre = document.createElement("input");
+    clienteNombre.placeholder = "Nombre del cliente (opcional)";
+    clienteNombre.style.cssText = "flex:1;min-width:200px;padding:10px;border:1px solid #ccc;border-radius:7px;";
+    const formaPago = document.createElement("select");
+    formaPago.style.cssText = "min-width:190px;padding:10px;border:1px solid #ccc;border-radius:7px;";
+    [["","Forma de pago"],["Efectivo","Efectivo"],["Tarjeta","Tarjeta"],["Transferencia","Transferencia"],["Otro","Otro"]].forEach(([valor, texto]) => {
+        const opcion = document.createElement("option");
+        opcion.value = valor;
+        opcion.textContent = texto;
+        formaPago.appendChild(opcion);
+    });
+    datosCliente.append(clienteNombre, formaPago);
+
+    const pie = document.createElement("div");
+    pie.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;";
+    const total = document.createElement("strong");
+    total.style.cssText = "font-size:22px;";
+    const confirmar = document.createElement("button");
+    confirmar.type = "button";
+    confirmar.textContent = "CONFIRMAR Y REGISTRAR VENTA";
+    confirmar.disabled = true;
+    confirmar.style.cssText = "padding:12px 18px;border:0;border-radius:8px;background:#159c96;color:#fff;font-weight:700;cursor:pointer;";
+    pie.append(total, confirmar);
+
+    const estado = document.createElement("p");
+    estado.setAttribute("role", "status");
+    estado.style.cssText = "margin-top:10px;color:#555;";
+    seccion.append(encabezado, nota, controles, resultados, tituloCarrito, carrito, datosCliente, pie, estado);
+    contenedor.appendChild(seccion);
+
+    const formatoMoneda = valor => Number(valor || 0).toLocaleString("es-MX", { style:"currency", currency:"MXN" });
+    let productos = [];
+    const carritoVenta = new Map();
+
+    function dibujarCarrito() {
+        tbody.replaceChildren();
+        let suma = 0;
+        carritoVenta.forEach((item, id) => {
+            const importe = Number(item.precio_codmar || 0) * item.cantidad;
+            suma += importe;
+            const fila = document.createElement("tr");
+            const valores = [
+                item.nombre + (item.codigo_barras ? " · EAN " + item.codigo_barras : ""),
+                String(Number(item.existencia || 0))
+            ];
+            valores.forEach(valor => {
+                const td = document.createElement("td");
+                td.textContent = valor;
+                td.style.cssText = "padding:9px;border-bottom:1px solid #eee;";
+                fila.appendChild(td);
+            });
+            const tdCantidad = document.createElement("td");
+            const cantidad = document.createElement("input");
+            cantidad.type = "number";
+            cantidad.min = "1";
+            cantidad.max = String(item.existencia);
+            cantidad.step = "1";
+            cantidad.value = String(item.cantidad);
+            cantidad.style.cssText = "width:72px;padding:6px;";
+            cantidad.addEventListener("change", () => {
+                const nueva = Number.parseInt(cantidad.value, 10);
+                if (!Number.isInteger(nueva) || nueva < 1 || nueva > Number(item.existencia || 0)) {
+                    cantidad.value = String(item.cantidad);
+                    estado.textContent = "La cantidad debe ser de 1 a " + Number(item.existencia || 0) + " piezas.";
+                    return;
+                }
+                item.cantidad = nueva;
+                dibujarCarrito();
+            });
+            tdCantidad.appendChild(cantidad);
+            fila.appendChild(tdCantidad);
+
+            [formatoMoneda(item.precio_codmar), formatoMoneda(importe)].forEach(valor => {
+                const td = document.createElement("td");
+                td.textContent = valor;
+                td.style.cssText = "padding:9px;border-bottom:1px solid #eee;white-space:nowrap;";
+                fila.appendChild(td);
+            });
+            const tdQuitar = document.createElement("td");
+            const quitar = document.createElement("button");
+            quitar.type = "button";
+            quitar.textContent = "Quitar";
+            quitar.addEventListener("click", () => {
+                carritoVenta.delete(id);
+                dibujarCarrito();
+            });
+            tdQuitar.appendChild(quitar);
+            fila.appendChild(tdQuitar);
+            tbody.appendChild(fila);
+        });
+        total.textContent = "TOTAL: " + formatoMoneda(suma);
+        confirmar.disabled = carritoVenta.size === 0;
+        if (!carritoVenta.size) {
+            const fila = document.createElement("tr");
+            const td = document.createElement("td");
+            td.colSpan = 6;
+            td.textContent = "Todavía no agregas productos a esta venta.";
+            td.style.cssText = "padding:14px;color:#666;";
+            fila.appendChild(td);
+            tbody.appendChild(fila);
+        }
+    }
+
+    function agregarProducto(producto) {
+        if (!producto) return;
+        const existencia = Number(producto.existencia || 0);
+        if (existencia <= 0) {
+            estado.textContent = producto.nombre + " no tiene existencia disponible.";
+            return;
+        }
+        if (producto.precio_codmar === null || producto.precio_codmar === undefined || Number(producto.precio_codmar) < 0) {
+            estado.textContent = producto.nombre + " no tiene un precio de venta válido.";
+            return;
+        }
+        const actual = carritoVenta.get(producto.id);
+        if (actual) {
+            if (actual.cantidad >= existencia) {
+                estado.textContent = "Ya agregaste todas las piezas disponibles de " + producto.nombre + ".";
+                return;
+            }
+            actual.cantidad += 1;
+        } else {
+            carritoVenta.set(producto.id, { ...producto, cantidad:1 });
+        }
+        estado.textContent = "Agregado: " + producto.nombre;
+        dibujarCarrito();
+    }
+
+    function dibujarResultados() {
+        resultados.replaceChildren();
+        const termino = buscar.value.trim().toLocaleLowerCase("es");
+        if (!termino) return;
+        const encontrados = productos.filter(producto =>
+            String(producto.nombre || "").toLocaleLowerCase("es").includes(termino) ||
+            String(producto.codigo_barras || "").includes(termino)
+        ).slice(0, 15);
+        encontrados.forEach(producto => {
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.style.cssText = "text-align:left;padding:10px;border:1px solid #ddd;border-radius:7px;background:#fff;cursor:pointer;";
+            boton.textContent = producto.nombre + " · " + formatoMoneda(producto.precio_codmar) +
+                " · Existencia: " + Number(producto.existencia || 0);
+            boton.disabled = Number(producto.existencia || 0) <= 0;
+            boton.addEventListener("click", () => agregarProducto(producto));
+            resultados.appendChild(boton);
+        });
+        if (!encontrados.length) {
+            const aviso = document.createElement("p");
+            aviso.textContent = "No encontré productos con ese nombre o código.";
+            resultados.appendChild(aviso);
+        }
+    }
+
+    buscar.addEventListener("input", dibujarResultados);
+    lector.addEventListener("keydown", evento => {
+        if (evento.key !== "Enter") return;
+        evento.preventDefault();
+        const codigo = String(lector.value || "").replace(/\D/g, "");
+        if (!codigo) return;
+        const producto = productos.find(item => String(item.codigo_barras || "").replace(/\D/g, "") === codigo);
+        if (!producto) {
+            estado.textContent = "No encontré el EAN " + codigo + ". Revisa que esté registrado en el producto.";
+            lector.select();
+            return;
+        }
+        agregarProducto(producto);
+        lector.value = "";
+        lector.focus();
+    });
+
+    confirmar.addEventListener("click", async () => {
+        if (!carritoVenta.size || confirmar.disabled) return;
+        if (!formaPago.value) {
+            estado.textContent = "Selecciona la forma de pago antes de registrar la venta.";
+            formaPago.focus();
+            return;
+        }
+        const items = Array.from(carritoVenta.values()).map(item => ({
+            producto_id:Number(item.id),
+            cantidad:item.cantidad
+        }));
+        confirmar.disabled = true;
+        confirmar.textContent = "REGISTRANDO...";
+        estado.textContent = "Registrando venta y actualizando existencias...";
+        try {
+            const { data, error } = await clienteSupabase.rpc("registrar_venta_codmar", {
+                p_canal:"mostrador",
+                p_items:items,
+                p_forma_pago:formaPago.value,
+                p_cliente_nombre:clienteNombre.value.trim() || null,
+                p_cliente_telefono:null,
+                p_referencia_pedido:null
+            });
+            if (error) throw error;
+            estado.textContent = "Venta registrada correctamente. Folio: " + String(data || "");
+            carritoVenta.clear();
+            clienteNombre.value = "";
+            formaPago.value = "";
+            buscar.value = "";
+            resultados.replaceChildren();
+            await cargarProductosVenta();
+            dibujarCarrito();
+            lector.focus();
+        } catch (error) {
+            console.error("No se pudo registrar la venta de mostrador:", error);
+            estado.textContent = "No se registró la venta: " + (error.message || "Error desconocido.");
+        } finally {
+            confirmar.textContent = "CONFIRMAR Y REGISTRAR VENTA";
+            confirmar.disabled = carritoVenta.size === 0;
+        }
+    });
+
+    async function cargarProductosVenta() {
+        estado.textContent = "Cargando productos y existencias...";
+        const { data, error } = await clienteSupabase
+            .from("catalogo_codmar")
+            .select("id,nombre,codigo_barras,existencia,precio_codmar,precio_costo,categoria")
+            .eq("cliente_id", clienteId)
+            .eq("activo", true)
+            .order("nombre", { ascending:true })
+            .range(0, 1999);
+        if (error) throw error;
+        productos = Array.isArray(data) ? data : [];
+        estado.textContent = productos.length.toLocaleString("es-MX") + " productos disponibles para venta.";
+    }
+
+    try {
+        await cargarProductosVenta();
+        dibujarCarrito();
+        lector.focus();
+    } catch (error) {
+        console.error("Error al cargar productos para venta:", error);
+        estado.textContent = "No se pudieron cargar los productos: " + (error.message || "Error desconocido.");
+    }
+}
+
 async function mostrarInventarioAdministracion(contenedor) {
     if (!contenedor) return;
 
@@ -2499,6 +2796,15 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 mostrarInventarioAdministracion(document.querySelector(".contenido-inicio"));
             });
             controlesModo.appendChild(botonInventario);
+
+            const botonVentasMostrador = document.createElement("button");
+            botonVentasMostrador.type = "button";
+            botonVentasMostrador.textContent = "VENTAS";
+            botonVentasMostrador.classList.add("modo-activo");
+            botonVentasMostrador.addEventListener("click", function () {
+                mostrarVentasMostradorAdministracion(document.querySelector(".contenido-inicio"));
+            });
+            controlesModo.appendChild(botonVentasMostrador);
 
             // Los accesos de pedidos comparten la misma fila y apariencia
             // que Administración, Actualizar precios y Seleccionar productos.
