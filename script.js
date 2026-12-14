@@ -4575,6 +4575,30 @@ hacerVentanaMovible(ventana, titulo);
     precioCodmar.step = "0.01";
     precioCodmar.placeholder = "Precio CODMAR";
 
+    const precioCosto = document.createElement("input");
+    precioCosto.type = "number";
+    precioCosto.min = "0";
+    precioCosto.step = "0.01";
+    precioCosto.placeholder = "Precio de costo (opcional)";
+
+    const existenciaInicial = document.createElement("input");
+    existenciaInicial.type = "number";
+    existenciaInicial.min = "0";
+    existenciaInicial.step = "1";
+    existenciaInicial.placeholder = "Existencia inicial (piezas)";
+
+    const caducidadInicial = document.createElement("input");
+    caducidadInicial.type = "text";
+    caducidadInicial.maxLength = 30;
+    caducidadInicial.placeholder = "Caducidad (ej. JUN.27)";
+
+    const codigoBarras = document.createElement("input");
+    codigoBarras.type = "text";
+    codigoBarras.inputMode = "numeric";
+    codigoBarras.autocomplete = "off";
+    codigoBarras.maxLength = 32;
+    codigoBarras.placeholder = "Código de barras EAN (opcional)";
+
     const opcionTacharPrecio = document.createElement("label");
 
 opcionTacharPrecio.className = "opcion-tachar-precio";
@@ -4619,6 +4643,10 @@ opcionTacharPrecio.appendChild(
 ventanaPrecios.appendChild(nombreMostrado);
 ventanaPrecios.appendChild(precioPublico);
 ventanaPrecios.appendChild(precioCodmar);
+ventanaPrecios.appendChild(precioCosto);
+ventanaPrecios.appendChild(existenciaInicial);
+ventanaPrecios.appendChild(caducidadInicial);
+ventanaPrecios.appendChild(codigoBarras);
 // OPCIÓN PARA TACHAR EL PRECIO PÚBLICO
 
 ventanaPrecios.appendChild(opcionTacharPrecio);
@@ -4648,6 +4676,31 @@ botonGuardarProducto.addEventListener(
 
         const publico = precioPublico.value.trim();
         const codmar = precioCodmar.value.trim();
+        const costoTexto = precioCosto.value.trim();
+        const costo = costoTexto === "" ? null : Number(costoTexto);
+        const existenciaTexto = existenciaInicial.value.trim();
+        const existencia = existenciaTexto === "" ? null : Number(existenciaTexto);
+        const caducidad = caducidadInicial.value.trim();
+        const ean = codigoBarras.value.trim().replace(/\s+/g, "");
+
+        if (costoTexto !== "" && (!Number.isFinite(costo) || costo < 0)) {
+            mensajePrecios.textContent = "Escribe un precio de costo válido o deja el campo vacío.";
+            precioCosto.focus();
+            return;
+        }
+
+        if (existenciaTexto !== "" && (!Number.isInteger(existencia) || existencia < 0)) {
+            mensajePrecios.textContent = "La existencia debe ser un número entero igual o mayor que cero.";
+            existenciaInicial.focus();
+            return;
+        }
+
+        if (ean !== "" && !/^\d+$/.test(ean)) {
+            mensajePrecios.textContent = "El código de barras debe contener únicamente números.";
+            codigoBarras.focus();
+            return;
+        }
+
         // VALIDAR PRECIOS
 
         if (
@@ -4747,6 +4800,10 @@ rutaImagen =
     precio_publico: Number(publico),
 
     precio_codmar: Number(codmar),
+    precio_costo: costo,
+    existencia: existencia,
+    caducidad: caducidad || null,
+    codigo_barras: ean || null,
     tachar_precio_publico: tacharPrecioPublico.checked,
 
     imagen_url: urlImagen.publicUrl,
