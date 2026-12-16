@@ -2322,7 +2322,91 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                     botonDetalle.disabled = false;
                 }
             });
-            tarjeta.append(fila, botonDetalle, panelDetalle);
+            const botonImprimir = document.createElement("button");
+            botonImprimir.type = "button";
+            botonImprimir.textContent = "IMPRIMIR TICKET 80 MM";
+            botonImprimir.style.cssText = "margin:10px 0 0 8px;padding:9px 13px;border:1px solid #159c96;border-radius:7px;background:#fff;color:#137f7a;font-weight:700;cursor:pointer;";
+            botonImprimir.addEventListener("click", async () => {
+                botonImprimir.disabled = true;
+                botonImprimir.textContent = "PREPARANDO TICKET...";
+                try {
+                    const { data: productosTicket, error: errorTicket } = await clienteSupabase
+                        .from("ventas_detalle_codmar")
+                        .select("producto_nombre,codigo_barras,cantidad,precio_venta,importe")
+                        .eq("cliente_id", clienteId)
+                        .eq("venta_id", venta.id)
+                        .order("id", { ascending:true });
+                    if (errorTicket) throw errorTicket;
+                    if (!Array.isArray(productosTicket) || !productosTicket.length) {
+                        alert("Esta venta no tiene productos para imprimir.");
+                        return;
+                    }
+
+                    const escaparTicket = valor => String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+                        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+                    })[caracter]);
+                    const filasTicket = productosTicket.map(item => (
+                        "<tr><td>" + escaparTicket(item.producto_nombre) +
+                        "<br><small>Cant. " + escaparTicket(item.cantidad) + " × " +
+                        escaparTicket(moneda(item.precio_venta)) + "</small></td><td class='importe'>" +
+                        escaparTicket(moneda(item.importe)) + "</td></tr>"
+                    )).join("");
+                    const ventanaTicket = window.open("", "_blank", "width=420,height=700");
+                    if (!ventanaTicket) {
+                        alert("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para CODMAR.");
+                        return;
+                    }
+                    const folioTicket = escaparTicket(venta.folio || String(venta.id).slice(-12).toUpperCase());
+                    const fechaTicket = escaparTicket(fecha(venta.creado_en));
+                    const clienteTicket = escaparTicket(venta.cliente_nombre || "Venta de mostrador");
+                    const pagoTicket = escaparTicket(venta.forma_pago || "No especificada");
+                    ventanaTicket.document.open();
+                    ventanaTicket.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ticket ${folioTicket}</title><style>
+                        @page{size:80mm auto;margin:0}
+                        *{box-sizing:border-box}
+                        html,body{width:80mm;margin:0;padding:0;background:#fff;color:#111;font:12px Arial,sans-serif}
+                        body{padding:4mm}
+                        .ticket{width:72mm;margin:0 auto}
+                        h2{text-align:center;font-size:18px;margin:0 0 5px}
+                        .centro{text-align:center;margin:3px 0}
+                        .linea{border-top:1px dashed #333;margin:9px 0}
+                        table{width:100%;border-collapse:collapse}
+                        td{padding:5px 0;vertical-align:top}
+                        .importe{text-align:right;white-space:nowrap;padding-left:5px}
+                        small{font-size:10px}
+                        .totales p{display:flex;justify-content:space-between;margin:5px 0}
+                        .total{font-size:17px;font-weight:bold}
+                        .gracias{text-align:center;margin-top:14px}
+                        @media screen{body{margin:12px auto;box-shadow:0 0 5px #aaa}}
+                    </style></head><body><main class="ticket">
+                        <h2>COMPROBANTE DE VENTA</h2>
+                        <p class="centro">CODMAR</p>
+                        <div class="linea"></div>
+                        <p>Folio: <strong>${folioTicket}</strong></p>
+                        <p>Fecha: ${fechaTicket}</p>
+                        <p>Cliente: ${clienteTicket}</p>
+                        <p>Forma de pago: ${pagoTicket}</p>
+                        <div class="linea"></div>
+                        <table><tbody>${filasTicket}</tbody></table>
+                        <div class="linea"></div>
+                        <div class="totales">
+                            <p><span>Subtotal</span><span>${escaparTicket(moneda(venta.subtotal))}</span></p>
+                            <p><span>Descuento</span><span>${escaparTicket(moneda(venta.descuento))}</span></p>
+                            <p class="total"><span>TOTAL</span><span>${escaparTicket(moneda(venta.total))}</span></p>
+                        </div>
+                        <div class="linea"></div>
+                        <p class="gracias">Gracias por su compra</p>
+                    </main><script>window.onload=function(){setTimeout(function(){window.focus();window.print();},250);};<\/script></body></html>`);
+                    ventanaTicket.document.close();
+                } catch (error) {
+                    console.error("Error al preparar ticket de venta:", error);
+                    alert("No se pudo preparar el ticket: " + (error.message || "Error desconocido."));
+                } finally {
+                    botonImprimir.disabled = false;
+                    botonImprimir.textContent = "IMPRIMIR TICKET 80 MM";
+                }
+            });
+            tarjeta.append(fila, botonDetalle, botonImprimir, panelDetalle);
             lista.appendChild(tarjeta);
         });
     }
