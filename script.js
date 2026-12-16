@@ -2153,10 +2153,11 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     seccion.className = "catalogo-medicamentos-codmar ventas-mostrador-administracion";
     seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:0 16px 16px;box-sizing:border-box;";
 
-    // El contenido-inicio ya es el área desplazable y comienza debajo
-    // de la franja rosa. Sticky se fija en su borde superior, no en la ventana.
+    // Mismo encabezado fijo que INVENTARIO: debajo de la franja rosa,
+    // con fondo opaco y z-index inferior al de la franja superior.
+    contenedor.style.zIndex = "800";
     const zonaFija = document.createElement("div");
-    zonaFija.style.cssText = "position:sticky;top:0;z-index:20;width:100%;background:#fff;opacity:1;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
+    zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
 
     const encabezado = document.createElement("div");
     encabezado.style.cssText = "position:relative;display:flex;background:#fff;opacity:1;box-sizing:border-box;width:100%;min-height:76px;padding:12px 0;margin:0 0 4px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e5e5e5;";
@@ -2239,8 +2240,25 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     estado.setAttribute("role", "status");
     estado.style.cssText = "margin-top:10px;color:#555;";
     zonaFija.appendChild(encabezado);
-    seccion.append(zonaFija, nota, controles, resultados, tituloCarrito, carrito, datosCliente, pie, estado);
+    const espacioZonaFija = document.createElement("div");
+    espacioZonaFija.setAttribute("aria-hidden", "true");
+    espacioZonaFija.style.height = "0px";
+    const zonaLista = document.createElement("div");
+    zonaLista.style.cssText = "position:relative;z-index:1;background:#fff;";
+    zonaLista.append(nota, controles, resultados, tituloCarrito, carrito, datosCliente, pie, estado);
+    seccion.append(zonaFija, espacioZonaFija, zonaLista);
     contenedor.appendChild(seccion);
+    // Reserva exactamente el alto del encabezado fijo, igual que INVENTARIO.
+    const ajustarEspacioEncabezado = () => {
+        espacioZonaFija.style.height = zonaFija.offsetHeight + "px";
+    };
+    ajustarEspacioEncabezado();
+    if (typeof ResizeObserver !== "undefined") {
+        const observadorEncabezadoVentas = new ResizeObserver(ajustarEspacioEncabezado);
+        observadorEncabezadoVentas.observe(zonaFija);
+        seccion._observadorEncabezadoVentas = observadorEncabezadoVentas;
+    }
+    window.addEventListener("resize", ajustarEspacioEncabezado);
 
     const formatoMoneda = valor => Number(valor || 0).toLocaleString("es-MX", { style:"currency", currency:"MXN" });
     let productos = [];
