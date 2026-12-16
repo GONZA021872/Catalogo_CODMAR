@@ -2154,7 +2154,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:16px;box-sizing:border-box;";
 
     const encabezado = document.createElement("div");
-    encabezado.style.cssText = "position:sticky;top:0;z-index:1000;background:#fff;padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.08);";
+    encabezado.style.cssText = "position:sticky;top:0;z-index:9999;isolation:isolate;background:#fff;opacity:1;width:100%;box-sizing:border-box;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-16px -16px 14px;min-height:68px;border-bottom:1px solid #e5e5e5;box-shadow:0 3px 8px rgba(0,0,0,.12);";
     const titulo = document.createElement("h2");
     titulo.textContent = "VENTA DE MOSTRADOR";
     const regresar = document.createElement("button");
