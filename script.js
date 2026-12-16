@@ -2525,13 +2525,13 @@ async function mostrarInventarioAdministracion(contenedor) {
     if (!contenedor) return;
 
     contenedor.replaceChildren();
-    contenedor.style.zIndex = "1100";
+    contenedor.style.zIndex = "800";
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar inventario-administracion";
     seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:16px;box-sizing:border-box;";
 
     const zonaFija = document.createElement("div");
-    zonaFija.style.cssText = "position:fixed;top:0;left:0;width:100vw;z-index:1101;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
+    zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
 
     const encabezado = document.createElement("div");
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;";
@@ -2540,10 +2540,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     const regresar = document.createElement("button");
     regresar.type = "button";
     regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
-    regresar.addEventListener("click", () => {
-        contenedor.style.zIndex = "800";
-        cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo);
-    });
+    regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
     encabezado.append(titulo, regresar);
     zonaFija.appendChild(encabezado);
 
