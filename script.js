@@ -2145,6 +2145,215 @@ async function eliminarProductosSeleccionadosAdministracion(opcion, boton) {
 }
 
 
+async function mostrarHistorialVentasAdministracion(contenedor) {
+    if (!contenedor) return;
+    contenedor.replaceChildren();
+
+    const seccion = document.createElement("section");
+    seccion.className = "catalogo-medicamentos-codmar historial-ventas-administracion";
+    seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:0 16px 20px;box-sizing:border-box;";
+    contenedor.style.zIndex = "800";
+
+    const zonaFija = document.createElement("div");
+    zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
+    const encabezado = document.createElement("div");
+    encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;padding:12px 0;border-bottom:1px solid #e5e5e5;";
+    const titulo = document.createElement("h2");
+    titulo.textContent = "HISTORIAL DE VENTAS";
+    const acciones = document.createElement("div");
+    acciones.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+    const regresar = document.createElement("button");
+    regresar.type = "button";
+    regresar.textContent = "REGRESAR A VENTAS";
+    regresar.addEventListener("click", () => mostrarVentasMostradorAdministracion(contenedor));
+    const actualizar = document.createElement("button");
+    actualizar.type = "button";
+    actualizar.textContent = "ACTUALIZAR";
+    acciones.append(regresar, actualizar);
+    encabezado.append(titulo, acciones);
+    zonaFija.appendChild(encabezado);
+
+    const buscar = document.createElement("input");
+    buscar.type = "search";
+    buscar.placeholder = "Buscar por folio, cliente o forma de pago...";
+    buscar.setAttribute("aria-label", "Buscar en historial de ventas");
+    buscar.style.cssText = "width:100%;max-width:520px;margin:12px 0 4px;padding:10px;border:1px solid #ccc;border-radius:7px;box-sizing:border-box;";
+    zonaFija.appendChild(buscar);
+
+    const espacio = document.createElement("div");
+    espacio.setAttribute("aria-hidden", "true");
+    espacio.style.height = "0px";
+    const contenido = document.createElement("div");
+    contenido.style.cssText = "position:relative;z-index:1;background:#fff;padding-top:12px;";
+    const estado = document.createElement("p");
+    estado.setAttribute("role", "status");
+    estado.textContent = "Consultando ventas registradas...";
+    const lista = document.createElement("div");
+    lista.style.cssText = "display:grid;grid-template-columns:1fr;gap:10px;";
+    contenido.append(estado, lista);
+    seccion.append(zonaFija, espacio, contenido);
+    contenedor.appendChild(seccion);
+
+    const ajustarEspacio = () => { espacio.style.height = zonaFija.offsetHeight + "px"; };
+    ajustarEspacio();
+    if (typeof ResizeObserver !== "undefined") {
+        const observador = new ResizeObserver(ajustarEspacio);
+        observador.observe(zonaFija);
+        seccion._observadorHistorialVentas = observador;
+    }
+    window.addEventListener("resize", ajustarEspacio);
+
+    const moneda = valor => Number(valor || 0).toLocaleString("es-MX", { style:"currency", currency:"MXN" });
+    const fecha = valor => {
+        const d = new Date(valor);
+        return Number.isNaN(d.getTime()) ? "Fecha no disponible" : d.toLocaleString("es-MX");
+    };
+    let ventas = [];
+
+    function dibujarHistorial() {
+        lista.replaceChildren();
+        const termino = String(buscar.value || "").trim().toLocaleLowerCase("es");
+        const filtradas = ventas.filter(venta => [
+            venta.folio, venta.cliente_nombre, venta.forma_pago, venta.estado, venta.canal
+        ].some(valor => String(valor || "").toLocaleLowerCase("es").includes(termino)));
+        if (!filtradas.length) {
+            const vacio = document.createElement("p");
+            vacio.textContent = ventas.length ? "No hay ventas que coincidan con la búsqueda." : "Todavía no hay ventas registradas.";
+            lista.appendChild(vacio);
+            return;
+        }
+
+        filtradas.forEach(venta => {
+            const tarjeta = document.createElement("article");
+            tarjeta.style.cssText = "border:1px solid #ddd;border-radius:9px;padding:12px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.05);";
+            const fila = document.createElement("div");
+            fila.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;";
+            const datos = document.createElement("div");
+            const folio = document.createElement("strong");
+            folio.textContent = "Folio: " + String(venta.folio || venta.id || "").slice(-12).toUpperCase();
+            const detalleFecha = document.createElement("p");
+            detalleFecha.textContent = fecha(venta.creado_en);
+            detalleFecha.style.cssText = "margin:5px 0;color:#555;";
+            const cliente = document.createElement("p");
+            cliente.textContent = "Cliente: " + (venta.cliente_nombre || "Venta de mostrador");
+            cliente.style.margin = "5px 0";
+            const pago = document.createElement("p");
+            pago.textContent = "Forma de pago: " + (venta.forma_pago || "No especificada");
+            pago.style.margin = "5px 0";
+            datos.append(folio, detalleFecha, cliente, pago);
+            const resumen = document.createElement("div");
+            resumen.style.cssText = "text-align:right;min-width:130px;";
+            const total = document.createElement("strong");
+            total.textContent = moneda(venta.total);
+            total.style.cssText = "font-size:19px;";
+            const estadoVenta = document.createElement("p");
+            estadoVenta.textContent = String(venta.estado || "confirmada").toUpperCase();
+            estadoVenta.style.cssText = "margin:5px 0;color:#16836f;font-weight:700;";
+            resumen.append(total, estadoVenta);
+            fila.append(datos, resumen);
+            const botonDetalle = document.createElement("button");
+            botonDetalle.type = "button";
+            botonDetalle.textContent = "VER PRODUCTOS DE LA VENTA";
+            botonDetalle.style.cssText = "margin-top:10px;padding:9px 13px;border:0;border-radius:7px;background:#159c96;color:#fff;font-weight:700;cursor:pointer;";
+            const panelDetalle = document.createElement("div");
+            panelDetalle.hidden = true;
+            panelDetalle.style.cssText = "margin-top:12px;padding-top:10px;border-top:1px solid #e5e5e5;overflow-x:auto;";
+            botonDetalle.addEventListener("click", async () => {
+                if (!panelDetalle.hidden) {
+                    panelDetalle.hidden = true;
+                    botonDetalle.textContent = "VER PRODUCTOS DE LA VENTA";
+                    return;
+                }
+                botonDetalle.disabled = true;
+                botonDetalle.textContent = "CONSULTANDO...";
+                try {
+                    const { data, error } = await clienteSupabase
+                        .from("ventas_detalle_codmar")
+                        .select("producto_nombre,codigo_barras,cantidad,precio_venta,importe")
+                        .eq("cliente_id", clienteId)
+                        .eq("venta_id", venta.id)
+                        .order("id", { ascending:true });
+                    if (error) throw error;
+                    panelDetalle.replaceChildren();
+                    if (!Array.isArray(data) || !data.length) {
+                        const sinProductos = document.createElement("p");
+                        sinProductos.textContent = "No se encontraron productos asociados a esta venta.";
+                        panelDetalle.appendChild(sinProductos);
+                    } else {
+                        const tabla = document.createElement("table");
+                        tabla.style.cssText = "width:100%;min-width:480px;border-collapse:collapse;text-align:left;";
+                        const encabezadoTabla = document.createElement("tr");
+                        ["Producto","Cantidad","Precio","Importe"].forEach(texto => {
+                            const th = document.createElement("th");
+                            th.textContent = texto;
+                            th.style.cssText = "padding:8px;background:#f5f7f7;border-bottom:1px solid #ddd;";
+                            encabezadoTabla.appendChild(th);
+                        });
+                        const thead = document.createElement("thead");
+                        thead.appendChild(encabezadoTabla);
+                        const tbody = document.createElement("tbody");
+                        data.forEach(item => {
+                            const tr = document.createElement("tr");
+                            [
+                                item.producto_nombre + (item.codigo_barras ? " · EAN " + item.codigo_barras : ""),
+                                String(item.cantidad),
+                                moneda(item.precio_venta),
+                                moneda(item.importe)
+                            ].forEach((valor, indice) => {
+                                const td = document.createElement("td");
+                                td.textContent = valor;
+                                td.style.cssText = "padding:8px;border-bottom:1px solid #eee;" + (indice > 0 ? "white-space:nowrap;" : "");
+                                tr.appendChild(td);
+                            });
+                            tbody.appendChild(tr);
+                        });
+                        tabla.append(thead, tbody);
+                        panelDetalle.appendChild(tabla);
+                        const totalDetalle = document.createElement("p");
+                        totalDetalle.textContent = "TOTAL: " + moneda(venta.total);
+                        totalDetalle.style.cssText = "text-align:right;font-size:18px;font-weight:700;margin:12px 4px;";
+                        panelDetalle.appendChild(totalDetalle);
+                    }
+                    panelDetalle.hidden = false;
+                    botonDetalle.textContent = "OCULTAR PRODUCTOS";
+                } catch (error) {
+                    estado.textContent = "No se pudo consultar el detalle: " + (error.message || "Error desconocido.");
+                } finally {
+                    botonDetalle.disabled = false;
+                }
+            });
+            tarjeta.append(fila, botonDetalle, panelDetalle);
+            lista.appendChild(tarjeta);
+        });
+    }
+
+    async function cargarHistorial() {
+        actualizar.disabled = true;
+        estado.textContent = "Consultando ventas registradas...";
+        try {
+            const { data, error } = await clienteSupabase
+                .from("ventas_codmar")
+                .select("id,folio,canal,estado,cliente_nombre,forma_pago,subtotal,descuento,total,creado_en")
+                .eq("cliente_id", clienteId)
+                .order("creado_en", { ascending:false })
+                .limit(200);
+            if (error) throw error;
+            ventas = Array.isArray(data) ? data : [];
+            estado.textContent = ventas.length
+                ? "Ventas encontradas: " + ventas.length + (ventas.length === 200 ? " (se muestran las 200 más recientes)." : ".")
+                : "Todavía no hay ventas registradas.";
+            dibujarHistorial();
+        } catch (error) {
+            estado.textContent = "No se pudo cargar el historial: " + (error.message || "Error desconocido.");
+        } finally {
+            actualizar.disabled = false;
+        }
+    }
+    buscar.addEventListener("input", dibujarHistorial);
+    actualizar.addEventListener("click", cargarHistorial);
+    await cargarHistorial();
+}
+
 async function mostrarVentasMostradorAdministracion(contenedor) {
     if (!contenedor) return;
 
@@ -2163,11 +2372,18 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     encabezado.style.cssText = "position:relative;display:flex;background:#fff;opacity:1;box-sizing:border-box;width:100%;min-height:76px;padding:12px 0;margin:0 0 4px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e5e5e5;";
     const titulo = document.createElement("h2");
     titulo.textContent = "VENTA DE MOSTRADOR";
+    const accionesEncabezado = document.createElement("div");
+    accionesEncabezado.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+    const historial = document.createElement("button");
+    historial.type = "button";
+    historial.textContent = "HISTORIAL DE VENTAS";
+    historial.addEventListener("click", () => mostrarHistorialVentasAdministracion(contenedor));
     const regresar = document.createElement("button");
     regresar.type = "button";
     regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
-    encabezado.append(titulo, regresar);
+    accionesEncabezado.append(historial, regresar);
+    encabezado.append(titulo, accionesEncabezado);
 
     const nota = document.createElement("p");
     nota.textContent = "Busca por nombre o escanea el código EAN. La existencia se descuenta únicamente al confirmar la venta.";
