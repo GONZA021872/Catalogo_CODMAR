@@ -2241,8 +2241,11 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     const carritoVenta = new Map();
     const claveCarritoTemporal = "codmar_venta_mostrador_" + String(clienteId || "negocio");
     const normalizarBusquedaVenta = valor => String(valor || "")
-        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-        .toLocaleLowerCase("es").replace(/\\s+/g, " ").trim();
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("es")
+        .replace(/\s+/g, " ")
+        .trim();
 
     function guardarCarritoTemporal() {
         try {
@@ -2370,23 +2373,27 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
         resultados.replaceChildren();
         const termino = normalizarBusquedaVenta(buscar.value);
         if (!termino) return;
-        const palabras = termino.split(/\\s+/).filter(Boolean);
-        const consultaCodigo = termino.replace(/\\D/g, "");
+
+        const palabras = termino.split(/\s+/).filter(Boolean);
+        const consultaEAN = /^\d{8,14}$/.test(termino.replace(/\s+/g, ""));
+        const codigoBuscado = termino.replace(/\D/g, "");
+
         const encontrados = productos.filter(producto => {
             const nombre = normalizarBusquedaVenta(producto.nombre);
             const presentacion = normalizarBusquedaVenta(producto.presentacion);
             const textoCompleto = [nombre, presentacion].filter(Boolean).join(" ");
-            const codigo = String(producto.codigo_barras || "").replace(/\\D/g, "");
-            const coincideTexto = palabras.every(palabra => textoCompleto.includes(palabra));
-            const coincideCodigo = consultaCodigo.length >= 4 && codigo.includes(consultaCodigo);
-            return coincideTexto || coincideCodigo;
+            if (consultaEAN) {
+                const codigo = String(producto.codigo_barras || "").replace(/\D/g, "");
+                return codigo === codigoBuscado;
+            }
+            return palabras.every(palabra => textoCompleto.includes(palabra));
         }).sort((a, b) => {
             const textoA = normalizarBusquedaVenta([a.nombre, a.presentacion].filter(Boolean).join(" "));
             const textoB = normalizarBusquedaVenta([b.nombre, b.presentacion].filter(Boolean).join(" "));
             const prioridad = texto => texto === termino ? 0 : texto.startsWith(termino) ? 1 : 2;
-            return prioridad(textoA) - prioridad(textoB) ||
-                textoA.localeCompare(textoB, "es");
+            return prioridad(textoA) - prioridad(textoB) || textoA.localeCompare(textoB, "es");
         });
+
         encontrados.forEach(producto => {
             const boton = document.createElement("button");
             boton.type = "button";
@@ -2402,9 +2409,10 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
             boton.addEventListener("click", () => agregarProducto(producto));
             resultados.appendChild(boton);
         });
+
         if (!encontrados.length) {
             const aviso = document.createElement("p");
-            aviso.textContent = "No encontré productos con ese nombre, presentación o código.";
+            aviso.textContent = "No encontré productos con ese nombre o presentación.";
             resultados.appendChild(aviso);
         }
     }
@@ -2412,11 +2420,13 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     buscar.addEventListener("keydown", evento => {
         if (evento.key !== "Enter") return;
         evento.preventDefault();
-        const primerResultado = resultados.querySelector("button:not(:disabled)");
-        if (primerResultado) {
-            primerResultado.click();
+        const opciones = Array.from(resultados.querySelectorAll("button:not(:disabled)"));
+        if (opciones.length === 1) {
+            opciones[0].click();
+        } else if (opciones.length > 1) {
+            estado.textContent = "Encontré varias presentaciones. Selecciona en la lista la presentación correcta.";
         } else {
-            estado.textContent = "No encontré productos con ese nombre. Revisa cómo está escrito o intenta con una parte del nombre.";
+            estado.textContent = "No encontré productos con ese nombre o presentación. Revisa cómo está escrito.";
         }
     });
     lector.addEventListener("keydown", evento => {
