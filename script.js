@@ -2239,6 +2239,35 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     const formatoMoneda = valor => Number(valor || 0).toLocaleString("es-MX", { style:"currency", currency:"MXN" });
     let productos = [];
     const carritoVenta = new Map();
+    const claveCarritoTemporal = "codmar_venta_mostrador_" + String(clienteId || "negocio");
+    const normalizarBusquedaVenta = valor => String(valor || "")
+        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        .toLocaleLowerCase("es").replace(/\\s+/g, " ").trim();
+
+    function guardarCarritoTemporal() {
+        try {
+            sessionStorage.setItem(claveCarritoTemporal, JSON.stringify(Array.from(carritoVenta.values())));
+        } catch (error) {
+            console.warn("No se pudo conservar temporalmente el carrito:", error);
+        }
+    }
+
+    function restaurarCarritoTemporal() {
+        try {
+            const guardado = JSON.parse(sessionStorage.getItem(claveCarritoTemporal) || "[]");
+            if (!Array.isArray(guardado)) return;
+            guardado.forEach(itemGuardado => {
+                const actualizado = productos.find(producto => String(producto.id) === String(itemGuardado.id));
+                if (!actualizado) return;
+                const cantidad = Number.parseInt(itemGuardado.cantidad, 10);
+                if (!Number.isInteger(cantidad) || cantidad < 1) return;
+                carritoVenta.set(actualizado.id, { ...actualizado, cantidad: Math.min(cantidad, Number(actualizado.existencia || 0)) });
+                if (Number(actualizado.existencia || 0) <= 0) carritoVenta.delete(actualizado.id);
+            });
+        } catch (error) {
+            console.warn("No se pudo recuperar el carrito temporal:", error);
+        }
+    }
 
     function dibujarCarrito() {
         tbody.replaceChildren();
@@ -2273,6 +2302,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
                     return;
                 }
                 item.cantidad = nueva;
+                guardarCarritoTemporal();
                 dibujarCarrito();
             });
             tdCantidad.appendChild(cantidad);
@@ -2290,6 +2320,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
             quitar.textContent = "Quitar";
             quitar.addEventListener("click", () => {
                 carritoVenta.delete(id);
+                guardarCarritoTemporal();
                 dibujarCarrito();
             });
             tdQuitar.appendChild(quitar);
@@ -2331,17 +2362,20 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
             carritoVenta.set(producto.id, { ...producto, cantidad:1 });
         }
         estado.textContent = "Agregado: " + producto.nombre;
+        guardarCarritoTemporal();
         dibujarCarrito();
     }
 
     function dibujarResultados() {
         resultados.replaceChildren();
-        const termino = buscar.value.trim().toLocaleLowerCase("es");
+        const termino = normalizarBusquedaVenta(buscar.value);
         if (!termino) return;
-        const encontrados = productos.filter(producto =>
-            String(producto.nombre || "").toLocaleLowerCase("es").includes(termino) ||
-            String(producto.codigo_barras || "").includes(termino)
-        ).slice(0, 15);
+        const encontrados = productos.filter(producto => {
+            const nombre = normalizarBusquedaVenta(producto.nombre);
+            const codigo = String(producto.codigo_barras || "").replace(/\\D/g, "");
+            const consultaCodigo = termino.replace(/\\D/g, "");
+            return nombre.includes(termino) || (consultaCodigo && codigo.includes(consultaCodigo));
+        }).slice(0, 15);
         encontrados.forEach(producto => {
             const boton = document.createElement("button");
             boton.type = "button";
@@ -2360,6 +2394,16 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     }
 
     buscar.addEventListener("input", dibujarResultados);
+    buscar.addEventListener("keydown", evento => {
+        if (evento.key !== "Enter") return;
+        evento.preventDefault();
+        const primerResultado = resultados.querySelector("button:not(:disabled)");
+        if (primerResultado) {
+            primerResultado.click();
+        } else {
+            estado.textContent = "No encontré productos con ese nombre. Revisa cómo está escrito o intenta con una parte del nombre.";
+        }
+    });
     lector.addEventListener("keydown", evento => {
         if (evento.key !== "Enter") return;
         evento.preventDefault();
@@ -2402,6 +2446,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
             if (error) throw error;
             estado.textContent = "Venta registrada correctamente. Folio: " + String(data || "");
             carritoVenta.clear();
+            try { sessionStorage.removeItem(claveCarritoTemporal); } catch (_) {}
             clienteNombre.value = "";
             formaPago.value = "";
             buscar.value = "";
@@ -2439,6 +2484,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
 
     try {
         await cargarProductosVenta();
+        restaurarCarritoTemporal();
         dibujarCarrito();
         lector.focus();
     } catch (error) {
