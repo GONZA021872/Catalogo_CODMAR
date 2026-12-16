@@ -2529,6 +2529,9 @@ async function mostrarInventarioAdministracion(contenedor) {
     seccion.className = "catalogo-medicamentos-codmar inventario-administracion";
     seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:16px;box-sizing:border-box;";
 
+    const zonaFija = document.createElement("div");
+    zonaFija.style.cssText = "position:sticky;top:0;z-index:900;background:#fff;padding:2px 0 10px;box-shadow:0 4px 8px rgba(0,0,0,.10);";
+
     const encabezado = document.createElement("div");
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;";
     const titulo = document.createElement("h2");
