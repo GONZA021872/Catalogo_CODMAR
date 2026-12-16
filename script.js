@@ -2372,10 +2372,17 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
         if (!termino) return;
         const encontrados = productos.filter(producto => {
             const nombre = normalizarBusquedaVenta(producto.nombre);
-            const codigo = String(producto.codigo_barras || "").replace(/\\D/g, "");
-            const consultaCodigo = termino.replace(/\\D/g, "");
+            const codigo = String(producto.codigo_barras || "").replace(/\D/g, "");
+            const consultaCodigo = termino.replace(/\D/g, "");
             return nombre.includes(termino) || (consultaCodigo && codigo.includes(consultaCodigo));
-        }).slice(0, 15);
+        }).sort((a, b) => {
+            const nombreA = normalizarBusquedaVenta(a.nombre);
+            const nombreB = normalizarBusquedaVenta(b.nombre);
+            const prioridad = nombre => nombre === termino ? 0 : nombre.startsWith(termino) ? 1 : 2;
+            return prioridad(nombreA) - prioridad(nombreB) ||
+                nombreA.length - nombreB.length ||
+                nombreA.localeCompare(nombreB, "es");
+        }).slice(0, 1);
         encontrados.forEach(producto => {
             const boton = document.createElement("button");
             boton.type = "button";
