@@ -2153,6 +2153,9 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     seccion.className = "catalogo-medicamentos-codmar ventas-mostrador-administracion";
     seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:16px;box-sizing:border-box;";
 
+    const zonaFija = document.createElement("div");
+    zonaFija.style.cssText = "position:sticky;top:0;z-index:900;background:#fff;padding:2px 0 10px;box-shadow:0 4px 8px rgba(0,0,0,.10);";
+
     const encabezado = document.createElement("div");
     encabezado.style.cssText = "position:sticky;top:0;z-index:99999;isolation:isolate;display:flex;background-color:#fff;opacity:1;box-sizing:border-box;width:calc(100% + 32px);min-height:76px;padding:12px 16px;margin:0 -16px 14px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e5e5e5;box-shadow:0 3px 8px rgba(0,0,0,.12);";
     const titulo = document.createElement("h2");
@@ -2535,12 +2538,12 @@ async function mostrarInventarioAdministracion(contenedor) {
     regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
     encabezado.append(titulo, regresar);
-    seccion.appendChild(encabezado);
+    zonaFija.appendChild(encabezado);
 
     const nota = document.createElement("p");
     nota.textContent = "Consulta de existencias registradas por producto y categoría. Los distribuidores se consultan y administran desde los pedidos.";
     nota.style.cssText = "margin:0 0 16px;color:#555;";
-    seccion.appendChild(nota);
+    zonaFija.appendChild(nota);
 
     const resumen = document.createElement("div");
     resumen.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;";
@@ -2569,6 +2572,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     categoria.appendChild(opcionTodasCategorias);
 
     filtros.append(buscar, lectorCodigo, categoria);
+    zonaFija.append(resumen, filtros);
 
     const estado = document.createElement("p");
     estado.textContent = "Cargando inventario...";
@@ -2589,7 +2593,10 @@ async function mostrarInventarioAdministracion(contenedor) {
     const tbody = document.createElement("tbody");
     tabla.append(thead, tbody);
     tablaContenedor.appendChild(tabla);
-    seccion.append(resumen, filtros, estado, tablaContenedor);
+    const zonaLista = document.createElement("div");
+    zonaLista.style.cssText = "position:relative;z-index:1;background:#fff;";
+    zonaLista.append(estado, tablaContenedor);
+    seccion.append(zonaFija, zonaLista);
     contenedor.appendChild(seccion);
 
     try {
