@@ -2180,7 +2180,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     lector.autocomplete = "off";
     lector.placeholder = "Escanear código EAN y presionar Enter";
     lector.setAttribute("aria-label", "Escanear código EAN para venta");
-    lector.style.cssText = "flex:1;min-width:240px;padding:10px;border:2px solid #159c96;border-radius:7px;";
+    lector.style.cssText = "flex:1;min-width:240px;padding:10px;border:1px solid #ccc;border-radius:7px;background:#fff;color:#333;box-shadow:none;";
     controles.append(buscar, lector);
 
     const resultados = document.createElement("div");
