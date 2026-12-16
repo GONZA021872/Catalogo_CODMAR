@@ -2151,7 +2151,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     contenedor.replaceChildren();
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar ventas-mostrador-administracion";
-    seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:16px;box-sizing:border-box;";
+    seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:0 16px 16px;box-sizing:border-box;";
 
     const zonaFija = document.createElement("div");
     zonaFija.style.cssText = "position:sticky;top:0;z-index:900;background:#fff;padding:2px 0 10px;box-shadow:0 4px 8px rgba(0,0,0,.10);";
