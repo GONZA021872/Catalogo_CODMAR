@@ -2856,6 +2856,9 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             if (seccionAnterior?._observadorCarga) {
                 seccionAnterior._observadorCarga.disconnect();
             }
+            if (seccionAnterior?._observadorBotonesAdmin) {
+                seccionAnterior._observadorBotonesAdmin.disconnect();
+            }
 
             contenedor.innerHTML = "";
             seccion = document.createElement("section");
@@ -2941,7 +2944,12 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 controlesModo.appendChild(botonBorrarSeleccionados);
             }
 
-            seccion.appendChild(controlesModo);
+            // Barra fija de Administración: conserva visibles todos los botones
+            // principales y los botones de categoría, igual que los controles de Inventario.
+            const zonaBotonesFija = document.createElement("div");
+            zonaBotonesFija.className = "zona-botones-fija-administracion";
+            zonaBotonesFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
+            zonaBotonesFija.appendChild(controlesModo);
 
             const controlesCategoria = document.createElement("div");
             controlesCategoria.className = "filtros-categoria-administracion";
@@ -2972,13 +2980,28 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 controlesCategoria.appendChild(botonCategoria);
             });
 
-            seccion.appendChild(controlesCategoria);
+            zonaBotonesFija.appendChild(controlesCategoria);
 
             lista = document.createElement("div");
             lista.className = "lista-medicamentos-codmar";
-            seccion.appendChild(titulo);
-            seccion.appendChild(lista);
+            const espacioBotonesFijos = document.createElement("div");
+            espacioBotonesFijos.setAttribute("aria-hidden", "true");
+            espacioBotonesFijos.style.height = "0px";
+            seccion.append(zonaBotonesFija, espacioBotonesFijos, titulo, lista);
             contenedor.appendChild(seccion);
+
+            // Reserva el alto real de las dos filas de botones para que
+            // el título y los productos nunca queden ocultos debajo de la barra.
+            const ajustarEspacioBotonesFijos = () => {
+                espacioBotonesFijos.style.height = zonaBotonesFija.offsetHeight + "px";
+            };
+            ajustarEspacioBotonesFijos();
+            if (typeof ResizeObserver !== "undefined") {
+                const observadorBotonesAdmin = new ResizeObserver(ajustarEspacioBotonesFijos);
+                observadorBotonesAdmin.observe(zonaBotonesFija);
+                seccion._observadorBotonesAdmin = observadorBotonesAdmin;
+            }
+            window.addEventListener("resize", ajustarEspacioBotonesFijos);
         }
 
         let consultaCatalogo = clienteSupabase
