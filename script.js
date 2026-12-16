@@ -2173,14 +2173,14 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     buscar.type = "search";
     buscar.placeholder = "Buscar producto por nombre...";
     buscar.setAttribute("aria-label", "Buscar producto para venta de mostrador");
-    buscar.style.cssText = "flex:1;min-width:220px;padding:10px;border:1px solid #ccc;border-radius:7px;";
+    buscar.style.cssText = "flex:1;min-width:220px;padding:10px;border:1px solid #ccc;border-radius:7px;background-color:#f1f3f4 !important;color:#333 !important;box-shadow:none;appearance:none;-webkit-appearance:none;color-scheme:light;";
     const lector = document.createElement("input");
     lector.type = "text";
     lector.inputMode = "numeric";
     lector.autocomplete = "off";
     lector.placeholder = "Escanear código EAN y presionar Enter";
     lector.setAttribute("aria-label", "Escanear código EAN para venta");
-    lector.style.cssText = "flex:1;min-width:240px;padding:10px;border:1px solid #ccc;border-radius:7px;background:#fff;color:#333;box-shadow:none;";
+    lector.style.cssText = "flex:1;min-width:220px;padding:10px;border:1px solid #ccc;border-radius:7px;background-color:#f1f3f4 !important;color:#333 !important;box-shadow:none;appearance:none;-webkit-appearance:none;color-scheme:light;";
     controles.append(buscar, lector);
 
     const resultados = document.createElement("div");
