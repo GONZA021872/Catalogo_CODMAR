@@ -2370,24 +2370,33 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
         resultados.replaceChildren();
         const termino = normalizarBusquedaVenta(buscar.value);
         if (!termino) return;
+        const palabras = termino.split(/\\s+/).filter(Boolean);
+        const consultaCodigo = termino.replace(/\\D/g, "");
         const encontrados = productos.filter(producto => {
             const nombre = normalizarBusquedaVenta(producto.nombre);
-            const codigo = String(producto.codigo_barras || "").replace(/\D/g, "");
-            const consultaCodigo = termino.replace(/\D/g, "");
-            return nombre.includes(termino) || (consultaCodigo && codigo.includes(consultaCodigo));
+            const presentacion = normalizarBusquedaVenta(producto.presentacion);
+            const textoCompleto = [nombre, presentacion].filter(Boolean).join(" ");
+            const codigo = String(producto.codigo_barras || "").replace(/\\D/g, "");
+            const coincideTexto = palabras.every(palabra => textoCompleto.includes(palabra));
+            const coincideCodigo = consultaCodigo.length >= 4 && codigo.includes(consultaCodigo);
+            return coincideTexto || coincideCodigo;
         }).sort((a, b) => {
-            const nombreA = normalizarBusquedaVenta(a.nombre);
-            const nombreB = normalizarBusquedaVenta(b.nombre);
-            const prioridad = nombre => nombre === termino ? 0 : nombre.startsWith(termino) ? 1 : 2;
-            return prioridad(nombreA) - prioridad(nombreB) ||
-                nombreA.length - nombreB.length ||
-                nombreA.localeCompare(nombreB, "es");
-        }).slice(0, 1);
+            const textoA = normalizarBusquedaVenta([a.nombre, a.presentacion].filter(Boolean).join(" "));
+            const textoB = normalizarBusquedaVenta([b.nombre, b.presentacion].filter(Boolean).join(" "));
+            const prioridad = texto => texto === termino ? 0 : texto.startsWith(termino) ? 1 : 2;
+            return prioridad(textoA) - prioridad(textoB) ||
+                textoA.localeCompare(textoB, "es");
+        });
         encontrados.forEach(producto => {
             const boton = document.createElement("button");
             boton.type = "button";
             boton.style.cssText = "text-align:left;padding:10px;border:1px solid #ddd;border-radius:7px;background:#fff;cursor:pointer;";
-            boton.textContent = producto.nombre + " · " + formatoMoneda(producto.precio_codmar) +
+            const nombre = String(producto.nombre || "");
+            const presentacion = String(producto.presentacion || "").trim();
+            const mostrarPresentacion = presentacion &&
+                !normalizarBusquedaVenta(nombre).includes(normalizarBusquedaVenta(presentacion));
+            boton.textContent = nombre + (mostrarPresentacion ? " · " + presentacion : "") +
+                " · " + formatoMoneda(producto.precio_codmar) +
                 " · Existencia: " + Number(producto.existencia || 0);
             boton.disabled = Number(producto.existencia || 0) <= 0;
             boton.addEventListener("click", () => agregarProducto(producto));
@@ -2395,11 +2404,10 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
         });
         if (!encontrados.length) {
             const aviso = document.createElement("p");
-            aviso.textContent = "No encontré productos con ese nombre o código.";
+            aviso.textContent = "No encontré productos con ese nombre, presentación o código.";
             resultados.appendChild(aviso);
         }
     }
-
     buscar.addEventListener("input", dibujarResultados);
     buscar.addEventListener("keydown", evento => {
         if (evento.key !== "Enter") return;
@@ -2479,7 +2487,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
         estado.textContent = "Cargando productos y existencias...";
         const { data, error } = await clienteSupabase
             .from("catalogo_codmar")
-            .select("id,nombre,codigo_barras,existencia,precio_codmar,precio_costo,categoria")
+            .select("id,nombre,presentacion,codigo_barras,existencia,precio_codmar,precio_costo,categoria")
             .eq("cliente_id", clienteId)
             .eq("activo", true)
             .order("nombre", { ascending:true })
