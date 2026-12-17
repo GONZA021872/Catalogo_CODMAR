@@ -2544,6 +2544,157 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
     await cargarHistorial();
 }
 
+async function mostrarReporteDiarioVentasAdministracion(contenedor) {
+    if (!contenedor) return;
+    contenedor.replaceChildren();
+    contenedor.style.zIndex = "800";
+
+    const seccion = document.createElement("section");
+    seccion.className = "catalogo-medicamentos-codmar reporte-diario-ventas";
+    seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:0 16px 24px;box-sizing:border-box;";
+    const encabezado = document.createElement("div");
+    encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e5e5e5;";
+    const titulo = document.createElement("h2");
+    titulo.textContent = "REPORTE DIARIO DE VENTAS Y GANANCIAS";
+    const acciones = document.createElement("div");
+    acciones.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+    const regresar = document.createElement("button");
+    regresar.type = "button";
+    regresar.textContent = "REGRESAR A VENTAS";
+    regresar.addEventListener("click", () => mostrarVentasMostradorAdministracion(contenedor));
+    const imprimir = document.createElement("button");
+    imprimir.type = "button";
+    imprimir.textContent = "IMPRIMIR REPORTE";
+    imprimir.style.cssText = "padding:9px 13px;border:1px solid #159c96;border-radius:7px;background:#fff;color:#137f7a;font-weight:700;cursor:pointer;";
+    imprimir.addEventListener("click", () => window.print());
+    acciones.append(imprimir, regresar);
+    encabezado.append(titulo, acciones);
+
+    const filtros = document.createElement("div");
+    filtros.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0;";
+    const etiqueta = document.createElement("label");
+    etiqueta.textContent = "Fecha del reporte:";
+    etiqueta.style.fontWeight = "700";
+    const fecha = document.createElement("input");
+    fecha.type = "date";
+    const hoy = new Date();
+    fecha.value = [hoy.getFullYear(), String(hoy.getMonth()+1).padStart(2,"0"), String(hoy.getDate()).padStart(2,"0")].join("-");
+    fecha.style.cssText = "padding:9px;border:1px solid #ccc;border-radius:7px;font:inherit;";
+    const actualizar = document.createElement("button");
+    actualizar.type = "button";
+    actualizar.textContent = "CONSULTAR";
+    actualizar.style.cssText = "padding:9px 13px;border:0;border-radius:7px;background:#159c96;color:#fff;font-weight:700;cursor:pointer;";
+    etiqueta.appendChild(fecha);
+    filtros.append(etiqueta, actualizar);
+
+    const estado = document.createElement("p");
+    estado.setAttribute("role", "status");
+    estado.textContent = "Selecciona una fecha para consultar las ventas.";
+    const resumen = document.createElement("div");
+    resumen.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0;";
+    const pagos = document.createElement("div");
+    pagos.style.cssText = "margin-top:20px;";
+    const tituloPagos = document.createElement("h3");
+    tituloPagos.textContent = "VENTAS POR FORMA DE PAGO";
+    const tablaPagos = document.createElement("div");
+    pagos.append(tituloPagos, tablaPagos);
+    seccion.append(encabezado, filtros, estado, resumen, pagos);
+    contenedor.appendChild(seccion);
+
+    const moneda = valor => Number(valor || 0).toLocaleString("es-MX", {style:"currency",currency:"MXN"});
+    function tarjeta(etiqueta, valor, detalle) {
+        const elemento = document.createElement("article");
+        elemento.style.cssText = "padding:15px;border:1px solid #ddd;border-radius:9px;background:#fff;";
+        const nombre = document.createElement("div");
+        nombre.textContent = etiqueta;
+        nombre.style.cssText = "color:#555;font-size:13px;margin-bottom:8px;";
+        const cifra = document.createElement("strong");
+        cifra.textContent = valor;
+        cifra.style.cssText = "font-size:22px;display:block;";
+        elemento.append(nombre, cifra);
+        if (detalle) {
+            const nota = document.createElement("small");
+            nota.textContent = detalle;
+            nota.style.cssText = "display:block;color:#666;margin-top:6px;";
+            elemento.appendChild(nota);
+        }
+        return elemento;
+    }
+    async function consultar() {
+        if (!fecha.value) {
+            estado.textContent = "Selecciona una fecha válida.";
+            return;
+        }
+        actualizar.disabled = true;
+        imprimir.disabled = true;
+        estado.textContent = "Consultando ventas del día...";
+        resumen.replaceChildren();
+        tablaPagos.replaceChildren();
+        try {
+            const [anio, mes, dia] = fecha.value.split("-").map(Number);
+            const inicio = new Date(anio, mes-1, dia, 0, 0, 0, 0);
+            const fin = new Date(anio, mes-1, dia+1, 0, 0, 0, 0);
+            const {data, error} = await clienteSupabase
+                .from("ventas_codmar")
+                .select("id,folio,estado,forma_pago,subtotal,descuento,total,costo_total,utilidad_bruta,creado_en")
+                .eq("cliente_id", clienteId)
+                .gte("creado_en", inicio.toISOString())
+                .lt("creado_en", fin.toISOString())
+                .order("creado_en", {ascending:true})
+                .limit(1000);
+            if (error) throw error;
+            const ventas = Array.isArray(data) ? data : [];
+            const validas = ventas.filter(v => !["cancelada","cancelado","anulada","anulado"].includes(String(v.estado || "").toLowerCase()));
+            const totalVentas = validas.reduce((a,v) => a + Number(v.total || 0), 0);
+            const costo = validas.reduce((a,v) => a + Number(v.costo_total || 0), 0);
+            const utilidad = validas.reduce((a,v) => a + Number(v.utilidad_bruta ?? (Number(v.total || 0)-Number(v.costo_total || 0)), 0), 0);
+            const descuentos = validas.reduce((a,v) => a + Number(v.descuento || 0), 0);
+            resumen.append(
+                tarjeta("TOTAL VENDIDO", moneda(totalVentas), validas.length + " ventas registradas"),
+                tarjeta("COSTO DE MERCANCÍA", moneda(costo), "Costo guardado al momento de vender"),
+                tarjeta("GANANCIA BRUTA", moneda(utilidad), "Venta menos costo de mercancía"),
+                tarjeta("DESCUENTOS", moneda(descuentos), "Descuentos registrados")
+            );
+            const agrupado = new Map();
+            validas.forEach(v => {
+                const forma = String(v.forma_pago || "No especificada");
+                agrupado.set(forma, (agrupado.get(forma) || 0) + Number(v.total || 0));
+            });
+            if (!agrupado.size) {
+                const vacio = document.createElement("p");
+                vacio.textContent = "No hay ventas registradas para esta fecha.";
+                tablaPagos.appendChild(vacio);
+            } else {
+                const tabla = document.createElement("table");
+                tabla.style.cssText = "width:100%;max-width:620px;border-collapse:collapse;text-align:left;";
+                const cuerpo = document.createElement("tbody");
+                agrupado.forEach((importe, forma) => {
+                    const fila = document.createElement("tr");
+                    [forma, moneda(importe)].forEach((valor, i) => {
+                        const celda = document.createElement("td");
+                        celda.textContent = valor;
+                        celda.style.cssText = "padding:10px;border-bottom:1px solid #eee;" + (i ? "text-align:right;font-weight:700;" : "");
+                        fila.appendChild(celda);
+                    });
+                    cuerpo.appendChild(fila);
+                });
+                tabla.appendChild(cuerpo);
+                tablaPagos.appendChild(tabla);
+            }
+            estado.textContent = "Reporte del " + inicio.toLocaleDateString("es-MX") + ". Se encontraron " + ventas.length + " registros; " + validas.length + " ventas consideradas.";
+            imprimir.disabled = validas.length === 0;
+        } catch (error) {
+            console.error("No se pudo generar el reporte diario:", error);
+            estado.textContent = "No se pudo generar el reporte: " + (error.message || "Error desconocido.");
+        } finally {
+            actualizar.disabled = false;
+        }
+    }
+    actualizar.addEventListener("click", consultar);
+    fecha.addEventListener("change", consultar);
+    await consultar();
+}
+
 async function mostrarVentasMostradorAdministracion(contenedor) {
     if (!contenedor) return;
 
@@ -2572,7 +2723,11 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     regresar.type = "button";
     regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
-    accionesEncabezado.append(historial, regresar);
+    const reportes = document.createElement("button");
+    reportes.type = "button";
+    reportes.textContent = "REPORTES";
+    reportes.addEventListener("click", () => mostrarReporteDiarioVentasAdministracion(contenedor));
+    accionesEncabezado.append(historial, reportes, regresar);
     encabezado.append(titulo, accionesEncabezado);
 
     const nota = document.createElement("p");
