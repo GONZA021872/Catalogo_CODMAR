@@ -3598,6 +3598,9 @@ async function mostrarInventarioAdministracion(contenedor) {
 
     const zonaFija = document.createElement("div");
     zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
+    if (vistaMovilInventario) {
+        zonaFija.style.cssText = "position:relative;top:auto;left:auto;width:100%;z-index:2;background:#fff;padding:8px 0 10px;box-sizing:border-box;box-shadow:none;";
+    }
 
     const encabezado = document.createElement("div");
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;";
