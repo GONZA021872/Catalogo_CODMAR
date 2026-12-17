@@ -2606,14 +2606,7 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
     const tablaDetalleVentas = document.createElement("div");
     detalleVentas.append(tituloDetalleVentas, tablaDetalleVentas);
 
-    const detalleSinCosto = document.createElement("div");
-    detalleSinCosto.style.cssText = "margin-top:24px;overflow-x:auto;";
-    const tituloSinCosto = document.createElement("h3");
-    tituloSinCosto.textContent = "PRODUCTOS SIN COSTO REGISTRADO";
-    const tablaSinCosto = document.createElement("div");
-    detalleSinCosto.append(tituloSinCosto, tablaSinCosto);
-
-    seccion.append(encabezado, filtros, estado, resumen, pagos, detalleVentas, detalleSinCosto);
+    seccion.append(encabezado, filtros, estado, resumen, pagos, detalleVentas);
     contenedor.appendChild(seccion);
 
     const moneda = valor => Number(valor || 0).toLocaleString("es-MX", {style:"currency",currency:"MXN"});
@@ -2646,8 +2639,6 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
         resumen.replaceChildren();
         tablaPagos.replaceChildren();
         tablaDetalleVentas.replaceChildren();
-        tablaSinCosto.replaceChildren();
-        detalleSinCosto.style.display = "none";
         try {
             const [anio, mes, dia] = fecha.value.split("-").map(Number);
             const inicio = new Date(anio, mes-1, dia, 0, 0, 0, 0);
@@ -2672,84 +2663,84 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
             if (idsVentas.length) {
                 const { data: datosDetalle, error: errorDetalle } = await clienteSupabase
                     .from("ventas_detalle_codmar")
-                    .select("venta_id,producto_nombre,cantidad,precio_venta,precio_costo,importe,costo_importe")
+                    .select("venta_id,producto_id,producto_nombre,cantidad,precio_venta,precio_costo,importe,costo_importe")
                     .eq("cliente_id", clienteId)
                     .in("venta_id", idsVentas);
                 if (errorDetalle) throw errorDetalle;
                 detalles = Array.isArray(datosDetalle) ? datosDetalle : [];
             }
+            // Clasificar los renglones por la categoría real del catálogo.
+            // Solo Medicamentos participa en costo y ganancia; OTC y demás categorías
+            // permanecen dentro del total global de ventas, pero fuera de esa utilidad.
+            const idsProductos = [...new Set(detalles.map(d => d.producto_id).filter(Boolean))];
+            const categoriasPorProducto = new Map();
+            if (idsProductos.length) {
+                const { data: productosCatalogo, error: errorProductos } = await clienteSupabase
+                    .from("catalogo_codmar")
+                    .select("id,categoria")
+                    .eq("cliente_id", clienteId)
+                    .in("id", idsProductos);
+                if (errorProductos) throw errorProductos;
+                (productosCatalogo || []).forEach(p => {
+                    const categoriaNormalizada = String(p.categoria || "")
+                        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+                        .trim().toLocaleLowerCase("es");
+                    categoriasPorProducto.set(p.id, categoriaNormalizada);
+                });
+            }
+
             const resumenPorVenta = new Map();
             detalles.forEach(d => {
-                const actual = resumenPorVenta.get(d.venta_id) || { importe:0, costo:0, renglones:0, sinCosto:0 };
-                const importe = Number(d.importe);
-                actual.importe += Number.isFinite(importe) && importe > 0
-                    ? importe : Number(d.cantidad || 0) * Number(d.precio_venta || 0);
-                const costoImporte = Number(d.costo_importe);
-                actual.costo += Number.isFinite(costoImporte) && costoImporte > 0
-                    ? costoImporte : Number(d.cantidad || 0) * Number(d.precio_costo || 0);
-                if (!(Number(d.precio_costo) > 0)) actual.sinCosto++;
+                const actual = resumenPorVenta.get(d.venta_id) || {
+                    importe:0, medicamentosImporte:0, medicamentosCosto:0,
+                    renglones:0, medicamentosRenglones:0
+                };
+                const importe = Number(d.importe) > 0
+                    ? Number(d.importe) : Number(d.cantidad || 0) * Number(d.precio_venta || 0);
+                actual.importe += importe;
                 actual.renglones++;
+
+                if (categoriasPorProducto.get(d.producto_id) === "medicamentos") {
+                    actual.medicamentosImporte += importe;
+                    const costoImporte = Number(d.costo_importe);
+                    actual.medicamentosCosto += costoImporte > 0
+                        ? costoImporte : Number(d.cantidad || 0) * Number(d.precio_costo || 0);
+                    actual.medicamentosRenglones++;
+                }
                 resumenPorVenta.set(d.venta_id, actual);
             });
+
             const ventasCalculadas = validas.map(v => {
-                const detalle = resumenPorVenta.get(v.id) || { importe:0, costo:0, renglones:0, sinCosto:0 };
+                const detalle = resumenPorVenta.get(v.id) || {
+                    importe:0, medicamentosImporte:0, medicamentosCosto:0,
+                    renglones:0, medicamentosRenglones:0
+                };
                 const subtotal = Number(v.subtotal) > 0 ? Number(v.subtotal) : detalle.importe;
                 const descuento = Number(v.descuento) || 0;
                 const total = Number(v.total) > 0 ? Number(v.total) : Math.max(0, subtotal - descuento);
-                const costoVenta = Number(v.costo_total) > 0 ? Number(v.costo_total) : detalle.costo;
-                const utilidadVenta = Number(v.utilidad_bruta) !== 0
-                    ? Number(v.utilidad_bruta) : total - costoVenta;
-                return { ...v, totalReporte:total, costoReporte:costoVenta, utilidadReporte:utilidadVenta, detalleReporte:detalle };
+                return {
+                    ...v,
+                    totalReporte:total,
+                    ventaMedicamentosReporte:detalle.medicamentosImporte,
+                    costoMedicamentosReporte:detalle.medicamentosCosto,
+                    utilidadMedicamentosReporte:detalle.medicamentosImporte - detalle.medicamentosCosto,
+                    detalleReporte:detalle
+                };
             });
+
             const totalVentas = ventasCalculadas.reduce((a,v) => a + v.totalReporte, 0);
-            const costo = ventasCalculadas.reduce((a,v) => a + v.costoReporte, 0);
-            const utilidad = ventasCalculadas.reduce((a,v) => a + v.utilidadReporte, 0);
+            const ventaMedicamentos = ventasCalculadas.reduce((a,v) => a + v.ventaMedicamentosReporte, 0);
+            const costoMedicamentos = ventasCalculadas.reduce((a,v) => a + v.costoMedicamentosReporte, 0);
+            const utilidadMedicamentos = ventaMedicamentos - costoMedicamentos;
             const descuentos = ventasCalculadas.reduce((a,v) => a + Number(v.descuento || 0), 0);
-            const renglonesSinCosto = ventasCalculadas.reduce((a,v) => a + v.detalleReporte.sinCosto, 0);
-            const productosSinCosto = detalles.filter(d => !(Number(d.precio_costo) > 0));
-            const ventaSinCosto = productosSinCosto.reduce((a,d) => a + (Number(d.importe) > 0 ? Number(d.importe) : Number(d.cantidad || 0) * Number(d.precio_venta || 0)), 0);
+
             resumen.append(
-                tarjeta("TOTAL VENDIDO", moneda(totalVentas), ventasCalculadas.length + " ventas registradas"),
-                tarjeta("COSTO DE MERCANCÍA", moneda(costo), "Suma de los costos que sí están registrados"),
-                tarjeta("GANANCIA BRUTA PROVISIONAL", moneda(utilidad), renglonesSinCosto ? "No descuenta el costo de " + moneda(ventaSinCosto) + " en productos sin costo" : "Venta menos costo registrado"),
+                tarjeta("TOTAL VENDIDO", moneda(totalVentas), "Todas las categorías"),
+                tarjeta("VENTA DE MEDICAMENTOS", moneda(ventaMedicamentos), "Base para el cálculo de utilidad"),
+                tarjeta("COSTO DE MEDICAMENTOS", moneda(costoMedicamentos), "Solo productos de la categoría Medicamentos"),
+                tarjeta("GANANCIA BRUTA DE MEDICAMENTOS", moneda(utilidadMedicamentos), "Venta de Medicamentos menos su costo registrado"),
                 tarjeta("DESCUENTOS", moneda(descuentos), "Descuentos registrados")
             );
-            if (renglonesSinCosto) {
-                const avisoCosto = document.createElement("p");
-                avisoCosto.style.cssText = "padding:10px;background:#fff8e6;border:1px solid #f0d58a;border-radius:7px;color:#725400;";
-                avisoCosto.textContent = "Aviso: " + renglonesSinCosto + " renglones (" + moneda(ventaSinCosto) + " en ventas) no tienen precio de costo. Se incluyen en ventas, pero no en el costo ni en la ganancia definitiva.";
-                resumen.after(avisoCosto);
-
-                const tablaFaltantes = document.createElement("table");
-                tablaFaltantes.style.cssText = "width:100%;min-width:600px;border-collapse:collapse;text-align:left;";
-                const encabezadoFaltantes = document.createElement("tr");
-                ["Producto","Cantidad","Precio de venta","Importe vendido"].forEach(texto => {
-                    const th = document.createElement("th");
-                    th.textContent = texto;
-                    th.style.cssText = "padding:9px;background:#fff8e6;border-bottom:1px solid #e8d9ae;";
-                    encabezadoFaltantes.appendChild(th);
-                });
-                const theadFaltantes = document.createElement("thead");
-                theadFaltantes.appendChild(encabezadoFaltantes);
-                const tbodyFaltantes = document.createElement("tbody");
-                productosSinCosto.forEach(d => {
-                    const fila = document.createElement("tr");
-                    const importe = Number(d.importe) > 0 ? Number(d.importe) : Number(d.cantidad || 0) * Number(d.precio_venta || 0);
-                    [d.producto_nombre || "Producto sin nombre", String(d.cantidad || 0), moneda(d.precio_venta), moneda(importe)].forEach((valor, indice) => {
-                        const td = document.createElement("td");
-                        td.textContent = valor;
-                        td.style.cssText = "padding:9px;border-bottom:1px solid #eee;" + (indice === 3 ? "text-align:right;font-weight:700;" : "");
-                        fila.appendChild(td);
-                    });
-                    tbodyFaltantes.appendChild(fila);
-                });
-                tablaFaltantes.append(theadFaltantes, tbodyFaltantes);
-                const totalFaltante = document.createElement("p");
-                totalFaltante.style.cssText = "font-weight:700;text-align:right;padding:8px;";
-                totalFaltante.textContent = "Venta de productos sin costo: " + moneda(ventaSinCosto);
-                tablaSinCosto.append(tablaFaltantes, totalFaltante);
-                detalleSinCosto.style.display = "block";
-            }
 
             const tablaVentasDia = document.createElement("table");
             tablaVentasDia.style.cssText = "width:100%;min-width:650px;border-collapse:collapse;text-align:left;";
