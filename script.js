@@ -2345,11 +2345,19 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                     const escaparTicket = valor => String(valor ?? "").replace(/[&<>"']/g, caracter => ({
                         "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
                     })[caracter]);
+                    const sumaProductosTicket = productosTicket.reduce((suma, item) => {
+                        const importe = Number(item.importe);
+                        const calculado = Number(item.cantidad || 0) * Number(item.precio_venta || 0);
+                        return suma + (Number.isFinite(importe) && importe > 0 ? importe : calculado);
+                    }, 0);
+                    const subtotalTicket = Number(venta.subtotal) > 0 ? Number(venta.subtotal) : sumaProductosTicket;
+                    const descuentoTicket = Number(venta.descuento) || 0;
+                    const totalTicket = Number(venta.total) > 0 ? Number(venta.total) : Math.max(0, subtotalTicket - descuentoTicket);
                     const filasTicket = productosTicket.map(item => (
-                        "<tr><td>" + escaparTicket(item.producto_nombre) +
-                        "<br><small>Cant. " + escaparTicket(item.cantidad) + " × " +
-                        escaparTicket(moneda(item.precio_venta)) + "</small></td><td class='importe'>" +
-                        escaparTicket(moneda(item.importe)) + "</td></tr>"
+                        "<tr><td class='producto'>" + escaparTicket(item.producto_nombre) +
+                        "</td><td class='cantidad'>" + escaparTicket(item.cantidad) +
+                        "</td><td class='unitario'>" + escaparTicket(moneda(item.precio_venta)) +
+                        "</td><td class='importe'>" + escaparTicket(moneda(item.importe)) + "</td></tr>"
                     )).join("");
                     const ventanaTicket = window.open("", "_blank", "width=420,height=700");
                     if (!ventanaTicket) {
@@ -2370,10 +2378,13 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                         h2{text-align:center;font-size:18px;margin:0 0 5px}
                         .centro{text-align:center;margin:3px 0}
                         .linea{border-top:1px dashed #333;margin:9px 0}
-                        table{width:100%;border-collapse:collapse}
-                        td{padding:5px 0;vertical-align:top}
-                        .importe{text-align:right;white-space:nowrap;padding-left:5px}
-                        small{font-size:10px}
+                        table{width:100%;border-collapse:collapse;table-layout:fixed}
+                        th{font-size:9px;text-align:left;padding:4px 1px;border-bottom:1px solid #777;vertical-align:bottom}
+                        td{padding:5px 1px;vertical-align:top;font-size:10px;overflow-wrap:anywhere}
+                        .producto{width:36%;font-size:10px}
+                        .cantidad{width:10%;text-align:center;white-space:nowrap}
+                        .unitario{width:25%;text-align:right;white-space:nowrap}
+                        .importe{text-align:right;width:29%;white-space:nowrap}
                         .totales p{display:flex;justify-content:space-between;margin:5px 0}
                         .total{font-size:17px;font-weight:bold}
                         .gracias{text-align:center;margin-top:14px}
@@ -2387,12 +2398,12 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                         <p>Cliente: ${clienteTicket}</p>
                         <p>Forma de pago: ${pagoTicket}</p>
                         <div class="linea"></div>
-                        <table><tbody>${filasTicket}</tbody></table>
+                        <table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio unit.</th><th>Importe</th></tr></thead><tbody>${filasTicket}</tbody></table>
                         <div class="linea"></div>
                         <div class="totales">
-                            <p><span>Subtotal</span><span>${escaparTicket(moneda(venta.subtotal))}</span></p>
-                            <p><span>Descuento</span><span>${escaparTicket(moneda(venta.descuento))}</span></p>
-                            <p class="total"><span>TOTAL</span><span>${escaparTicket(moneda(venta.total))}</span></p>
+                            <p><span>Subtotal</span><span>${escaparTicket(moneda(subtotalTicket))}</span></p>
+                            <p><span>Descuento</span><span>${escaparTicket(moneda(descuentoTicket))}</span></p>
+                            <p class="total"><span>TOTAL</span><span>${escaparTicket(moneda(totalTicket))}</span></p>
                         </div>
                         <div class="linea"></div>
                         <p class="gracias">Gracias por su compra</p>
