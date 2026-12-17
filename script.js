@@ -3513,8 +3513,6 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             mandarWhatsApp.addEventListener("click", () => {
                 const lineas = [
                     "PEDIDO CODMAR",
-                    "Proveedor: " + proveedor,
-                    "Concentrado de todas las ventas confirmadas",
                     ""
                 ];
                 [...grupos.get(proveedor).entries()]
