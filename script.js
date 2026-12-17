@@ -3356,11 +3356,61 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;";
     const titulo = document.createElement("h2");
     titulo.textContent = "LISTA DE PEDIDO";
+    const acciones = document.createElement("div");
+    acciones.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+    const imprimir = document.createElement("button");
+    imprimir.type = "button";
+    imprimir.textContent = "IMPRIMIR LISTA";
+    imprimir.addEventListener("click", () => {
+        document.body.classList.add("codmar-imprimiendo-lista-pedido");
+        window.print();
+    });
     const regresar = document.createElement("button");
     regresar.type = "button";
     regresar.textContent = "REGRESAR A INVENTARIO";
     regresar.addEventListener("click", () => mostrarInventarioAdministracion(contenedor));
-    encabezado.append(titulo, regresar);
+    acciones.append(imprimir, regresar);
+    encabezado.append(titulo, acciones);
+
+    if (!document.getElementById("estilos-impresion-lista-pedido")) {
+        const estilosImpresion = document.createElement("style");
+        estilosImpresion.id = "estilos-impresion-lista-pedido";
+        estilosImpresion.textContent = `
+            @media print {
+                body.codmar-imprimiendo-lista-pedido * { visibility: hidden !important; }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion,
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion * {
+                    visibility: visible !important;
+                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion {
+                    position: absolute !important; left: 0 !important; top: 0 !important;
+                    width: 100% !important; max-width: none !important; padding: 8mm !important;
+                    margin: 0 !important; color: #000 !important;
+                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion button {
+                    display: none !important;
+                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h2 {
+                    font-size: 18pt !important; margin: 0 0 12pt !important;
+                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h3 {
+                    font-size: 12pt !important;
+                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion section section {
+                    break-inside: avoid;
+                    border: 1px solid #888 !important;
+                    box-shadow: none !important;
+                }
+            }
+        `;
+        document.head.appendChild(estilosImpresion);
+    }
+    if (!window.codmarRestaurarImpresionPedido) {
+        window.codmarRestaurarImpresionPedido = true;
+        window.addEventListener("afterprint", () => {
+            document.body.classList.remove("codmar-imprimiendo-lista-pedido");
+        });
+    }
     seccion.appendChild(encabezado);
 
     const fechaTexto = new Intl.DateTimeFormat("en-CA", {
