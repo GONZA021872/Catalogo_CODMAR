@@ -2375,7 +2375,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                         html,body{width:80mm;margin:0;padding:0;background:#fff;color:#111;font:12px Arial,sans-serif}
                         body{padding:4mm}
                         .ticket{width:72mm;margin:0 auto}
-                        h2{text-align:center;font-size:18px;margin:0 0 5px}
+                        h2{text-align:center;font-size:26px;letter-spacing:2px;font-weight:800;margin:0 0 10px}
                         .centro{text-align:center;margin:3px 0}
                         .linea{border-top:1px dashed #333;margin:9px 0}
                         table{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -2390,8 +2390,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                         .gracias{text-align:center;margin-top:14px}
                         @media screen{body{margin:12px auto;box-shadow:0 0 5px #aaa}}
                     </style></head><body><main class="ticket">
-                        <h2>COMPROBANTE DE VENTA</h2>
-                        <p class="centro">CODMAR</p>
+                        <h2>CODMAR</h2>
                         <div class="linea"></div>
                         <p>Folio: <strong>${folioTicket}</strong></p>
                         <p>Fecha: ${fechaTicket}</p>
