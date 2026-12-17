@@ -2567,7 +2567,7 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
     imprimir.textContent = "IMPRIMIR REPORTE";
     imprimir.style.cssText = "padding:9px 13px;border:1px solid #159c96;border-radius:7px;background:#fff;color:#137f7a;font-weight:700;cursor:pointer;";
     imprimir.addEventListener("click", () => window.print());
-    acciones.append(imprimir, mandarWhatsApp, regresar);
+    acciones.append(imprimir, regresar);
     encabezado.append(titulo, acciones);
 
     const filtros = document.createElement("div");
