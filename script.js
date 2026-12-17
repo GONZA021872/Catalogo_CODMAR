@@ -2606,7 +2606,17 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
     const tablaDetalleVentas = document.createElement("div");
     detalleVentas.append(tituloDetalleVentas, tablaDetalleVentas);
 
-    seccion.append(encabezado, filtros, estado, resumen, pagos, detalleVentas);
+    const detalleDistribuidores = document.createElement("div");
+    detalleDistribuidores.style.cssText = "margin-top:28px;overflow-x:auto;";
+    const tituloDistribuidores = document.createElement("h3");
+    tituloDistribuidores.textContent = "PRODUCTOS VENDIDOS POR DISTRIBUIDOR";
+    const notaDistribuidores = document.createElement("p");
+    notaDistribuidores.textContent = "Incluye únicamente productos de Medicamentos. Los productos sin distribuidor asignado se muestran por separado para no atribuir compras al proveedor equivocado.";
+    notaDistribuidores.style.cssText = "color:#555;margin:6px 0 14px;";
+    const tablasDistribuidores = document.createElement("div");
+    detalleDistribuidores.append(tituloDistribuidores, notaDistribuidores, tablasDistribuidores);
+
+    seccion.append(encabezado, filtros, estado, resumen, pagos, detalleVentas, detalleDistribuidores);
     contenedor.appendChild(seccion);
 
     const moneda = valor => Number(valor || 0).toLocaleString("es-MX", {style:"currency",currency:"MXN"});
@@ -2674,10 +2684,11 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
             // permanecen dentro del total global de ventas, pero fuera de esa utilidad.
             const idsProductos = [...new Set(detalles.map(d => d.producto_id).filter(Boolean))];
             const categoriasPorProducto = new Map();
+            const distribuidoresPorProducto = new Map();
             if (idsProductos.length) {
                 const { data: productosCatalogo, error: errorProductos } = await clienteSupabase
                     .from("catalogo_codmar")
-                    .select("id,categoria")
+                    .select("id,categoria,distribuidor")
                     .eq("cliente_id", clienteId)
                     .in("id", idsProductos);
                 if (errorProductos) throw errorProductos;
@@ -2686,6 +2697,10 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
                         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
                         .trim().toLocaleLowerCase("es");
                     categoriasPorProducto.set(String(p.id), categoriaNormalizada);
+                    distribuidoresPorProducto.set(
+                        String(p.id),
+                        String(p.distribuidor || "").trim()
+                    );
                 });
             }
 
@@ -2800,6 +2815,112 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
                 tabla.appendChild(cuerpo);
                 tablaPagos.appendChild(tabla);
             }
+            // Agrupar los renglones de Medicamentos según el distribuidor guardado
+            // en el catálogo. No se adivina el proveedor cuando el dato está vacío.
+            const productosPorDistribuidor = new Map();
+            detalles.forEach(d => {
+                if (categoriasPorProducto.get(String(d.producto_id)) !== "medicamentos") return;
+                const distribuidorOriginal = distribuidoresPorProducto.get(String(d.producto_id)) || "";
+                const claveDistribuidor = distribuidorOriginal.trim()
+                    ? distribuidorOriginal.trim()
+                    : "Sin distribuidor registrado";
+                const claveProducto = String(d.producto_id || d.producto_nombre || "sin-id");
+                if (!productosPorDistribuidor.has(claveDistribuidor)) {
+                    productosPorDistribuidor.set(claveDistribuidor, new Map());
+                }
+                const productos = productosPorDistribuidor.get(claveDistribuidor);
+                const importe = Number(d.importe) > 0
+                    ? Number(d.importe)
+                    : Number(d.cantidad || 0) * Number(d.precio_venta || 0);
+                const costo = Number(d.costo_importe) > 0
+                    ? Number(d.costo_importe)
+                    : Number(d.cantidad || 0) * Number(d.precio_costo || 0);
+                const producto = productos.get(claveProducto) || {
+                    nombre: d.producto_nombre || "Producto sin nombre",
+                    cantidad: 0, venta: 0, costo: 0
+                };
+                producto.cantidad += Number(d.cantidad || 0);
+                producto.venta += importe;
+                producto.costo += costo;
+                productos.set(claveProducto, producto);
+            });
+
+            tablasDistribuidores.replaceChildren();
+            if (!productosPorDistribuidor.size) {
+                const vacioDistribuidores = document.createElement("p");
+                vacioDistribuidores.textContent = "No hay productos de Medicamentos vendidos en esta fecha.";
+                tablasDistribuidores.appendChild(vacioDistribuidores);
+            } else {
+                const ordenDistribuidores = [...productosPorDistribuidor.keys()].sort((a,b) => {
+                    const prioridad = nombre => {
+                        const n = nombre.toLocaleLowerCase("es");
+                        if (n === "la fragua") return 0;
+                        if (n === "albatros") return 1;
+                        if (n === "sin distribuidor registrado") return 3;
+                        return 2;
+                    };
+                    return prioridad(a) - prioridad(b) || a.localeCompare(b, "es");
+                });
+
+                ordenDistribuidores.forEach(nombreDistribuidor => {
+                    const productos = productosPorDistribuidor.get(nombreDistribuidor);
+                    const filas = [...productos.values()].sort((a,b) => a.nombre.localeCompare(b.nombre, "es"));
+                    const totalCantidad = filas.reduce((s,p) => s + p.cantidad, 0);
+                    const totalVenta = filas.reduce((s,p) => s + p.venta, 0);
+                    const totalCosto = filas.reduce((s,p) => s + p.costo, 0);
+                    const totalGanancia = totalVenta - totalCosto;
+
+                    const bloque = document.createElement("div");
+                    bloque.style.cssText = "margin:18px 0 24px;";
+                    const subtitulo = document.createElement("h4");
+                    subtitulo.textContent = nombreDistribuidor.toLocaleUpperCase("es") +
+                        " | " + filas.length + " productos | " + totalCantidad + " unidades";
+                    subtitulo.style.cssText = "margin:0 0 9px;";
+                    const tabla = document.createElement("table");
+                    tabla.style.cssText = "width:100%;min-width:760px;border-collapse:collapse;text-align:left;";
+                    const thead = document.createElement("thead");
+                    const trHead = document.createElement("tr");
+                    ["Producto","Cantidad","Precio costo total","Importe vendido","Ganancia"].forEach(texto => {
+                        const th = document.createElement("th");
+                        th.textContent = texto;
+                        th.style.cssText = "padding:9px;background:#f5f7f7;border-bottom:1px solid #ddd;";
+                        trHead.appendChild(th);
+                    });
+                    thead.appendChild(trHead);
+                    const tbody = document.createElement("tbody");
+                    filas.forEach(producto => {
+                        const tr = document.createElement("tr");
+                        [
+                            producto.nombre,
+                            String(producto.cantidad),
+                            moneda(producto.costo),
+                            moneda(producto.venta),
+                            moneda(producto.venta - producto.costo)
+                        ].forEach((valor, indice) => {
+                            const td = document.createElement("td");
+                            td.textContent = valor;
+                            td.style.cssText = "padding:9px;border-bottom:1px solid #eee;" +
+                                (indice > 1 ? "text-align:right;" : "");
+                            tr.appendChild(td);
+                        });
+                        tbody.appendChild(tr);
+                    });
+                    const trTotal = document.createElement("tr");
+                    ["TOTAL", String(totalCantidad), moneda(totalCosto), moneda(totalVenta), moneda(totalGanancia)]
+                        .forEach((valor, indice) => {
+                            const td = document.createElement("td");
+                            td.textContent = valor;
+                            td.style.cssText = "padding:10px;border-top:2px solid #bbb;font-weight:700;" +
+                                (indice > 1 ? "text-align:right;" : "");
+                            trTotal.appendChild(td);
+                        });
+                    tbody.appendChild(trTotal);
+                    tabla.append(thead, tbody);
+                    bloque.append(subtitulo, tabla);
+                    tablasDistribuidores.appendChild(bloque);
+                });
+            }
+
             estado.textContent = "Reporte del " + inicio.toLocaleDateString("es-MX") + ". Se encontraron " + ventas.length + " registros; " + validas.length + " ventas consideradas.";
             imprimir.disabled = validas.length === 0;
         } catch (error) {
