@@ -3379,6 +3379,9 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         estilosImpresion.id = "estilos-impresion-lista-pedido";
         estilosImpresion.textContent = `
             @media print {
+                @page {
+                    margin: 0 !important;
+                }
                 body.codmar-imprimiendo-lista-pedido * { visibility: hidden !important; }
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion * {
