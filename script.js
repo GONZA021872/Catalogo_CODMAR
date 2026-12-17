@@ -2416,7 +2416,103 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                     botonImprimir.textContent = "IMPRIMIR TICKET 80 MM";
                 }
             });
-            tarjeta.append(fila, botonDetalle, botonImprimir, panelDetalle);
+            const botonCarta = document.createElement("button");
+            botonCarta.type = "button";
+            botonCarta.textContent = "IMPRIMIR COMPROBANTE CARTA";
+            botonCarta.style.cssText = "margin:10px 0 0 8px;padding:9px 13px;border:1px solid #64748b;border-radius:7px;background:#fff;color:#334155;font-weight:700;cursor:pointer;";
+            botonCarta.addEventListener("click", async () => {
+                botonCarta.disabled = true;
+                botonCarta.textContent = "PREPARANDO COMPROBANTE...";
+                try {
+                    const { data: productosCarta, error: errorCarta } = await clienteSupabase
+                        .from("ventas_detalle_codmar")
+                        .select("producto_nombre,codigo_barras,cantidad,precio_venta,importe")
+                        .eq("cliente_id", clienteId)
+                        .eq("venta_id", venta.id)
+                        .order("id", { ascending:true });
+                    if (errorCarta) throw errorCarta;
+                    if (!Array.isArray(productosCarta) || !productosCarta.length) {
+                        alert("Esta venta no tiene productos para imprimir.");
+                        return;
+                    }
+                    const escaparCarta = valor => String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+                        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+                    })[caracter]);
+                    const sumaCarta = productosCarta.reduce((suma, item) => {
+                        const importe = Number(item.importe);
+                        const calculado = Number(item.cantidad || 0) * Number(item.precio_venta || 0);
+                        return suma + (Number.isFinite(importe) && importe > 0 ? importe : calculado);
+                    }, 0);
+                    const subtotalCarta = Number(venta.subtotal) > 0 ? Number(venta.subtotal) : sumaCarta;
+                    const descuentoCarta = Number(venta.descuento) || 0;
+                    const totalCarta = Number(venta.total) > 0 ? Number(venta.total) : Math.max(0, subtotalCarta - descuentoCarta);
+                    const filasCarta = productosCarta.map(item => (
+                        "<tr><td>" + escaparCarta(item.producto_nombre) + "</td><td class='cantidad'>" +
+                        escaparCarta(item.cantidad) + "</td><td class='numero'>" +
+                        escaparCarta(moneda(item.precio_venta)) + "</td><td class='numero'>" +
+                        escaparCarta(moneda(item.importe)) + "</td></tr>"
+                    )).join("");
+                    const ventanaCarta = window.open("", "_blank", "width=900,height=900");
+                    if (!ventanaCarta) {
+                        alert("El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para CODMAR.");
+                        return;
+                    }
+                    const folioCarta = escaparCarta(venta.folio || String(venta.id).slice(-12).toUpperCase());
+                    const fechaCarta = escaparCarta(fecha(venta.creado_en));
+                    const clienteCarta = escaparCarta(venta.cliente_nombre || "Venta de mostrador");
+                    const pagoCarta = escaparCarta(venta.forma_pago || "No especificada");
+                    ventanaCarta.document.open();
+                    ventanaCarta.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprobante CODMAR ${folioCarta}</title><style>
+                        @page{size:letter;margin:14mm}
+                        *{box-sizing:border-box}
+                        html,body{margin:0;padding:0;background:#fff;color:#17212b;font:12px Arial,sans-serif}
+                        .hoja{width:100%;max-width:182mm;margin:0 auto}
+                        header{border-bottom:3px solid #159c96;padding:0 0 12px;margin-bottom:22px}
+                        h1{text-align:center;font-size:30px;letter-spacing:3px;margin:0;font-weight:800;color:#123b3a}
+                        .subtitulo{text-align:center;font-size:13px;margin:5px 0 0;color:#52616b;letter-spacing:1px}
+                        .datos{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:0 0 22px}
+                        .dato{padding:8px 0;border-bottom:1px solid #e2e8f0}
+                        .etiqueta{font-size:10px;text-transform:uppercase;color:#64748b;display:block;margin-bottom:4px}
+                        .valor{font-size:12px;font-weight:600}
+                        table{width:100%;border-collapse:collapse;table-layout:fixed}
+                        thead{display:table-header-group}
+                        th{background:#eef5f5;color:#183b3a;font-size:11px;text-align:left;padding:11px 9px;border-bottom:2px solid #159c96}
+                        td{padding:10px 9px;border-bottom:1px solid #dce3e8;vertical-align:top;font-size:11px;overflow-wrap:anywhere}
+                        th:first-child,td:first-child{width:52%}
+                        th:nth-child(2),td:nth-child(2){width:10%;text-align:center}
+                        th:nth-child(3),td:nth-child(3){width:19%;text-align:right;white-space:nowrap}
+                        th:nth-child(4),td:nth-child(4){width:19%;text-align:right;white-space:nowrap}
+                        .resumen{width:75mm;margin:22px 0 0 auto}
+                        .resumen p{display:flex;justify-content:space-between;margin:9px 0;padding-bottom:7px;border-bottom:1px solid #e2e8f0}
+                        .total{font-size:17px;font-weight:800;border-top:2px solid #159c96;padding-top:12px}
+                        .gracias{text-align:center;margin-top:48px;padding-top:15px;border-top:1px solid #dce3e8;color:#52616b;font-size:12px}
+                        @media screen{body{background:#e9eef2;padding:18px}.hoja{background:#fff;padding:18mm;box-shadow:0 2px 12px #0002}}
+                    </style></head><body><main class="hoja">
+                        <header><h1>CODMAR</h1><p class="subtitulo">COMPROBANTE DE VENTA</p></header>
+                        <section class="datos">
+                            <div class="dato"><span class="etiqueta">Folio</span><span class="valor">${folioCarta}</span></div>
+                            <div class="dato"><span class="etiqueta">Fecha</span><span class="valor">${fechaCarta}</span></div>
+                            <div class="dato"><span class="etiqueta">Cliente</span><span class="valor">${clienteCarta}</span></div>
+                            <div class="dato"><span class="etiqueta">Forma de pago</span><span class="valor">${pagoCarta}</span></div>
+                        </section>
+                        <table><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead><tbody>${filasCarta}</tbody></table>
+                        <section class="resumen">
+                            <p><span>Subtotal</span><strong>${escaparCarta(moneda(subtotalCarta))}</strong></p>
+                            <p><span>Descuento</span><strong>${escaparCarta(moneda(descuentoCarta))}</strong></p>
+                            <p class="total"><span>TOTAL</span><span>${escaparCarta(moneda(totalCarta))}</span></p>
+                        </section>
+                        <p class="gracias">Gracias por su compra</p>
+                    </main><script>window.onload=function(){setTimeout(function(){window.focus();window.print();},300);};<\/script></body></html>`);
+                    ventanaCarta.document.close();
+                } catch (error) {
+                    console.error("Error al preparar comprobante tamaño carta:", error);
+                    alert("No se pudo preparar el comprobante: " + (error.message || "Error desconocido."));
+                } finally {
+                    botonCarta.disabled = false;
+                    botonCarta.textContent = "IMPRIMIR COMPROBANTE CARTA";
+                }
+            });
+            tarjeta.append(fila, botonDetalle, botonImprimir, botonCarta, panelDetalle);
             lista.appendChild(tarjeta);
         });
     }
