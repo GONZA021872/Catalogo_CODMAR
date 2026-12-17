@@ -3358,7 +3358,6 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     titulo.textContent = "LISTA DE PEDIDO";
     const acciones = document.createElement("div");
     acciones.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
-    let textoPedidoWhatsApp = "";
     const imprimir = document.createElement("button");
     imprimir.type = "button";
     imprimir.textContent = "IMPRIMIR LISTA";
@@ -3367,15 +3366,6 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         document.getElementById("panel-menu")?.classList.remove("menu-abierto");
         document.body.classList.add("codmar-imprimiendo-lista-pedido");
         window.print();
-    });
-    const mandarWhatsApp = document.createElement("button");
-    mandarWhatsApp.type = "button";
-    mandarWhatsApp.textContent = "MANDAR PEDIDO POR WHATSAPP";
-    mandarWhatsApp.disabled = true;
-    mandarWhatsApp.addEventListener("click", () => {
-        if (!textoPedidoWhatsApp) return;
-        const urlWhatsApp = "https://wa.me/?text=" + encodeURIComponent(textoPedidoWhatsApp);
-        window.open(urlWhatsApp, "_blank", "noopener,noreferrer");
     });
     const regresar = document.createElement("button");
     regresar.type = "button";
@@ -3507,18 +3497,6 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             estado.textContent += ". No hay productos para pedir.";
             return;
         }
-
-        textoPedidoWhatsApp = [
-            "LISTA DE PEDIDO CODMAR",
-            "Productos vendidos el " + dia + "/" + mes + "/" + anio,
-            "",
-            ...proveedores.flatMap(proveedor => [
-                proveedor.toLocaleUpperCase("es"),
-                ...[...grupos.get(proveedor)].sort((a, b) => a.localeCompare(b, "es")).map(nombre => "• " + nombre),
-                ""
-            ])
-        ].join("\n").trim();
-        mandarWhatsApp.disabled = false;
 
         proveedores.forEach(proveedor => {
             const tarjeta = document.createElement("section");
