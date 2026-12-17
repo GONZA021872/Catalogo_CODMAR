@@ -3506,6 +3506,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
 
         // Crear un botón independiente por proveedor para enviar pedidos separados.
         proveedores.forEach(proveedor => {
+            if (proveedor.toLocaleUpperCase("es") === "SIN DISTRIBUIDOR ASIGNADO") return;
             const mandarWhatsApp = document.createElement("button");
             mandarWhatsApp.type = "button";
             mandarWhatsApp.textContent = "WHATSAPP " + proveedor.toLocaleUpperCase("es");
