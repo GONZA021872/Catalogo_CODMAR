@@ -3358,11 +3358,13 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     titulo.textContent = "LISTA DE PEDIDO";
     const acciones = document.createElement("div");
     acciones.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+    const whatsapp = document.createElement("button");
+    whatsapp.type = "button";
+    whatsapp.textContent = "ENVIAR POR WHATSAPP";
     const imprimir = document.createElement("button");
     imprimir.type = "button";
-    imprimir.textContent = "IMPRIMIR LISTA";
+    imprimir.textContent = "IMPRIMIR PEDIDO";
     imprimir.addEventListener("click", () => {
-        // Cerrar el menú antes de imprimir y excluirlo expresamente del papel.
         document.getElementById("panel-menu")?.classList.remove("menu-abierto");
         document.body.classList.add("codmar-imprimiendo-lista-pedido");
         window.print();
@@ -3371,7 +3373,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     regresar.type = "button";
     regresar.textContent = "REGRESAR A INVENTARIO";
     regresar.addEventListener("click", () => mostrarInventarioAdministracion(contenedor));
-    acciones.append(imprimir, regresar);
+    acciones.append(whatsapp, imprimir, regresar);
     encabezado.append(titulo, acciones);
 
     if (!document.getElementById("estilos-impresion-lista-pedido")) {
@@ -3431,8 +3433,18 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     estado.style.cssText = "margin:0 0 16px;color:#555;";
     seccion.appendChild(estado);
 
+    const selectorZona = document.createElement("div");
+    selectorZona.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff;";
+    const selectorEtiqueta = document.createElement("label");
+    selectorEtiqueta.textContent = "DISTRIBUIDOR:";
+    selectorEtiqueta.style.cssText = "font-weight:700;";
+    const selector = document.createElement("select");
+    selector.style.cssText = "min-width:220px;max-width:100%;padding:10px;border:1px solid #bbb;border-radius:7px;background:#fff;";
+    selectorZona.append(selectorEtiqueta, selector);
+    seccion.appendChild(selectorZona);
+
     const lista = document.createElement("div");
-    lista.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;";
+    lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;";
     seccion.appendChild(lista);
 
     try {
@@ -3504,31 +3516,26 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             return;
         }
 
-        // Crear un botón independiente por proveedor para enviar pedidos separados.
-        proveedores.forEach(proveedor => {
-            if (proveedor.toLocaleUpperCase("es") === "SIN DISTRIBUIDOR ASIGNADO") return;
-            const mandarWhatsApp = document.createElement("button");
-            mandarWhatsApp.type = "button";
-            mandarWhatsApp.textContent = "WHATSAPP " + proveedor.toLocaleUpperCase("es");
-            mandarWhatsApp.addEventListener("click", () => {
-                const lineas = [
-                    "PEDIDO CODMAR",
-                    ""
-                ];
-                [...grupos.get(proveedor).entries()]
-                    .sort((a, b) => a[0].localeCompare(b[0], "es"))
-                    .forEach(([nombre, cantidad]) => lineas.push(nombre + " " + cantidad));
-                const url = "https://wa.me/?text=" + encodeURIComponent(lineas.join("\n"));
-                window.open(url, "_blank", "noopener,noreferrer");
-            });
-            acciones.insertBefore(mandarWhatsApp, regresar);
+        const proveedoresConPedido = proveedores.filter(p => p.toLocaleUpperCase("es") !== "SIN DISTRIBUIDOR ASIGNADO");
+        proveedoresConPedido.forEach(proveedor => {
+            const opcion = document.createElement("option");
+            opcion.value = proveedor;
+            opcion.textContent = proveedor;
+            selector.appendChild(opcion);
         });
 
-        proveedores.forEach(proveedor => {
+        const dibujarPedidoSeleccionado = () => {
+            const proveedor = selector.value;
+            lista.replaceChildren();
+            if (!proveedor || !grupos.has(proveedor)) {
+                estado.textContent = "Selecciona un distribuidor para consultar su pedido.";
+                whatsapp.disabled = true;
+                return;
+            }
             const tarjeta = document.createElement("section");
             tarjeta.style.cssText = "border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;";
             const subtitulo = document.createElement("h3");
-            subtitulo.textContent = proveedor.toLocaleUpperCase("es");
+            subtitulo.textContent = "PEDIDO PARA " + proveedor.toLocaleUpperCase("es");
             subtitulo.style.cssText = "margin:0 0 10px;";
             const ul = document.createElement("ul");
             ul.style.cssText = "margin:0;padding-left:20px;line-height:1.8;";
@@ -3539,7 +3546,29 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             });
             tarjeta.append(subtitulo, ul);
             lista.appendChild(tarjeta);
+            whatsapp.disabled = false;
+        };
+
+        selector.addEventListener("change", dibujarPedidoSeleccionado);
+        whatsapp.addEventListener("click", () => {
+            const proveedor = selector.value;
+            if (!proveedor || !grupos.has(proveedor)) return;
+            const lineas = ["PEDIDO CODMAR", ""];
+            [...grupos.get(proveedor).entries()]
+                .sort((a, b) => a[0].localeCompare(b[0], "es"))
+                .forEach(([nombre, cantidad]) => lineas.push(nombre + " " + cantidad));
+            const url = "https://wa.me/?text=" + encodeURIComponent(lineas.join("\n"));
+            window.open(url, "_blank", "noopener,noreferrer");
         });
+
+        if (proveedoresConPedido.length) {
+            selector.value = proveedoresConPedido[0];
+            dibujarPedidoSeleccionado();
+        } else {
+            selectorZona.style.display = "none";
+            whatsapp.disabled = true;
+            estado.textContent += " No hay pedidos con distribuidor asignado.";
+        }
     } catch (error) {
         console.error("No se pudo cargar la lista de pedido:", error);
         estado.textContent = "No se pudo cargar la lista de pedido: " + (error.message || "Error desconocido.");
