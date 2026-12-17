@@ -3362,6 +3362,8 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     imprimir.type = "button";
     imprimir.textContent = "IMPRIMIR LISTA";
     imprimir.addEventListener("click", () => {
+        // Cerrar el menú antes de imprimir y excluirlo expresamente del papel.
+        document.getElementById("panel-menu")?.classList.remove("menu-abierto");
         document.body.classList.add("codmar-imprimiendo-lista-pedido");
         window.print();
     });
@@ -3387,8 +3389,14 @@ async function mostrarListaPedidoAdministracion(contenedor) {
                     width: 100% !important; max-width: none !important; padding: 8mm !important;
                     margin: 0 !important; color: #000 !important;
                 }
+                body.codmar-imprimiendo-lista-pedido #panel-menu,
+                body.codmar-imprimiendo-lista-pedido #boton-menu,
+                body.codmar-imprimiendo-lista-pedido .panel-menu,
+                body.codmar-imprimiendo-lista-pedido .boton-menu,
+                body.codmar-imprimiendo-lista-pedido .menu-abierto,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion button {
                     display: none !important;
+                    visibility: hidden !important;
                 }
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h2 {
                     font-size: 18pt !important; margin: 0 0 12pt !important;
