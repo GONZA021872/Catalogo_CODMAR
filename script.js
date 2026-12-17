@@ -3426,18 +3426,8 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     // Mostrar la pantalla antes de consultar datos, para que nunca quede vacía.
     contenedor.appendChild(seccion);
 
-    const partesFecha = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Mexico_City",
-        year: "numeric", month: "2-digit", day: "2-digit"
-    }).formatToParts(new Date());
-    const obtenerParte = tipo => Number(partesFecha.find(parte => parte.type === tipo)?.value);
-    let anio = obtenerParte("year");
-    let mes = obtenerParte("month");
-    let dia = obtenerParte("day");
-    let inicio = new Date(Date.UTC(anio, mes - 1, dia, 6, 0, 0));
-    let fin = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);
     const estado = document.createElement("p");
-    estado.textContent = "Productos vendidos el " + dia + "/" + mes + "/" + anio;
+    estado.textContent = "Concentrando todos los productos de las ventas confirmadas...";
     estado.style.cssText = "margin:0 0 16px;color:#555;";
     seccion.appendChild(estado);
 
@@ -3446,49 +3436,26 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     seccion.appendChild(lista);
 
     try {
-        let { data: ventas, error: errorVentas } = await clienteSupabase
+        // Consultar todas las ventas confirmadas, sin limitarse al día actual.
+        // Las ventas por selección manual y por lector de código se guardan en estas mismas tablas.
+        const { data: ventas, error: errorVentas } = await clienteSupabase
             .from("ventas_codmar")
-            .select("id")
+            .select("id,creado_en,canal")
             .eq("cliente_id", clienteId)
             .eq("estado", "confirmada")
-            .gte("creado_en", inicio.toISOString())
-            .lt("creado_en", fin.toISOString());
+            .order("creado_en", { ascending: true })
+            .limit(5000);
         if (errorVentas) throw errorVentas;
-
-        // Si aún no hay ventas confirmadas hoy (por ejemplo, justo después de medianoche),
-        // mostrar automáticamente el último día con actividad: ayer.
-        if (!(ventas || []).length) {
-            const inicioAnterior = new Date(inicio.getTime() - 24 * 60 * 60 * 1000);
-            const finAnterior = new Date(inicio.getTime());
-            const consultaAnterior = await clienteSupabase
-                .from("ventas_codmar")
-                .select("id")
-                .eq("cliente_id", clienteId)
-                .eq("estado", "confirmada")
-                .gte("creado_en", inicioAnterior.toISOString())
-                .lt("creado_en", finAnterior.toISOString());
-            if (consultaAnterior.error) throw consultaAnterior.error;
-
-            if ((consultaAnterior.data || []).length) {
-                ventas = consultaAnterior.data;
-                inicio = inicioAnterior;
-                fin = finAnterior;
-                dia = String(inicio.getUTCDate()).padStart(2, "0");
-                mes = String(inicio.getUTCMonth() + 1).padStart(2, "0");
-                anio = inicio.getUTCFullYear();
-                estado.textContent = "Productos vendidos el " + dia + "/" + mes + "/" + anio;
-            }
-        }
 
         const idsVentas = (ventas || []).map(v => v.id);
         if (!idsVentas.length) {
-            estado.textContent += ". No hay ventas confirmadas.";
+            estado.textContent = "No hay ventas confirmadas para integrar al pedido.";
             return;
         }
 
         const { data: detalles, error: errorDetalles } = await clienteSupabase
             .from("ventas_detalle_codmar")
-            .select("producto_id,producto_nombre")
+            .select("producto_id,producto_nombre,cantidad")
             .eq("cliente_id", clienteId)
             .in("venta_id", idsVentas);
         if (errorDetalles) throw errorDetalles;
@@ -3511,9 +3478,19 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             const producto = porId.get(String(detalle.producto_id));
             const proveedor = String(producto?.distribuidor || "SIN DISTRIBUIDOR ASIGNADO").trim();
             const nombre = String(producto?.nombre || detalle.producto_nombre || "Producto sin nombre").trim();
-            if (!grupos.has(proveedor)) grupos.set(proveedor, new Set());
-            grupos.get(proveedor).add(nombre);
+            if (!grupos.has(proveedor)) grupos.set(proveedor, new Map());
+            const productosProveedor = grupos.get(proveedor);
+            const cantidad = Math.max(0, Number(detalle.cantidad) || 1);
+            productosProveedor.set(nombre, (productosProveedor.get(nombre) || 0) + cantidad);
         });
+
+        const fechasVentas = (ventas || []).map(v => new Date(v.creado_en)).filter(d => !Number.isNaN(d.getTime()));
+        const formatoFechaPedido = fecha => fecha.toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" });
+        if (fechasVentas.length) {
+            const primera = formatoFechaPedido(fechasVentas[0]);
+            const ultima = formatoFechaPedido(fechasVentas[fechasVentas.length - 1]);
+            estado.textContent = "Concentrado de " + ventas.length + " ventas confirmadas (" + primera + " al " + ultima + "). Se sumaron los productos repetidos y las ventas por selección o escáner.";
+        }
 
         const proveedores = [...grupos.keys()].sort((a, b) => {
             const orden = ["Albatros", "La Fragua"];
@@ -3536,12 +3513,12 @@ async function mostrarListaPedidoAdministracion(contenedor) {
                 const lineas = [
                     "PEDIDO CODMAR",
                     "Proveedor: " + proveedor,
-                    "Fecha: " + dia + "/" + mes + "/" + anio,
+                    "Concentrado de todas las ventas confirmadas",
                     ""
                 ];
-                [...grupos.get(proveedor)]
-                    .sort((a, b) => a.localeCompare(b, "es"))
-                    .forEach(nombre => lineas.push("• " + nombre));
+                [...grupos.get(proveedor).entries()]
+                    .sort((a, b) => a[0].localeCompare(b[0], "es"))
+                    .forEach(([nombre, cantidad]) => lineas.push("• " + nombre + " | Cantidad: " + cantidad));
                 const url = "https://wa.me/?text=" + encodeURIComponent(lineas.join("\\n"));
                 window.open(url, "_blank", "noopener,noreferrer");
             });
@@ -3556,9 +3533,9 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             subtitulo.style.cssText = "margin:0 0 10px;";
             const ul = document.createElement("ul");
             ul.style.cssText = "margin:0;padding-left:20px;line-height:1.8;";
-            [...grupos.get(proveedor)].sort((a,b) => a.localeCompare(b, "es")).forEach(nombre => {
+            [...grupos.get(proveedor).entries()].sort((a,b) => a[0].localeCompare(b[0], "es")).forEach(([nombre, cantidad]) => {
                 const li = document.createElement("li");
-                li.textContent = nombre;
+                li.textContent = nombre + "  |  Cantidad: " + cantidad;
                 ul.appendChild(li);
             });
             tarjeta.append(subtitulo, ul);
