@@ -3423,12 +3423,17 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         });
     }
     seccion.appendChild(encabezado);
+    // Mostrar la pantalla antes de consultar datos, para que nunca quede vacía.
+    contenedor.appendChild(seccion);
 
-    const fechaTexto = new Intl.DateTimeFormat("en-CA", {
+    const partesFecha = new Intl.DateTimeFormat("en-US", {
         timeZone: "America/Mexico_City",
         year: "numeric", month: "2-digit", day: "2-digit"
-    }).format(new Date());
-    const [anio, mes, dia] = fechaTexto.split("-").map(Number);
+    }).formatToParts(new Date());
+    const obtenerParte = tipo => Number(partesFecha.find(parte => parte.type === tipo)?.value);
+    const anio = obtenerParte("year");
+    const mes = obtenerParte("month");
+    const dia = obtenerParte("day");
     const inicio = new Date(Date.UTC(anio, mes - 1, dia, 6, 0, 0));
     const fin = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);
     const estado = document.createElement("p");
@@ -3439,7 +3444,6 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     const lista = document.createElement("div");
     lista.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;";
     seccion.appendChild(lista);
-    contenedor.appendChild(seccion);
 
     try {
         const { data: ventas, error: errorVentas } = await clienteSupabase
@@ -3497,6 +3501,22 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             estado.textContent += ". No hay productos para pedir.";
             return;
         }
+
+        // El pedido de WhatsApp conserva los mismos grupos y productos que aparecen en pantalla.
+        const mandarWhatsApp = document.createElement("button");
+        mandarWhatsApp.type = "button";
+        mandarWhatsApp.textContent = "MANDAR PEDIDO POR WHATSAPP";
+        mandarWhatsApp.addEventListener("click", () => {
+            const lineas = ["PEDIDO CODMAR", "Fecha: " + dia + "/" + mes + "/" + anio, ""];
+            proveedores.forEach(proveedor => {
+                lineas.push(proveedor.toLocaleUpperCase("es"));
+                [...grupos.get(proveedor)].sort((a, b) => a.localeCompare(b, "es")).forEach(nombre => lineas.push("• " + nombre));
+                lineas.push("");
+            });
+            const url = "https://wa.me/?text=" + encodeURIComponent(lineas.join("\\n"));
+            window.open(url, "_blank", "noopener,noreferrer");
+        });
+        acciones.insertBefore(mandarWhatsApp, regresar);
 
         proveedores.forEach(proveedor => {
             const tarjeta = document.createElement("section");
