@@ -2419,7 +2419,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
             const botonCarta = document.createElement("button");
             botonCarta.type = "button";
             botonCarta.textContent = "IMPRIMIR COMPROBANTE CARTA";
-            botonCarta.style.cssText = "margin:10px 0 0 8px;padding:9px 13px;border:1px solid #64748b;border-radius:7px;background:#fff;color:#334155;font-weight:700;cursor:pointer;";
+            botonCarta.style.cssText = "margin:10px 0 0 8px;padding:9px 13px;border:1px solid #159c96;border-radius:7px;background:#fff;color:#137f7a;font-weight:700;cursor:pointer;";
             botonCarta.addEventListener("click", async () => {
                 botonCarta.disabled = true;
                 botonCarta.textContent = "PREPARANDO COMPROBANTE...";
@@ -2467,7 +2467,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                         *{box-sizing:border-box}
                         html,body{margin:0;padding:0;background:#fff;color:#17212b;font:12px Arial,sans-serif}
                         .hoja{width:100%;max-width:182mm;margin:0 auto}
-                        header{border-bottom:3px solid #159c96;padding:0 0 12px;margin-bottom:22px}
+                        header{padding:0 0 12px;margin-bottom:22px}
                         h1{text-align:center;font-size:30px;letter-spacing:3px;margin:0;font-weight:800;color:#123b3a}
                         .subtitulo{text-align:center;font-size:13px;margin:5px 0 0;color:#52616b;letter-spacing:1px}
                         .datos{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:0 0 22px}
@@ -2488,7 +2488,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                         .gracias{text-align:center;margin-top:48px;padding-top:15px;border-top:1px solid #dce3e8;color:#52616b;font-size:12px}
                         @media screen{body{background:#e9eef2;padding:18px}.hoja{background:#fff;padding:18mm;box-shadow:0 2px 12px #0002}}
                     </style></head><body><main class="hoja">
-                        <header><h1>CODMAR</h1><p class="subtitulo">COMPROBANTE DE VENTA</p></header>
+                        <header><h1>CODMAR</h1></header>
                         <section class="datos">
                             <div class="dato"><span class="etiqueta">Folio</span><span class="valor">${folioCarta}</span></div>
                             <div class="dato"><span class="etiqueta">Fecha</span><span class="valor">${fechaCarta}</span></div>
