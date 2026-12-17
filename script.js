@@ -2156,6 +2156,14 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
 
     const zonaFija = document.createElement("div");
     zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
+    // En celular, el encabezado debe ocupar espacio normal para no tapar la tabla.
+    const vistaMovilInventario = window.matchMedia("(max-width: 768px)").matches;
+    if (vistaMovilInventario) {
+        zonaFija.style.position = "relative";
+        zonaFija.style.top = "auto";
+        zonaFija.style.left = "auto";
+        zonaFija.style.width = "100%";
+    }
     const encabezado = document.createElement("div");
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;padding:12px 0;border-bottom:1px solid #e5e5e5;";
     const titulo = document.createElement("h2");
@@ -3051,7 +3059,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     contenedor.appendChild(seccion);
     // Reserva exactamente el alto del encabezado fijo, igual que INVENTARIO.
     const ajustarEspacioEncabezado = () => {
-        espacioZonaFija.style.height = zonaFija.offsetHeight + "px";
+        espacioZonaFija.style.height = vistaMovilInventario ? "0px" : zonaFija.offsetHeight + "px";
     };
     ajustarEspacioEncabezado();
     if (typeof ResizeObserver !== "undefined") {
@@ -3847,7 +3855,8 @@ async function mostrarInventarioAdministracion(contenedor) {
         buscar.addEventListener("input", dibujarFilas);
         categoria.addEventListener("change", dibujarFilas);
         dibujarFilas();
-        lectorCodigo.focus();
+        // Evitar que el teclado del celular se abra solo y cubra el inventario.
+        if (!vistaMovilInventario) lectorCodigo.focus();
     } catch (error) {
         console.error("Error al cargar inventario:", error);
         estado.textContent = "No se pudo cargar el inventario: " + (error.message || "error desconocido.");
