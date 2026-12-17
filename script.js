@@ -2476,7 +2476,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                         .valor{font-size:12px;font-weight:600}
                         table{width:100%;border-collapse:collapse;table-layout:fixed}
                         thead{display:table-header-group}
-                        th{background:#eef5f5;color:#183b3a;font-size:11px;text-align:left;padding:11px 9px;border-bottom:2px solid #159c96}
+                        th{background:#eef5f5;color:#183b3a;font-size:11px;text-align:left;padding:11px 9px}
                         td{padding:10px 9px;border-bottom:1px solid #dce3e8;vertical-align:top;font-size:11px;overflow-wrap:anywhere}
                         th:first-child,td:first-child{width:52%}
                         th:nth-child(2),td:nth-child(2){width:10%;text-align:center}
@@ -2484,7 +2484,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
                         th:nth-child(4),td:nth-child(4){width:19%;text-align:right;white-space:nowrap}
                         .resumen{width:75mm;margin:22px 0 0 auto}
                         .resumen p{display:flex;justify-content:space-between;margin:9px 0;padding-bottom:7px;border-bottom:1px solid #e2e8f0}
-                        .total{font-size:17px;font-weight:800;border-top:2px solid #159c96;padding-top:12px}
+                        .total{font-size:17px;font-weight:800;padding-top:12px}
                         .gracias{text-align:center;margin-top:48px;padding-top:15px;border-top:1px solid #dce3e8;color:#52616b;font-size:12px}
                         @media screen{body{background:#e9eef2;padding:18px}.hoja{background:#fff;padding:18mm;box-shadow:0 2px 12px #0002}}
                     </style></head><body><main class="hoja">
