@@ -2156,9 +2156,6 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
 
     const zonaFija = document.createElement("div");
     zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
-    if (vistaMovilInventario) {
-        zonaFija.style.cssText = "position:relative;top:auto;left:auto;width:100%;z-index:2;background:#fff;padding:8px 0 10px;box-sizing:border-box;box-shadow:none;";
-    }
     // En celular, el encabezado debe ocupar espacio normal para no tapar la tabla.
     const vistaMovilInventario = window.matchMedia("(max-width: 768px)").matches;
     if (vistaMovilInventario) {
@@ -3062,7 +3059,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     contenedor.appendChild(seccion);
     // Reserva exactamente el alto del encabezado fijo, igual que INVENTARIO.
     const ajustarEspacioEncabezado = () => {
-        espacioZonaFija.style.height = vistaMovilInventario ? "0px" : zonaFija.offsetHeight + "px";
+        espacioZonaFija.style.height = zonaFija.offsetHeight + "px";
     };
     ajustarEspacioEncabezado();
     if (typeof ResizeObserver !== "undefined") {
