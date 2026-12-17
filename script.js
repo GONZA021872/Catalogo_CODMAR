@@ -2598,7 +2598,15 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
     tituloPagos.textContent = "VENTAS POR FORMA DE PAGO";
     const tablaPagos = document.createElement("div");
     pagos.append(tituloPagos, tablaPagos);
-    seccion.append(encabezado, filtros, estado, resumen, pagos);
+
+    const detalleVentas = document.createElement("div");
+    detalleVentas.style.cssText = "margin-top:24px;overflow-x:auto;";
+    const tituloDetalleVentas = document.createElement("h3");
+    tituloDetalleVentas.textContent = "VENTAS REGISTRADAS DEL DÍA";
+    const tablaDetalleVentas = document.createElement("div");
+    detalleVentas.append(tituloDetalleVentas, tablaDetalleVentas);
+
+    seccion.append(encabezado, filtros, estado, resumen, pagos, detalleVentas);
     contenedor.appendChild(seccion);
 
     const moneda = valor => Number(valor || 0).toLocaleString("es-MX", {style:"currency",currency:"MXN"});
@@ -2630,6 +2638,7 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
         estado.textContent = "Consultando ventas del día...";
         resumen.replaceChildren();
         tablaPagos.replaceChildren();
+        tablaDetalleVentas.replaceChildren();
         try {
             const [anio, mes, dia] = fecha.value.split("-").map(Number);
             const inicio = new Date(anio, mes-1, dia, 0, 0, 0, 0);
@@ -2645,20 +2654,98 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
             if (error) throw error;
             const ventas = Array.isArray(data) ? data : [];
             const validas = ventas.filter(v => !["cancelada","cancelado","anulada","anulado"].includes(String(v.estado || "").toLowerCase()));
-            const totalVentas = validas.reduce((a,v) => a + Number(v.total || 0), 0);
-            const costo = validas.reduce((a,v) => a + Number(v.costo_total || 0), 0);
-            const utilidad = validas.reduce((a,v) => a + Number(v.utilidad_bruta ?? (Number(v.total || 0)-Number(v.costo_total || 0)), 0), 0);
-            const descuentos = validas.reduce((a,v) => a + Number(v.descuento || 0), 0);
+
+            // Algunas ventas de prueba guardaron correctamente sus renglones,
+            // pero dejaron en cero los totales de la cabecera. Recuperar importes
+            // desde ventas_detalle_codmar sin modificar los registros originales.
+            const idsVentas = validas.map(v => v.id);
+            let detalles = [];
+            if (idsVentas.length) {
+                const { data: datosDetalle, error: errorDetalle } = await clienteSupabase
+                    .from("ventas_detalle_codmar")
+                    .select("venta_id,cantidad,precio_venta,precio_costo,importe,costo_importe")
+                    .eq("cliente_id", clienteId)
+                    .in("venta_id", idsVentas);
+                if (errorDetalle) throw errorDetalle;
+                detalles = Array.isArray(datosDetalle) ? datosDetalle : [];
+            }
+            const resumenPorVenta = new Map();
+            detalles.forEach(d => {
+                const actual = resumenPorVenta.get(d.venta_id) || { importe:0, costo:0, renglones:0, sinCosto:0 };
+                const importe = Number(d.importe);
+                actual.importe += Number.isFinite(importe) && importe > 0
+                    ? importe : Number(d.cantidad || 0) * Number(d.precio_venta || 0);
+                const costoImporte = Number(d.costo_importe);
+                actual.costo += Number.isFinite(costoImporte) && costoImporte > 0
+                    ? costoImporte : Number(d.cantidad || 0) * Number(d.precio_costo || 0);
+                if (!(Number(d.precio_costo) > 0)) actual.sinCosto++;
+                actual.renglones++;
+                resumenPorVenta.set(d.venta_id, actual);
+            });
+            const ventasCalculadas = validas.map(v => {
+                const detalle = resumenPorVenta.get(v.id) || { importe:0, costo:0, renglones:0, sinCosto:0 };
+                const subtotal = Number(v.subtotal) > 0 ? Number(v.subtotal) : detalle.importe;
+                const descuento = Number(v.descuento) || 0;
+                const total = Number(v.total) > 0 ? Number(v.total) : Math.max(0, subtotal - descuento);
+                const costoVenta = Number(v.costo_total) > 0 ? Number(v.costo_total) : detalle.costo;
+                const utilidadVenta = Number(v.utilidad_bruta) !== 0
+                    ? Number(v.utilidad_bruta) : total - costoVenta;
+                return { ...v, totalReporte:total, costoReporte:costoVenta, utilidadReporte:utilidadVenta, detalleReporte:detalle };
+            });
+            const totalVentas = ventasCalculadas.reduce((a,v) => a + v.totalReporte, 0);
+            const costo = ventasCalculadas.reduce((a,v) => a + v.costoReporte, 0);
+            const utilidad = ventasCalculadas.reduce((a,v) => a + v.utilidadReporte, 0);
+            const descuentos = ventasCalculadas.reduce((a,v) => a + Number(v.descuento || 0), 0);
+            const renglonesSinCosto = ventasCalculadas.reduce((a,v) => a + v.detalleReporte.sinCosto, 0);
             resumen.append(
-                tarjeta("TOTAL VENDIDO", moneda(totalVentas), validas.length + " ventas registradas"),
-                tarjeta("COSTO DE MERCANCÍA", moneda(costo), "Costo guardado al momento de vender"),
-                tarjeta("GANANCIA BRUTA", moneda(utilidad), "Venta menos costo de mercancía"),
+                tarjeta("TOTAL VENDIDO", moneda(totalVentas), ventasCalculadas.length + " ventas registradas"),
+                tarjeta("COSTO DE MERCANCÍA", moneda(costo), "Recuperado del detalle de cada venta cuando la cabecera está en cero"),
+                tarjeta("GANANCIA BRUTA", moneda(utilidad), "Venta menos costo registrado"),
                 tarjeta("DESCUENTOS", moneda(descuentos), "Descuentos registrados")
             );
+            if (renglonesSinCosto) {
+                const avisoCosto = document.createElement("p");
+                avisoCosto.style.cssText = "padding:10px;background:#fff8e6;border:1px solid #f0d58a;border-radius:7px;color:#725400;";
+                avisoCosto.textContent = "Aviso: " + renglonesSinCosto + " renglones no tienen precio de costo guardado; la ganancia puede estar sobreestimada.";
+                resumen.after(avisoCosto);
+            }
+
+            const tablaVentasDia = document.createElement("table");
+            tablaVentasDia.style.cssText = "width:100%;min-width:650px;border-collapse:collapse;text-align:left;";
+            const encabezadoVentasDia = document.createElement("tr");
+            ["Hora","Folio","Forma de pago","Productos","Total"].forEach(texto => {
+                const th = document.createElement("th");
+                th.textContent = texto;
+                th.style.cssText = "padding:9px;background:#f5f7f7;border-bottom:1px solid #ddd;";
+                encabezadoVentasDia.appendChild(th);
+            });
+            const theadVentasDia = document.createElement("thead");
+            theadVentasDia.appendChild(encabezadoVentasDia);
+            const tbodyVentasDia = document.createElement("tbody");
+            ventasCalculadas.forEach(v => {
+                const fila = document.createElement("tr");
+                const hora = new Date(v.creado_en).toLocaleTimeString("es-MX", {hour:"2-digit",minute:"2-digit"});
+                [hora, v.folio || "Sin folio", v.forma_pago || "No especificada",
+                    String(v.detalleReporte.renglones), moneda(v.totalReporte)].forEach((valor, indice) => {
+                    const td = document.createElement("td");
+                    td.textContent = valor;
+                    td.style.cssText = "padding:9px;border-bottom:1px solid #eee;" + (indice === 4 ? "text-align:right;font-weight:700;" : "");
+                    fila.appendChild(td);
+                });
+                tbodyVentasDia.appendChild(fila);
+            });
+            tablaVentasDia.append(theadVentasDia, tbodyVentasDia);
+            if (ventasCalculadas.length) tablaDetalleVentas.appendChild(tablaVentasDia);
+            else {
+                const vacioVentas = document.createElement("p");
+                vacioVentas.textContent = "No hay ventas registradas para esta fecha.";
+                tablaDetalleVentas.appendChild(vacioVentas);
+            }
+
             const agrupado = new Map();
-            validas.forEach(v => {
+            ventasCalculadas.forEach(v => {
                 const forma = String(v.forma_pago || "No especificada");
-                agrupado.set(forma, (agrupado.get(forma) || 0) + Number(v.total || 0));
+                agrupado.set(forma, (agrupado.get(forma) || 0) + v.totalReporte);
             });
             if (!agrupado.size) {
                 const vacio = document.createElement("p");
