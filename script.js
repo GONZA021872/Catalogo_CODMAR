@@ -3431,11 +3431,11 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         year: "numeric", month: "2-digit", day: "2-digit"
     }).formatToParts(new Date());
     const obtenerParte = tipo => Number(partesFecha.find(parte => parte.type === tipo)?.value);
-    const anio = obtenerParte("year");
-    const mes = obtenerParte("month");
-    const dia = obtenerParte("day");
-    const inicio = new Date(Date.UTC(anio, mes - 1, dia, 6, 0, 0));
-    const fin = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);
+    let anio = obtenerParte("year");
+    let mes = obtenerParte("month");
+    let dia = obtenerParte("day");
+    let inicio = new Date(Date.UTC(anio, mes - 1, dia, 6, 0, 0));
+    let fin = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);
     const estado = document.createElement("p");
     estado.textContent = "Productos vendidos el " + dia + "/" + mes + "/" + anio;
     estado.style.cssText = "margin:0 0 16px;color:#555;";
@@ -3446,7 +3446,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     seccion.appendChild(lista);
 
     try {
-        const { data: ventas, error: errorVentas } = await clienteSupabase
+        let { data: ventas, error: errorVentas } = await clienteSupabase
             .from("ventas_codmar")
             .select("id")
             .eq("cliente_id", clienteId)
@@ -3454,6 +3454,31 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             .gte("creado_en", inicio.toISOString())
             .lt("creado_en", fin.toISOString());
         if (errorVentas) throw errorVentas;
+
+        // Si aún no hay ventas confirmadas hoy (por ejemplo, justo después de medianoche),
+        // mostrar automáticamente el último día con actividad: ayer.
+        if (!(ventas || []).length) {
+            const inicioAnterior = new Date(inicio.getTime() - 24 * 60 * 60 * 1000);
+            const finAnterior = new Date(inicio.getTime());
+            const consultaAnterior = await clienteSupabase
+                .from("ventas_codmar")
+                .select("id")
+                .eq("cliente_id", clienteId)
+                .eq("estado", "confirmada")
+                .gte("creado_en", inicioAnterior.toISOString())
+                .lt("creado_en", finAnterior.toISOString());
+            if (consultaAnterior.error) throw consultaAnterior.error;
+
+            if ((consultaAnterior.data || []).length) {
+                ventas = consultaAnterior.data;
+                inicio = inicioAnterior;
+                fin = finAnterior;
+                dia = String(inicio.getUTCDate()).padStart(2, "0");
+                mes = String(inicio.getUTCMonth() + 1).padStart(2, "0");
+                anio = inicio.getUTCFullYear();
+                estado.textContent = "Productos vendidos el " + dia + "/" + mes + "/" + anio;
+            }
+        }
 
         const idsVentas = (ventas || []).map(v => v.id);
         if (!idsVentas.length) {
