@@ -2683,9 +2683,9 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
                 if (errorProductos) throw errorProductos;
                 (productosCatalogo || []).forEach(p => {
                     const categoriaNormalizada = String(p.categoria || "")
-                        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+                        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
                         .trim().toLocaleLowerCase("es");
-                    categoriasPorProducto.set(p.id, categoriaNormalizada);
+                    categoriasPorProducto.set(String(p.id), categoriaNormalizada);
                 });
             }
 
@@ -2700,7 +2700,7 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
                 actual.importe += importe;
                 actual.renglones++;
 
-                if (categoriasPorProducto.get(d.producto_id) === "medicamentos") {
+                if (categoriasPorProducto.get(String(d.producto_id)) === "medicamentos") {
                     actual.medicamentosImporte += importe;
                     const costoImporte = Number(d.costo_importe);
                     actual.medicamentosCosto += costoImporte > 0
