@@ -3527,21 +3527,26 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             return;
         }
 
-        // El pedido de WhatsApp conserva los mismos grupos y productos que aparecen en pantalla.
-        const mandarWhatsApp = document.createElement("button");
-        mandarWhatsApp.type = "button";
-        mandarWhatsApp.textContent = "MANDAR PEDIDO POR WHATSAPP";
-        mandarWhatsApp.addEventListener("click", () => {
-            const lineas = ["PEDIDO CODMAR", "Fecha: " + dia + "/" + mes + "/" + anio, ""];
-            proveedores.forEach(proveedor => {
-                lineas.push(proveedor.toLocaleUpperCase("es"));
-                [...grupos.get(proveedor)].sort((a, b) => a.localeCompare(b, "es")).forEach(nombre => lineas.push("• " + nombre));
-                lineas.push("");
+        // Crear un botón independiente por proveedor para enviar pedidos separados.
+        proveedores.forEach(proveedor => {
+            const mandarWhatsApp = document.createElement("button");
+            mandarWhatsApp.type = "button";
+            mandarWhatsApp.textContent = "WHATSAPP " + proveedor.toLocaleUpperCase("es");
+            mandarWhatsApp.addEventListener("click", () => {
+                const lineas = [
+                    "PEDIDO CODMAR",
+                    "Proveedor: " + proveedor,
+                    "Fecha: " + dia + "/" + mes + "/" + anio,
+                    ""
+                ];
+                [...grupos.get(proveedor)]
+                    .sort((a, b) => a.localeCompare(b, "es"))
+                    .forEach(nombre => lineas.push("• " + nombre));
+                const url = "https://wa.me/?text=" + encodeURIComponent(lineas.join("\\n"));
+                window.open(url, "_blank", "noopener,noreferrer");
             });
-            const url = "https://wa.me/?text=" + encodeURIComponent(lineas.join("\\n"));
-            window.open(url, "_blank", "noopener,noreferrer");
+            acciones.insertBefore(mandarWhatsApp, regresar);
         });
-        acciones.insertBefore(mandarWhatsApp, regresar);
 
         proveedores.forEach(proveedor => {
             const tarjeta = document.createElement("section");
