@@ -3343,6 +3343,122 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     }
 }
 
+async function mostrarListaPedidoAdministracion(contenedor) {
+    if (!contenedor) return;
+    contenedor.replaceChildren();
+    contenedor.style.zIndex = "800";
+
+    const seccion = document.createElement("section");
+    seccion.className = "catalogo-medicamentos-codmar lista-pedido-administracion";
+    seccion.style.cssText = "width:100%;max-width:1100px;margin:0 auto;padding:16px;box-sizing:border-box;";
+
+    const encabezado = document.createElement("div");
+    encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;";
+    const titulo = document.createElement("h2");
+    titulo.textContent = "LISTA DE PEDIDO";
+    const regresar = document.createElement("button");
+    regresar.type = "button";
+    regresar.textContent = "REGRESAR A INVENTARIO";
+    regresar.addEventListener("click", () => mostrarInventarioAdministracion(contenedor));
+    encabezado.append(titulo, regresar);
+    seccion.appendChild(encabezado);
+
+    const fechaTexto = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Mexico_City",
+        year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+    const [anio, mes, dia] = fechaTexto.split("-").map(Number);
+    const inicio = new Date(Date.UTC(anio, mes - 1, dia, 6, 0, 0));
+    const fin = new Date(inicio.getTime() + 24 * 60 * 60 * 1000);
+    const estado = document.createElement("p");
+    estado.textContent = "Productos vendidos el " + dia + "/" + mes + "/" + anio;
+    estado.style.cssText = "margin:0 0 16px;color:#555;";
+    seccion.appendChild(estado);
+
+    const lista = document.createElement("div");
+    lista.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;";
+    seccion.appendChild(lista);
+    contenedor.appendChild(seccion);
+
+    try {
+        const { data: ventas, error: errorVentas } = await clienteSupabase
+            .from("ventas_codmar")
+            .select("id")
+            .eq("cliente_id", clienteId)
+            .eq("estado", "confirmada")
+            .gte("creado_en", inicio.toISOString())
+            .lt("creado_en", fin.toISOString());
+        if (errorVentas) throw errorVentas;
+
+        const idsVentas = (ventas || []).map(v => v.id);
+        if (!idsVentas.length) {
+            estado.textContent += ". No hay ventas confirmadas.";
+            return;
+        }
+
+        const { data: detalles, error: errorDetalles } = await clienteSupabase
+            .from("ventas_detalle_codmar")
+            .select("producto_id,producto_nombre")
+            .eq("cliente_id", clienteId)
+            .in("venta_id", idsVentas);
+        if (errorDetalles) throw errorDetalles;
+
+        const idsProductos = [...new Set((detalles || []).map(d => d.producto_id).filter(Boolean))];
+        let productos = [];
+        if (idsProductos.length) {
+            const { data, error } = await clienteSupabase
+                .from("catalogo_codmar")
+                .select("id,nombre,distribuidor")
+                .eq("cliente_id", clienteId)
+                .in("id", idsProductos);
+            if (error) throw error;
+            productos = data || [];
+        }
+
+        const porId = new Map(productos.map(p => [String(p.id), p]));
+        const grupos = new Map();
+        (detalles || []).forEach(detalle => {
+            const producto = porId.get(String(detalle.producto_id));
+            const proveedor = String(producto?.distribuidor || "SIN DISTRIBUIDOR ASIGNADO").trim();
+            const nombre = String(producto?.nombre || detalle.producto_nombre || "Producto sin nombre").trim();
+            if (!grupos.has(proveedor)) grupos.set(proveedor, new Set());
+            grupos.get(proveedor).add(nombre);
+        });
+
+        const proveedores = [...grupos.keys()].sort((a, b) => {
+            const orden = ["Albatros", "La Fragua"];
+            const ia = orden.indexOf(a), ib = orden.indexOf(b);
+            if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+            return a.localeCompare(b, "es");
+        });
+
+        if (!proveedores.length) {
+            estado.textContent += ". No hay productos para pedir.";
+            return;
+        }
+
+        proveedores.forEach(proveedor => {
+            const tarjeta = document.createElement("section");
+            tarjeta.style.cssText = "border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;";
+            const subtitulo = document.createElement("h3");
+            subtitulo.textContent = proveedor.toLocaleUpperCase("es");
+            subtitulo.style.cssText = "margin:0 0 10px;";
+            const ul = document.createElement("ul");
+            ul.style.cssText = "margin:0;padding-left:20px;line-height:1.8;";
+            [...grupos.get(proveedor)].sort((a,b) => a.localeCompare(b, "es")).forEach(nombre => {
+                const li = document.createElement("li");
+                li.textContent = nombre;
+                ul.appendChild(li);
+            });
+            tarjeta.append(subtitulo, ul);
+            lista.appendChild(tarjeta);
+        });
+    } catch (error) {
+        console.error("No se pudo cargar la lista de pedido:", error);
+        estado.textContent = "No se pudo cargar la lista de pedido: " + (error.message || "Error desconocido.");
+    }
+}
+
 async function mostrarInventarioAdministracion(contenedor) {
     if (!contenedor) return;
 
@@ -3359,11 +3475,18 @@ async function mostrarInventarioAdministracion(contenedor) {
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;";
     const titulo = document.createElement("h2");
     titulo.textContent = "INVENTARIO";
+    const accionesEncabezado = document.createElement("div");
+    accionesEncabezado.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+    const pedido = document.createElement("button");
+    pedido.type = "button";
+    pedido.textContent = "LISTA DE PEDIDO";
+    pedido.addEventListener("click", () => mostrarListaPedidoAdministracion(contenedor));
     const regresar = document.createElement("button");
     regresar.type = "button";
     regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
-    encabezado.append(titulo, regresar);
+    accionesEncabezado.append(pedido, regresar);
+    encabezado.append(titulo, accionesEncabezado);
     zonaFija.appendChild(encabezado);
 
     const nota = document.createElement("p");
