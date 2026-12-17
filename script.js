@@ -3519,7 +3519,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
                 ];
                 [...grupos.get(proveedor).entries()]
                     .sort((a, b) => a[0].localeCompare(b[0], "es"))
-                    .forEach(([nombre, cantidad]) => lineas.push("• " + nombre + " - " + cantidad + " pzas."));
+                    .forEach(([nombre, cantidad]) => lineas.push(nombre + " " + cantidad));
                 const url = "https://wa.me/?text=" + encodeURIComponent(lineas.join("\\n"));
                 window.open(url, "_blank", "noopener,noreferrer");
             });
