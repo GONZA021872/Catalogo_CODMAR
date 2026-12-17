@@ -2606,7 +2606,14 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
     const tablaDetalleVentas = document.createElement("div");
     detalleVentas.append(tituloDetalleVentas, tablaDetalleVentas);
 
-    seccion.append(encabezado, filtros, estado, resumen, pagos, detalleVentas);
+    const detalleSinCosto = document.createElement("div");
+    detalleSinCosto.style.cssText = "margin-top:24px;overflow-x:auto;";
+    const tituloSinCosto = document.createElement("h3");
+    tituloSinCosto.textContent = "PRODUCTOS SIN COSTO REGISTRADO";
+    const tablaSinCosto = document.createElement("div");
+    detalleSinCosto.append(tituloSinCosto, tablaSinCosto);
+
+    seccion.append(encabezado, filtros, estado, resumen, pagos, detalleVentas, detalleSinCosto);
     contenedor.appendChild(seccion);
 
     const moneda = valor => Number(valor || 0).toLocaleString("es-MX", {style:"currency",currency:"MXN"});
@@ -2639,6 +2646,8 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
         resumen.replaceChildren();
         tablaPagos.replaceChildren();
         tablaDetalleVentas.replaceChildren();
+        tablaSinCosto.replaceChildren();
+        detalleSinCosto.style.display = "none";
         try {
             const [anio, mes, dia] = fecha.value.split("-").map(Number);
             const inicio = new Date(anio, mes-1, dia, 0, 0, 0, 0);
@@ -2663,7 +2672,7 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
             if (idsVentas.length) {
                 const { data: datosDetalle, error: errorDetalle } = await clienteSupabase
                     .from("ventas_detalle_codmar")
-                    .select("venta_id,cantidad,precio_venta,precio_costo,importe,costo_importe")
+                    .select("venta_id,producto_nombre,cantidad,precio_venta,precio_costo,importe,costo_importe")
                     .eq("cliente_id", clienteId)
                     .in("venta_id", idsVentas);
                 if (errorDetalle) throw errorDetalle;
@@ -2697,17 +2706,49 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
             const utilidad = ventasCalculadas.reduce((a,v) => a + v.utilidadReporte, 0);
             const descuentos = ventasCalculadas.reduce((a,v) => a + Number(v.descuento || 0), 0);
             const renglonesSinCosto = ventasCalculadas.reduce((a,v) => a + v.detalleReporte.sinCosto, 0);
+            const productosSinCosto = detalles.filter(d => !(Number(d.precio_costo) > 0));
+            const ventaSinCosto = productosSinCosto.reduce((a,d) => a + (Number(d.importe) > 0 ? Number(d.importe) : Number(d.cantidad || 0) * Number(d.precio_venta || 0)), 0);
             resumen.append(
                 tarjeta("TOTAL VENDIDO", moneda(totalVentas), ventasCalculadas.length + " ventas registradas"),
-                tarjeta("COSTO DE MERCANCÍA", moneda(costo), "Recuperado del detalle de cada venta cuando la cabecera está en cero"),
-                tarjeta("GANANCIA BRUTA", moneda(utilidad), "Venta menos costo registrado"),
+                tarjeta("COSTO DE MERCANCÍA", moneda(costo), "Suma de los costos que sí están registrados"),
+                tarjeta("GANANCIA BRUTA PROVISIONAL", moneda(utilidad), renglonesSinCosto ? "No descuenta el costo de " + moneda(ventaSinCosto) + " en productos sin costo" : "Venta menos costo registrado"),
                 tarjeta("DESCUENTOS", moneda(descuentos), "Descuentos registrados")
             );
             if (renglonesSinCosto) {
                 const avisoCosto = document.createElement("p");
                 avisoCosto.style.cssText = "padding:10px;background:#fff8e6;border:1px solid #f0d58a;border-radius:7px;color:#725400;";
-                avisoCosto.textContent = "Aviso: " + renglonesSinCosto + " renglones no tienen precio de costo guardado; la ganancia puede estar sobreestimada.";
+                avisoCosto.textContent = "Aviso: " + renglonesSinCosto + " renglones (" + moneda(ventaSinCosto) + " en ventas) no tienen precio de costo. Se incluyen en ventas, pero no en el costo ni en la ganancia definitiva.";
                 resumen.after(avisoCosto);
+
+                const tablaFaltantes = document.createElement("table");
+                tablaFaltantes.style.cssText = "width:100%;min-width:600px;border-collapse:collapse;text-align:left;";
+                const encabezadoFaltantes = document.createElement("tr");
+                ["Producto","Cantidad","Precio de venta","Importe vendido"].forEach(texto => {
+                    const th = document.createElement("th");
+                    th.textContent = texto;
+                    th.style.cssText = "padding:9px;background:#fff8e6;border-bottom:1px solid #e8d9ae;";
+                    encabezadoFaltantes.appendChild(th);
+                });
+                const theadFaltantes = document.createElement("thead");
+                theadFaltantes.appendChild(encabezadoFaltantes);
+                const tbodyFaltantes = document.createElement("tbody");
+                productosSinCosto.forEach(d => {
+                    const fila = document.createElement("tr");
+                    const importe = Number(d.importe) > 0 ? Number(d.importe) : Number(d.cantidad || 0) * Number(d.precio_venta || 0);
+                    [d.producto_nombre || "Producto sin nombre", String(d.cantidad || 0), moneda(d.precio_venta), moneda(importe)].forEach((valor, indice) => {
+                        const td = document.createElement("td");
+                        td.textContent = valor;
+                        td.style.cssText = "padding:9px;border-bottom:1px solid #eee;" + (indice === 3 ? "text-align:right;font-weight:700;" : "");
+                        fila.appendChild(td);
+                    });
+                    tbodyFaltantes.appendChild(fila);
+                });
+                tablaFaltantes.append(theadFaltantes, tbodyFaltantes);
+                const totalFaltante = document.createElement("p");
+                totalFaltante.style.cssText = "font-weight:700;text-align:right;padding:8px;";
+                totalFaltante.textContent = "Venta de productos sin costo: " + moneda(ventaSinCosto);
+                tablaSinCosto.append(tablaFaltantes, totalFaltante);
+                detalleSinCosto.style.display = "block";
             }
 
             const tablaVentasDia = document.createElement("table");
