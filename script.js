@@ -246,19 +246,6 @@ if (campoPassword && botonMostrarPassword) {
         pantallaLogin.style.setProperty("display", "flex", "important");
     }
 
-    // Mostrar el acceso a pedidos inmediatamente después de validar la sesión.
-    // No depender de consultas posteriores del perfil o del catálogo.
-    const botonPedidosRecibidos = document.getElementById("boton-pedidos-recibidos");
-    const accesosPedidosPendientes = document.getElementById("accesos-pedidos-pendientes");
-    if (session && sesionValidaParaNegocio && accesosPedidosPendientes && botonPedidosRecibidos) {
-        document.body.appendChild(accesosPedidosPendientes);
-        accesosPedidosPendientes.hidden = false;
-        accesosPedidosPendientes.style.cssText =
-            "position:fixed;right:18px;bottom:18px;z-index:1200;display:block;background:transparent;padding:0;margin:0;";
-        botonPedidosRecibidos.classList.add("modo-activo");
-        botonPedidosRecibidos.style.cssText =
-            "position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 18px;border:1px solid #117f7a;border-radius:8px;background:#159c96;color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;";
-    }
    
           
          
@@ -3978,8 +3965,18 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             });
             controlesModo.appendChild(botonVentasMostrador);
 
-            // Pedidos recibidos permanece fijo fuera de esta vista para no desaparecer
-            // cuando Administración reemplaza el contenido por Ventas o Inventario.
+            // PEDIDOS RECIBIDOS se integra en la barra de botones de Administración.
+            // Se coloca aquí, dentro de la vista administrativa, para que sea visible
+            // junto a los demás controles y no quede flotando fuera del panel.
+            const accesoPedidosAdmin = document.getElementById("accesos-pedidos-pendientes");
+            const botonPedidosAdmin = document.getElementById("boton-pedidos-recibidos");
+            if (accesoPedidosAdmin && botonPedidosAdmin) {
+                accesoPedidosAdmin.hidden = false;
+                accesoPedidosAdmin.style.cssText = "display:inline-flex;position:static;padding:0;margin:0;background:transparent;";
+                botonPedidosAdmin.classList.add("modo-activo");
+                botonPedidosAdmin.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px;border:1px solid #117f7a;border-radius:8px;background:#159c96;color:#fff;font-weight:700;cursor:pointer;";
+                controlesModo.appendChild(accesoPedidosAdmin);
+            }
 
             if (modoSeleccionBorradoAdministracion) {
                 const botonBorrarSeleccionados = document.createElement("button");
