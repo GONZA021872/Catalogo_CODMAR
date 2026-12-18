@@ -29,6 +29,7 @@
   let carrito = [];
   let pedidoEfectivoRegistrado = false;
   let pedidoEfectivoEnCurso = false;
+  let pedidoWhatsAppEnCurso = false;
   let telefonoPedidosTienda = "";
   let nombreTiendaActiva = "CODMAR";
 
@@ -774,19 +775,27 @@
   }
 
   async function enviarPedido() {
-    if (!carrito.length) return;
+    if (!carrito.length || pedidoWhatsAppEnCurso) return;
     if (!telefonoPedidosTienda) {
       mostrarEstado("Esta tienda aún no ha configurado su WhatsApp para recibir pedidos.", "error");
       return;
     }
+
+    // Bloquear dobles clics y conservar una copia para el ticket antes de vaciar el carrito.
+    pedidoWhatsAppEnCurso = true;
+    const botonEnviar = porId("enviar-pedido");
+    if (botonEnviar) botonEnviar.disabled = true;
+    const itemsPedido = carrito.map(item => ({ ...item }));
+    const total = itemsPedido.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
+
     // Abrir una pestaña durante el gesto del usuario para evitar que el navegador bloquee WhatsApp.
     mostrarEstado("Registrando el pedido en CODMAR...", "info");
     const ventanaWhatsApp = window.open("about:blank", "_blank");
-    const total = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0);
     const fecha = new Date().toLocaleString("es-MX", {
       day: "2-digit", month: "2-digit", year: "numeric",
       hour: "2-digit", minute: "2-digit"
     });
+
     try {
       const requestId = crypto.randomUUID();
       const { data, error } = await supabase.functions.invoke("codmar-mercadopago", {
@@ -794,7 +803,7 @@
           action: "create_whatsapp_order",
           negocio_slug: negocioSlugTienda,
           request_id: requestId,
-          items: carrito.map(item => ({ id: item.id, quantity: item.cantidad }))
+          items: itemsPedido.map(item => ({ id: item.id, quantity: item.cantidad }))
         }
       });
       if (error) {
@@ -808,6 +817,11 @@
       if (!data?.success || !data?.order?.id) {
         throw new Error(data?.error || "No se confirmó el registro del pedido.");
       }
+
+      // El pedido ya quedó guardado en CODMAR. Vaciar el carrito sólo después de confirmarlo.
+      carrito = [];
+      actualizarCarrito();
+
       const folio = String(data.order.external_reference || data.order.id).slice(-8).toUpperCase();
       const monedaTicket = valor => "$" + (Number(valor) || 0).toLocaleString("es-MX", {
         maximumFractionDigits: 0
@@ -827,7 +841,7 @@
         const caracteresFinal = Math.floor(espacioRestante / 2);
         return nombre.slice(0, caracteresInicio) + "…" + nombre.slice(-caracteresFinal);
       };
-      const lineasProductos = carrito.flatMap(item => {
+      const lineasProductos = itemsPedido.flatMap(item => {
         const nombreCompleto = (item.nombre + (item.presentacion ? " " + item.presentacion : "")).trim();
         const nombre = ajustarNombreTicket(nombreCompleto);
         const valores = String(item.cantidad).padStart(3).padEnd(anchoCantidad) +
@@ -853,11 +867,14 @@
       const urlWhatsApp = "https://wa.me/" + telefonoPedidosTienda + "?text=" + encodeURIComponent(mensaje);
       if (ventanaWhatsApp) ventanaWhatsApp.location.href = urlWhatsApp;
       else window.location.href = urlWhatsApp;
-      mostrarEstado("Pedido guardado en CODMAR. Folio: " + folio + ". Ahora confirma el envío en WhatsApp.", "exito");
+      mostrarEstado("Pedido guardado en CODMAR. El carrito quedó vacío. Folio: " + folio + ". Confirma el envío en WhatsApp.", "exito");
     } catch (error) {
       if (ventanaWhatsApp && !ventanaWhatsApp.closed) ventanaWhatsApp.close();
-      console.error("Error al registrar pedido de WhatsApp:", error);
+      console.error("Error al registrar el pedido de WhatsApp:", error);
       mostrarEstado(error.message || "No se pudo registrar el pedido. No se abrió WhatsApp.", "error");
+    } finally {
+      pedidoWhatsAppEnCurso = false;
+      if (botonEnviar) botonEnviar.disabled = !carrito.length;
     }
   }
 
