@@ -1304,9 +1304,8 @@ function detenerMovimientoLogotipo() {
             <div id="contenido-lista-pedidos" class="contenido-lista-pedidos">
                 <p>Cargando pedidos...</p>
             </div>
-            <div class="acciones-ventana-pedidos">
-                <button type="button" id="actualizar-lista-pedidos">ACTUALIZAR</button>
-                <button type="button" id="limpiar-pedidos-anteriores">LIMPIAR PEDIDOS ANTERIORES</button>
+            <div class="acciones-ventana-pedidos" style="display:flex;justify-content:center">
+                <button type="button" id="actualizar-lista-pedidos" style="width:100%;max-width:320px">ACTUALIZAR PEDIDOS</button>
             </div>
         </div>
     `;
@@ -1316,7 +1315,6 @@ function detenerMovimientoLogotipo() {
     const contenidoListaPedidos = ventanaPedidos.querySelector("#contenido-lista-pedidos");
     const cerrarVentanaPedidos = ventanaPedidos.querySelector("#cerrar-ventana-pedidos");
     const actualizarListaPedidos = ventanaPedidos.querySelector("#actualizar-lista-pedidos");
-    const limpiarPedidosAnteriores = ventanaPedidos.querySelector("#limpiar-pedidos-anteriores");
 
     function crearElementoPedido(etiqueta, texto, clase) {
         const elemento = document.createElement(etiqueta);
@@ -1838,49 +1836,7 @@ function detenerMovimientoLogotipo() {
         }
     });
 
-    limpiarPedidosAnteriores?.addEventListener("click", async () => {
-        if (tituloVentanaPedidos.textContent !== "Pedidos recibidos") {
-            alert("La limpieza solo está disponible en Pedidos recibidos.");
-            return;
-        }
-        const confirmar = confirm(
-            "Se archivarán los pedidos anteriores que ya existen en CODMAR. " +
-            "No se borrarán definitivamente ni se modificarán los productos o pagos. " +
-            "¿Deseas limpiar la lista para comenzar las pruebas?"
-        );
-        if (!confirmar) return;
 
-        const boton = limpiarPedidosAnteriores;
-        const textoOriginal = boton.textContent;
-        boton.disabled = true;
-        boton.textContent = "LIMPIANDO...";
-        try {
-            const { data: sesion } = await clienteSupabase.auth.getSession();
-            const token = sesion?.session?.access_token;
-            if (!token) throw new Error("Tu sesión expiró. Inicia sesión nuevamente.");
-            const { data, error } = await clienteSupabase.functions.invoke(
-                "codmar-mercadopago",
-                {
-                    body: {
-                        action: "admin_archive_orders",
-                        cutoff: new Date().toISOString()
-                    },
-                    headers: { Authorization: "Bearer " + token }
-                }
-            );
-            if (error) throw error;
-            if (data?.error) throw new Error(data.error);
-            alert("Se archivaron " + Number(data?.archived_count || 0) +
-                " pedidos anteriores. El historial se conserva.");
-            await consultarPedidosRecibidos(true);
-        } catch (error) {
-            console.error("No se pudieron archivar los pedidos anteriores:", error);
-            alert(error.message || "No se pudieron limpiar los pedidos anteriores.");
-        } finally {
-            boton.disabled = false;
-            boton.textContent = textoOriginal;
-        }
-    });
 
     consultarPedidosRecibidos(false);
     // Actualizar automáticamente el contador y la lista abierta de pedidos.
