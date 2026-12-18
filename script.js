@@ -246,8 +246,19 @@ if (campoPassword && botonMostrarPassword) {
         pantallaLogin.style.setProperty("display", "flex", "important");
     }
 
-    // El acceso a pedidos se genera dentro de la barra superior al construir Administración.
-    // El botón original permanece en su contenedor oculto para conservar su evento.
+    // Mostrar el acceso a pedidos inmediatamente después de validar la sesión.
+    // No depender de consultas posteriores del perfil o del catálogo.
+    const botonPedidosRecibidos = document.getElementById("boton-pedidos-recibidos");
+    const accesosPedidosPendientes = document.getElementById("accesos-pedidos-pendientes");
+    if (session && sesionValidaParaNegocio && accesosPedidosPendientes && botonPedidosRecibidos) {
+        document.body.appendChild(accesosPedidosPendientes);
+        accesosPedidosPendientes.hidden = false;
+        accesosPedidosPendientes.style.cssText =
+            "position:fixed;right:18px;bottom:18px;z-index:1200;display:block;background:transparent;padding:0;margin:0;";
+        botonPedidosRecibidos.classList.add("modo-activo");
+        botonPedidosRecibidos.style.cssText =
+            "position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 18px;border:1px solid #117f7a;border-radius:8px;background:#159c96;color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;";
+    }
    
           
          
@@ -1345,12 +1356,6 @@ function detenerMovimientoLogotipo() {
             if (contadorPedidosRecibidos) {
                 contadorPedidosRecibidos.textContent = String(cantidadPendiente);
                 contadorPedidosRecibidos.hidden = cantidadPendiente < 1;
-            }
-
-            const contadorPedidosBarra = document.getElementById("contador-pedidos-recibidos-barra");
-            if (contadorPedidosBarra) {
-                contadorPedidosBarra.textContent = String(cantidadPendiente);
-                contadorPedidosBarra.hidden = cantidadPendiente < 1;
             }
 
             if (mostrarLista) {
@@ -3973,24 +3978,8 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             });
             controlesModo.appendChild(botonVentasMostrador);
 
-            // Acceso dinámico a Pedidos recibidos en la misma barra superior.
-            // El botón original permanece intacto y conserva su evento existente.
-            const botonPedidosOriginal = document.getElementById("boton-pedidos-recibidos");
-            if (botonPedidosOriginal) {
-                const botonPedidosBarra = document.createElement("button");
-                botonPedidosBarra.type = "button";
-                botonPedidosBarra.className = "modo-activo";
-                botonPedidosBarra.textContent = "PEDIDOS RECIBIDOS";
-                const contadorOriginal = document.getElementById("contador-pedidos-recibidos");
-                const contadorBarra = document.createElement("span");
-                contadorBarra.id = "contador-pedidos-recibidos-barra";
-                contadorBarra.className = "contador-pedidos contador-pedidos-rojo";
-                contadorBarra.hidden = !contadorOriginal || contadorOriginal.hidden;
-                contadorBarra.textContent = contadorOriginal?.textContent || "0";
-                botonPedidosBarra.appendChild(contadorBarra);
-                botonPedidosBarra.addEventListener("click", () => botonPedidosOriginal.click());
-                controlesModo.appendChild(botonPedidosBarra);
-            }
+            // Pedidos recibidos permanece fijo fuera de esta vista para no desaparecer
+            // cuando Administración reemplaza el contenido por Ventas o Inventario.
 
             if (modoSeleccionBorradoAdministracion) {
                 const botonBorrarSeleccionados = document.createElement("button");
