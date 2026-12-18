@@ -1596,6 +1596,40 @@ function detenerMovimientoLogotipo() {
                 "estado-pedido-confirmado"
             ));
 
+            if (pedido.mp_status === "whatsapp" && !pedido.venta_id) {
+                const botonConfirmarPedido = crearElementoPedido("button", "CONFIRMAR PEDIDO Y DESCONTAR INVENTARIO");
+                botonConfirmarPedido.type = "button";
+                botonConfirmarPedido.addEventListener("click", async () => {
+                    botonConfirmarPedido.disabled = true;
+                    botonConfirmarPedido.textContent = "CONFIRMANDO...";
+                    try {
+                        const { data: sesionActual } = await clienteSupabase.auth.getSession();
+                        const tokenActual = sesionActual?.session?.access_token;
+                        const { data, error } = await clienteSupabase.functions.invoke(
+                            "codmar-mercadopago",
+                            {
+                                body: {
+                                    action: "admin_confirm_whatsapp_order",
+                                    order_id: pedido.id
+                                },
+                                headers: { Authorization: "Bearer " + tokenActual }
+                            }
+                        );
+                        if (error) throw error;
+                        if (data?.error) throw new Error(data.error);
+                        await consultarPedidosRecibidos(true);
+                    } catch (error) {
+                        console.error("No se pudo confirmar el pedido de WhatsApp:", error);
+                        botonConfirmarPedido.disabled = false;
+                        botonConfirmarPedido.textContent = "CONFIRMAR PEDIDO Y DESCONTAR INVENTARIO";
+                        alert(error.message || "No se pudo confirmar el pedido ni descontar el inventario.");
+                    }
+                });
+                tarjeta.appendChild(botonConfirmarPedido);
+            } else if (pedido.mp_status === "whatsapp" && pedido.venta_id) {
+                tarjeta.appendChild(crearElementoPedido("p", "Pedido confirmado y descontado del inventario", "pedido-revisado"));
+            }
+
             if (!pedido.admin_revisado_at) {
                 const botonRevisado = crearElementoPedido("button", "MARCAR COMO REVISADO");
                 botonRevisado.type = "button";
@@ -1849,9 +1883,10 @@ function detenerMovimientoLogotipo() {
     });
 
     consultarPedidosRecibidos(false);
+    // Actualizar automáticamente el contador y la lista abierta de pedidos.
     window.setInterval(() => {
-        consultarPedidosRecibidos(false);
-    }, 60000);
+        consultarPedidosRecibidos(!ventanaPedidos.hidden);
+    }, 5000);
 
     const enlaceTiendaNegocio = document.getElementById("boton-abrir-tienda");
     if (datosNegocioActual?.slug && enlaceTiendaNegocio) {
