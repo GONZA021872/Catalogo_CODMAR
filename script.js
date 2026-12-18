@@ -245,6 +245,20 @@ if (campoPassword && botonMostrarPassword) {
         paginaInicio.style.setProperty("display", "none", "important");
         pantallaLogin.style.setProperty("display", "flex", "important");
     }
+
+    // Mostrar el acceso a pedidos inmediatamente después de validar la sesión.
+    // No depender de consultas posteriores del perfil o del catálogo.
+    const botonPedidosRecibidos = document.getElementById("boton-pedidos-recibidos");
+    const accesosPedidosPendientes = document.getElementById("accesos-pedidos-pendientes");
+    if (session && sesionValidaParaNegocio && accesosPedidosPendientes && botonPedidosRecibidos) {
+        document.body.appendChild(accesosPedidosPendientes);
+        accesosPedidosPendientes.hidden = false;
+        accesosPedidosPendientes.style.cssText =
+            "position:fixed;right:18px;bottom:18px;z-index:1200;display:block;background:transparent;padding:0;margin:0;";
+        botonPedidosRecibidos.classList.add("modo-activo");
+        botonPedidosRecibidos.style.cssText =
+            "position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 18px;border:1px solid #117f7a;border-radius:8px;background:#159c96;color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;";
+    }
    
           
          
@@ -1286,23 +1300,9 @@ function detenerMovimientoLogotipo() {
     }
 
     // PEDIDOS: notificación de pagos confirmados por Mercado Pago.
-    const botonPedidosRecibidos = document.getElementById("boton-pedidos-recibidos");
     const botonPedidosPorCobrar = document.getElementById("boton-pedidos-por-cobrar");
     const contadorPedidosRecibidos = document.getElementById("contador-pedidos-recibidos");
     const contadorPedidosPorCobrar = document.getElementById("contador-pedidos-por-cobrar");
-
-    // El acceso a Pedidos recibidos vive fuera de las vistas que se reemplazan
-    // (Administración, Ventas e Inventario), para que nunca desaparezca al navegar.
-    const accesosPedidosPendientes = document.getElementById("accesos-pedidos-pendientes");
-    if (accesosPedidosPendientes && botonPedidosRecibidos) {
-        document.body.appendChild(accesosPedidosPendientes);
-        accesosPedidosPendientes.hidden = false;
-        accesosPedidosPendientes.style.cssText =
-            "position:fixed;right:18px;bottom:18px;z-index:1200;display:block;background:transparent;padding:0;margin:0;";
-        botonPedidosRecibidos.classList.add("modo-activo");
-        botonPedidosRecibidos.style.cssText =
-            "position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 18px;border:1px solid #117f7a;border-radius:8px;background:#159c96;color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;";
-    }
 
     const ventanaPedidos = document.createElement("div");
     ventanaPedidos.id = "ventana-pedidos-codmar";
