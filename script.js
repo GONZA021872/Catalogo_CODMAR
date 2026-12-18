@@ -1543,9 +1543,9 @@ function detenerMovimientoLogotipo() {
                         ".total strong{font-size:22px}.entrega{margin-top:38px;padding:14px;border:1px solid #cbd9d7;" +
                         "border-radius:8px;text-align:center;line-height:1.6}";
 
-                    const estilosTermico = "@page{size:57mm auto;margin:0}*{box-sizing:border-box}" +
-                        "html,body{width:57mm;margin:0;padding:0;color:#111;font:11px Arial,sans-serif}" +
-                        ".ticket{width:57mm;padding:3mm 2mm 4mm}header{text-align:center;border-bottom:1px dashed #333;" +
+                    const estilosTermico = "@page{size:80mm auto;margin:0}*{box-sizing:border-box}" +
+                        "html,body{width:80mm;margin:0;padding:0;color:#111;font:11px Arial,sans-serif}" +
+                        ".ticket{width:80mm;padding:3mm 2mm 4mm}header{text-align:center;border-bottom:1px dashed #333;" +
                         "padding-bottom:8px;margin-bottom:7px}h1{font-size:23px;letter-spacing:1.5px;margin:0 0 6px;" +
                         "font-weight:900}header p{margin:3px 0;font-size:10px}.productos{width:100%}" +
                         ".encabezado-columnas,.fila-producto{display:grid;grid-template-columns:7mm minmax(0,1fr) 12mm 14mm;" +
@@ -1585,7 +1585,7 @@ function detenerMovimientoLogotipo() {
             const accionesImpresion = crearElementoPedido("div", "");
             accionesImpresion.className = "acciones-impresion-pedido";
             accionesImpresion.appendChild(crearBotonImpresion("IMPRIMIR HOJA CARTA", "carta"));
-            accionesImpresion.appendChild(crearBotonImpresion("IMPRIMIR TICKET 57 MM", "termico"));
+            accionesImpresion.appendChild(crearBotonImpresion("IMPRIMIR TICKET 80 MM", "termico"));
             tarjeta.appendChild(accionesImpresion);
 
             tarjeta.appendChild(crearElementoPedido(
