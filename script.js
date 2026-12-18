@@ -1291,6 +1291,19 @@ function detenerMovimientoLogotipo() {
     const contadorPedidosRecibidos = document.getElementById("contador-pedidos-recibidos");
     const contadorPedidosPorCobrar = document.getElementById("contador-pedidos-por-cobrar");
 
+    // El acceso a Pedidos recibidos vive fuera de las vistas que se reemplazan
+    // (Administración, Ventas e Inventario), para que nunca desaparezca al navegar.
+    const accesosPedidosPendientes = document.getElementById("accesos-pedidos-pendientes");
+    if (accesosPedidosPendientes && botonPedidosRecibidos) {
+        document.body.appendChild(accesosPedidosPendientes);
+        accesosPedidosPendientes.hidden = false;
+        accesosPedidosPendientes.style.cssText =
+            "position:fixed;right:18px;bottom:18px;z-index:1200;display:block;background:transparent;padding:0;margin:0;";
+        botonPedidosRecibidos.classList.add("modo-activo");
+        botonPedidosRecibidos.style.cssText =
+            "position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 18px;border:1px solid #117f7a;border-radius:8px;background:#159c96;color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.22);cursor:pointer;";
+    }
+
     const ventanaPedidos = document.createElement("div");
     ventanaPedidos.id = "ventana-pedidos-codmar";
     ventanaPedidos.className = "ventana-pedidos-codmar";
@@ -3965,16 +3978,8 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             });
             controlesModo.appendChild(botonVentasMostrador);
 
-            // Los accesos de pedidos comparten la misma fila y apariencia
-            // que Administración, Actualizar precios y Seleccionar productos.
-            const accesosPedidosPendientes = document.getElementById("accesos-pedidos-pendientes");
-            const botonPedidosRecibidosFila = document.getElementById("boton-pedidos-recibidos");
-            [botonPedidosRecibidosFila].forEach(function (boton) {
-                if (!boton) return;
-                boton.classList.add("modo-activo");
-                boton.classList.remove("acceso-pedido", "acceso-pedido-recibido");
-                controlesModo.appendChild(boton);
-            });
+            // Pedidos recibidos permanece fijo fuera de esta vista para no desaparecer
+            // cuando Administración reemplaza el contenido por Ventas o Inventario.
 
             if (modoSeleccionBorradoAdministracion) {
                 const botonBorrarSeleccionados = document.createElement("button");
