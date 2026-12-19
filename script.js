@@ -3704,7 +3704,9 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         selector.addEventListener("change", dibujarPedidoSeleccionado);
 
         estado.textContent = "";
-        fechaCabeceraPedido.textContent = "FECHA DEL PEDIDO: " + fechaDia.split("-").reverse().join("/");
+        fechaCabeceraPedido.textContent = ventasIncluidas > 0 && grupos.size > 0
+            ? "FECHA DEL PEDIDO: " + fechaDia.split("-").reverse().join("/")
+            : "";
         if (proveedoresConPedido.length) {
             selector.value = proveedoresConPedido[0];
             dibujarPedidoSeleccionado();
