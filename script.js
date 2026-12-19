@@ -3446,8 +3446,10 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     seccion.style.cssText = "width:100%;max-width:1180px;max-height:92vh;overflow:auto;margin:0 auto;padding:24px;box-sizing:border-box;background:#f7f9fc;border:1px solid #dce4ef;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28);";
 
     const encabezado = document.createElement("div");
+    encabezado.className = "lista-pedido-encabezado";
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;";
     const titulo = document.createElement("h2");
+    titulo.className = "lista-pedido-titulo";
     titulo.textContent = "LISTA DE PEDIDOS";
     titulo.style.cssText = "display:block;width:100%;max-width:520px;margin:0 auto;padding:14px 24px;box-sizing:border-box;text-align:center;color:#17365d;font-size:25px;font-weight:850;letter-spacing:.5px;background:linear-gradient(135deg,#ffffff,#eaf2fb);border:1px solid #cbd9e9;border-radius:12px;box-shadow:0 4px 14px rgba(28,65,105,.12);";
     const acciones = document.createElement("div");
