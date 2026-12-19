@@ -1899,6 +1899,68 @@ function detenerMovimientoLogotipo() {
 
     botonCerrarActualizarPrecios?.addEventListener("click", cerrarVentanaActualizarPrecios);
 
+    // Permitir mover únicamente la ventana de Actualizar precio
+    // arrastrando su encabezado, con mouse o pantalla táctil.
+    (function habilitarArrastreActualizarPrecios() {
+        if (!ventanaActualizarPrecios) return;
+        const encabezado = ventanaActualizarPrecios.querySelector("h2");
+        if (!encabezado || encabezado.dataset.arrastreConfigurado === "si") return;
+        encabezado.dataset.arrastreConfigurado = "si";
+
+        let arrastrando = false;
+        let inicioX = 0;
+        let inicioY = 0;
+        let origenLeft = 0;
+        let origenTop = 0;
+
+        encabezado.addEventListener("pointerdown", function (evento) {
+            if (evento.button !== undefined && evento.button !== 0) return;
+            if (!ventanaActualizarPrecios.classList.contains("formulario-abierto")) return;
+
+            const rect = ventanaActualizarPrecios.getBoundingClientRect();
+            arrastrando = true;
+            inicioX = evento.clientX;
+            inicioY = evento.clientY;
+            origenLeft = rect.left;
+            origenTop = rect.top;
+
+            ventanaActualizarPrecios.style.setProperty("left", rect.left + "px", "important");
+            ventanaActualizarPrecios.style.setProperty("top", rect.top + "px", "important");
+            ventanaActualizarPrecios.style.setProperty("right", "auto", "important");
+            ventanaActualizarPrecios.style.setProperty("bottom", "auto", "important");
+            ventanaActualizarPrecios.style.setProperty("transform", "none", "important");
+
+            encabezado.setPointerCapture?.(evento.pointerId);
+            evento.preventDefault();
+        });
+
+        encabezado.addEventListener("pointermove", function (evento) {
+            if (!arrastrando) return;
+            const rect = ventanaActualizarPrecios.getBoundingClientRect();
+            const maxLeft = Math.max(0, window.innerWidth - rect.width);
+            const maxTop = Math.max(0, window.innerHeight - rect.height);
+            const nuevoLeft = Math.min(maxLeft, Math.max(0, origenLeft + evento.clientX - inicioX));
+            const nuevoTop = Math.min(maxTop, Math.max(0, origenTop + evento.clientY - inicioY));
+            ventanaActualizarPrecios.style.setProperty("left", nuevoLeft + "px", "important");
+            ventanaActualizarPrecios.style.setProperty("top", nuevoTop + "px", "important");
+        });
+
+        function terminarArrastre() {
+            arrastrando = false;
+        }
+        encabezado.addEventListener("pointerup", terminarArrastre);
+        encabezado.addEventListener("pointercancel", terminarArrastre);
+        window.addEventListener("resize", function () {
+            if (!ventanaActualizarPrecios.classList.contains("formulario-abierto")) return;
+            const rect = ventanaActualizarPrecios.getBoundingClientRect();
+            const left = Math.min(Math.max(0, rect.left), Math.max(0, window.innerWidth - rect.width));
+            const top = Math.min(Math.max(0, rect.top), Math.max(0, window.innerHeight - rect.height));
+            ventanaActualizarPrecios.style.setProperty("left", left + "px", "important");
+            ventanaActualizarPrecios.style.setProperty("top", top + "px", "important");
+        });
+    })();
+
+
     botonGuardarPrecios?.addEventListener("click", async function () {
         mensajeActualizarPrecios.textContent = "";
 
