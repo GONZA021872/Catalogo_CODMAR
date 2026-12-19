@@ -2244,8 +2244,8 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
     limpiarPantalla.type = "button";
     limpiarPantalla.textContent = "LIMPIAR PANTALLA";
     acciones.append(regresar, actualizar, limpiarPantalla);
-    encabezado.style.cssText += "padding:0 0 16px;border-bottom:1px solid #dce4ef;";
-    acciones.style.cssText += "align-items:center;";
+    encabezado.style.cssText = "display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:14px;margin-bottom:18px;padding:0 0 16px;border-bottom:1px solid #dce4ef;";
+    acciones.style.cssText = "display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap;width:100%;";
     encabezado.append(titulo, acciones);
     zonaFija.appendChild(encabezado);
 
