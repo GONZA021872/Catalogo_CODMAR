@@ -3449,7 +3449,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;";
     const titulo = document.createElement("h2");
     titulo.textContent = "LISTA DE PEDIDOS";
-    titulo.style.cssText = "margin:0;color:#17365d;font-size:25px;font-weight:800;letter-spacing:.3px;";
+    titulo.style.cssText = "display:block;width:100%;max-width:520px;margin:0 auto;padding:14px 24px;box-sizing:border-box;text-align:center;color:#17365d;font-size:25px;font-weight:850;letter-spacing:.5px;background:linear-gradient(135deg,#ffffff,#eaf2fb);border:1px solid #cbd9e9;border-radius:12px;box-shadow:0 4px 14px rgba(28,65,105,.12);";
     const acciones = document.createElement("div");
     acciones.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
     const whatsapp = document.createElement("button");
