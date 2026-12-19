@@ -3572,6 +3572,14 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     selectorZona.append(selectorEtiqueta, selector);
     columnaPedido.appendChild(selectorZona);
 
+    const datosCabeceraPedido = document.createElement("div");
+    datosCabeceraPedido.className = "lista-pedido-datos-cabecera";
+    datosCabeceraPedido.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px;padding:10px 2px;color:#17365d;font-size:14px;font-weight:750;";
+    const fechaCabeceraPedido = document.createElement("span");
+    const distribuidorCabeceraPedido = document.createElement("span");
+    datosCabeceraPedido.append(fechaCabeceraPedido, distribuidorCabeceraPedido);
+    columnaPedido.appendChild(datosCabeceraPedido);
+
     const lista = document.createElement("div");
     lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;";
     columnaPedido.appendChild(lista);
@@ -3696,12 +3704,13 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         });
         selector.addEventListener("change", dibujarPedidoSeleccionado);
 
-        if (ventasIncluidas) {
-            estado.textContent = "Pedido activo del " + fechaDia.split("-").reverse().join("/") +
-                ": " + ventasIncluidas + " ventas confirmadas. Al archivar, el siguiente pedido comenzará desde cero; las ventas y el inventario no se borran.";
-        } else {
-            estado.textContent = "No hay ventas confirmadas pendientes de integrar al pedido de hoy.";
-        }
+        estado.textContent = "";
+        fechaCabeceraPedido.textContent = "FECHA DEL PEDIDO: " + fechaDia.split("-").reverse().join("/");
+        const actualizarDistribuidorCabecera = () => {
+            distribuidorCabeceraPedido.textContent = "DISTRIBUIDOR: " + (selector.value || "—");
+        };
+        actualizarDistribuidorCabecera();
+        selector.addEventListener("change", actualizarDistribuidorCabecera);
         if (proveedoresConPedido.length) {
             selector.value = proveedoresConPedido[0];
             dibujarPedidoSeleccionado();
