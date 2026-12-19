@@ -3772,40 +3772,47 @@ async function mostrarInventarioAdministracion(contenedor) {
     seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:16px;box-sizing:border-box;";
 
     const zonaFija = document.createElement("div");
-    zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
-    if (vistaMovilInventario) {
-        zonaFija.style.cssText = "position:relative;top:auto;left:auto;width:100%;z-index:2;background:#fff;padding:8px 0 10px;box-sizing:border-box;box-shadow:none;";
-    }
+    zonaFija.className = "inventario-cabecera";
+    zonaFija.style.cssText = "position:relative;top:auto;left:auto;width:100%;z-index:2;background:#fff;padding:0;box-sizing:border-box;box-shadow:none;";
 
     const encabezado = document.createElement("div");
+    encabezado.className = "inventario-encabezado";
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;";
     const titulo = document.createElement("h2");
+    titulo.className = "inventario-titulo";
     titulo.textContent = "INVENTARIO";
     const accionesEncabezado = document.createElement("div");
+    accionesEncabezado.className = "inventario-acciones";
     accionesEncabezado.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
     const pedido = document.createElement("button");
     pedido.type = "button";
     pedido.textContent = "LISTA DE PEDIDO";
+    pedido.className = "inventario-boton-pedido";
     pedido.addEventListener("click", () => mostrarListaPedidoAdministracion(contenedor));
     const regresar = document.createElement("button");
     regresar.type = "button";
     regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
+    regresar.className = "inventario-boton-regresar";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
     accionesEncabezado.append(pedido, regresar);
     encabezado.append(titulo, accionesEncabezado);
     zonaFija.appendChild(encabezado);
 
     const nota = document.createElement("p");
+    nota.className = "inventario-nota";
     nota.textContent = "Consulta de existencias registradas por producto y categoría. Los distribuidores se consultan y administran desde los pedidos.";
     nota.style.cssText = "margin:0 0 16px;color:#555;";
     zonaFija.appendChild(nota);
 
     const resumen = document.createElement("div");
+    resumen.className = "inventario-resumen";
     resumen.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;";
     const filtros = document.createElement("div");
+    filtros.className = "inventario-filtros";
     filtros.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;";
     const buscar = document.createElement("input");
     buscar.type = "search";
+    buscar.className = "inventario-buscar";
     buscar.placeholder = "Buscar producto...";
     buscar.setAttribute("aria-label", "Buscar producto en inventario");
     buscar.style.cssText = "min-width:220px;max-width:100%;padding:9px;border:1px solid #ccc;border-radius:6px;";
@@ -3813,12 +3820,14 @@ async function mostrarInventarioAdministracion(contenedor) {
     // Lector EAN: los lectores USB escriben el código como teclado y envían Enter.
     const lectorCodigo = document.createElement("input");
     lectorCodigo.type = "text";
+    lectorCodigo.className = "inventario-lector-ean";
     lectorCodigo.inputMode = "numeric";
     lectorCodigo.autocomplete = "off";
     lectorCodigo.placeholder = "Escanear código de barras EAN...";
     lectorCodigo.setAttribute("aria-label", "Escanear código de barras EAN");
     lectorCodigo.style.cssText = "min-width:240px;max-width:100%;padding:9px;border:2px solid #159c96;border-radius:6px;";
     const categoria = document.createElement("select");
+    categoria.className = "inventario-categoria";
     categoria.setAttribute("aria-label", "Filtrar por categoría");
     categoria.style.cssText = "padding:9px;border:1px solid #ccc;border-radius:6px;min-width:190px;";
     const opcionTodasCategorias = document.createElement("option");
@@ -3832,9 +3841,12 @@ async function mostrarInventarioAdministracion(contenedor) {
     const estado = document.createElement("p");
     estado.textContent = "Cargando inventario...";
     estado.setAttribute("role", "status");
+    estado.className = "inventario-estado";
     const tablaContenedor = document.createElement("div");
+    tablaContenedor.className = "inventario-tabla-contenedor";
     tablaContenedor.style.cssText = "width:100%;overflow-x:auto;border:1px solid #ddd;border-radius:8px;";
     const tabla = document.createElement("table");
+    tabla.className = "inventario-tabla";
     tabla.style.cssText = "width:100%;min-width:560px;border-collapse:collapse;text-align:left;";
     const thead = document.createElement("thead");
     const filaTitulos = document.createElement("tr");
@@ -3852,6 +3864,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     espacioZonaFija.setAttribute("aria-hidden", "true");
     espacioZonaFija.style.height = "0px";
     const zonaLista = document.createElement("div");
+    zonaLista.className = "inventario-lista";
     zonaLista.style.cssText = "position:relative;z-index:1;background:#fff;";
     zonaLista.append(estado, tablaContenedor);
     seccion.append(zonaFija, espacioZonaFija, zonaLista);
@@ -3922,17 +3935,20 @@ async function mostrarInventarioAdministracion(contenedor) {
         ];
         tarjetasResumen.forEach(([etiqueta, valor]) => {
             const tarjeta = document.createElement("div");
+            tarjeta.className = "inventario-tarjeta-resumen";
             tarjeta.style.cssText = "padding:10px 14px;border:1px solid #ddd;border-radius:8px;min-width:150px;background:#fff;";
             const nombre = document.createElement("div");
             nombre.textContent = etiqueta;
+            nombre.className = "inventario-resumen-etiqueta";
             nombre.style.cssText = "font-size:12px;color:#666;";
             const numero = document.createElement("strong");
             numero.textContent = Number(valor).toLocaleString("es-MX");
+            numero.className = "inventario-resumen-numero";
             numero.style.cssText = "display:block;font-size:20px;margin-top:3px;";
             tarjeta.append(nombre, numero);
             resumen.appendChild(tarjeta);
         });
-        espacioZonaFija.style.height = vistaMovilInventario ? "0px" : zonaFija.offsetHeight + "px";
+        espacioZonaFija.style.height = "0px";
 
         function dibujarFilas() {
             const termino = buscar.value.trim().toLocaleLowerCase("es");
