@@ -4713,3 +4713,90 @@ transform: translateY(-25px);
         font-size: 15px !important;
     }
 }
+
+
+/* =====================================================
+   CODMAR | FICHA FLOTANTE PARA ACTUALIZAR PRECIO
+   Ajuste visual aislado: no modifica otras ventanas.
+===================================================== */
+#formulario-actualizar-precios {
+    background: #fff !important;
+    border: 1px solid #d7e2e7 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 14px 38px rgba(20, 48, 60, .25) !important;
+}
+
+#formulario-actualizar-precios > h2 {
+    margin: -18px -18px 14px !important;
+    padding: 15px 18px !important;
+    color: #fff !important;
+    background: linear-gradient(135deg, #174b5a, #168f89) !important;
+    border-radius: 15px 15px 0 0 !important;
+    font-size: 16px !important;
+    letter-spacing: .5px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+#formulario-actualizar-precios > h2:active {
+    cursor: grabbing;
+}
+
+#formulario-actualizar-precios .edicion-precios-producto {
+    padding: 10px 12px 12px;
+    border: 1px solid #e4ecef;
+    border-radius: 12px;
+    background: #fbfdfe;
+}
+
+#formulario-actualizar-precios .edicion-precios-producto strong {
+    color: #183b4a !important;
+    font-size: 15px !important;
+}
+
+#formulario-actualizar-precios .edicion-precios-producto label {
+    align-self: center;
+    color: #405660 !important;
+    font-size: 12px !important;
+    font-weight: 700;
+}
+
+#formulario-actualizar-precios .edicion-precios-producto input {
+    border: 1px solid #cbd9df !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    outline: none;
+}
+
+#formulario-actualizar-precios .edicion-precios-producto input:focus {
+    border-color: #168f89 !important;
+    box-shadow: 0 0 0 3px rgba(22, 143, 137, .13);
+}
+
+#formulario-actualizar-precios .acciones-actualizar-precios button {
+    border: 0;
+    border-radius: 9px !important;
+    font-weight: 700;
+}
+
+#formulario-actualizar-precios #guardar-precios-producto {
+    color: #fff;
+    background: #168f89;
+}
+
+#formulario-actualizar-precios #cerrar-actualizar-precios {
+    color: #29434d;
+    background: #e9eff2;
+}
+
+@media (max-width: 768px) {
+    #formulario-actualizar-precios > h2 {
+        margin: -11px -13px 9px !important;
+        padding: 11px 13px !important;
+        font-size: 14px !important;
+    }
+    #formulario-actualizar-precios .edicion-precios-producto {
+        padding: 7px 9px 9px;
+    }
+}
