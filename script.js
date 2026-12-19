@@ -2240,7 +2240,10 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
     const actualizar = document.createElement("button");
     actualizar.type = "button";
     actualizar.textContent = "ACTUALIZAR";
-    acciones.append(regresar, actualizar);
+    const limpiarPantalla = document.createElement("button");
+    limpiarPantalla.type = "button";
+    limpiarPantalla.textContent = "LIMPIAR PANTALLA";
+    acciones.append(regresar, actualizar, limpiarPantalla);
     encabezado.append(titulo, acciones);
     zonaFija.appendChild(encabezado);
 
@@ -2261,6 +2264,11 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
     estado.textContent = "Consultando ventas registradas...";
     const lista = document.createElement("div");
     lista.style.cssText = "display:grid;grid-template-columns:1fr;gap:10px;";
+    limpiarPantalla.addEventListener("click", () => {
+        buscar.value = "";
+        lista.replaceChildren();
+        estado.textContent = "";
+    });
     contenido.append(estado, lista);
     seccion.append(zonaFija, espacio, contenido);
     contenedor.appendChild(seccion);
