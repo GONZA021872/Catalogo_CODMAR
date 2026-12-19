@@ -3576,8 +3576,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     datosCabeceraPedido.className = "lista-pedido-datos-cabecera";
     datosCabeceraPedido.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px;padding:10px 2px;color:#17365d;font-size:14px;font-weight:750;";
     const fechaCabeceraPedido = document.createElement("span");
-    const distribuidorCabeceraPedido = document.createElement("span");
-    datosCabeceraPedido.append(fechaCabeceraPedido, distribuidorCabeceraPedido);
+    datosCabeceraPedido.appendChild(fechaCabeceraPedido);
     columnaPedido.appendChild(datosCabeceraPedido);
 
     const lista = document.createElement("div");
@@ -3706,11 +3705,6 @@ async function mostrarListaPedidoAdministracion(contenedor) {
 
         estado.textContent = "";
         fechaCabeceraPedido.textContent = "FECHA DEL PEDIDO: " + fechaDia.split("-").reverse().join("/");
-        const actualizarDistribuidorCabecera = () => {
-            distribuidorCabeceraPedido.textContent = "DISTRIBUIDOR: " + (selector.value || "—");
-        };
-        actualizarDistribuidorCabecera();
-        selector.addEventListener("change", actualizarDistribuidorCabecera);
         if (proveedoresConPedido.length) {
             selector.value = proveedoresConPedido[0];
             dibujarPedidoSeleccionado();
