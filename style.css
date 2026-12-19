@@ -5398,3 +5398,42 @@ transform: translateY(-25px);
   .inventario-administracion .inventario-filtros { padding: 10px !important; }
   .inventario-administracion .inventario-lista { padding: 10px !important; }
 }
+
+
+/* Encabezado de Lista de pedidos: mismo estilo azul del Inventario */
+.lista-pedido-administracion .lista-pedido-encabezado {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    flex-wrap: wrap !important;
+    margin: 0 0 16px !important;
+    padding: 18px 22px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(110deg, #064b91, #0876d8) !important;
+    box-shadow: 0 5px 14px rgba(4, 67, 132, .18) !important;
+}
+.lista-pedido-administracion .lista-pedido-titulo {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #fff !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-size: clamp(23px, 3vw, 34px) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0 !important;
+    text-align: left !important;
+}
+@media print {
+    body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion .lista-pedido-encabezado {
+        background: #fff !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+    }
+}
