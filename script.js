@@ -3474,7 +3474,8 @@ async function mostrarListaPedidoAdministracion(contenedor) {
                 body.codmar-imprimiendo-lista-pedido .menu-abierto,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion button,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > p,
-                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > div:has(> select) {
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > div:has(> select),
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-historial {
                     display: none !important; visibility: hidden !important;
                 }
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h2 { font-size: 18pt !important; margin: 0 0 12pt !important; }
@@ -3514,6 +3515,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     seccion.appendChild(lista);
 
     const historialZona = document.createElement("section");
+    historialZona.className = "lista-pedido-historial";
     historialZona.style.cssText = "display:none;margin-top:20px;padding:14px;border:1px solid #ddd;border-radius:10px;background:#fff;";
     seccion.appendChild(historialZona);
 
