@@ -3853,6 +3853,9 @@ async function mostrarInventarioAdministracion(contenedor) {
     filtros.append(buscar, lectorCodigo, categoria);
     zonaFija.append(tituloResumen, resumen, tituloConsulta, pestanasCategorias, filtros);
 
+    const tituloDetalle = document.createElement("h3");
+    tituloDetalle.className = "inventario-subtitulo inventario-subtitulo-detalle";
+    tituloDetalle.textContent = "DETALLE DEL INVENTARIO";
     const estado = document.createElement("p");
     estado.textContent = "Cargando inventario...";
     estado.setAttribute("role", "status");
