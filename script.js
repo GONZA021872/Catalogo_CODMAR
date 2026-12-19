@@ -3470,7 +3470,9 @@ async function mostrarListaPedidoAdministracion(contenedor) {
                 body.codmar-imprimiendo-lista-pedido .panel-menu,
                 body.codmar-imprimiendo-lista-pedido .boton-menu,
                 body.codmar-imprimiendo-lista-pedido .menu-abierto,
-                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion button {
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion button,
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > p,
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > div:has(> select) {
                     display: none !important;
                     visibility: hidden !important;
                 }
