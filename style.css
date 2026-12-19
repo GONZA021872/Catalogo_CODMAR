@@ -4807,193 +4807,191 @@ transform: translateY(-25px);
     margin-bottom: 12px;
 }
 
-/* VENTANA PROFESIONAL DE INVENTARIO: estilos visuales, sin tocar funciones */
+
+/* VENTANA DE INVENTARIO CODMAR: presentación renovada */
 .inventario-administracion {
+    width: 100% !important;
     max-width: 1480px !important;
     margin: 18px auto 30px !important;
-    padding: 18px !important;
+    padding: 16px !important;
     box-sizing: border-box !important;
-    background: #f1f5f9 !important;
-    border: 1px solid #dce5ed !important;
+    background: #f3f7fc !important;
+    border: 1px solid #dce7f5 !important;
     border-radius: 18px !important;
-    box-shadow: 0 12px 34px rgba(22, 43, 62, .10) !important;
+    box-shadow: 0 12px 34px rgba(17, 57, 105, .10) !important;
 }
-.inventario-administracion > div:first-child {
-    left: 0 !important;
-    right: 0 !important;
+.inventario-administracion .inventario-cabecera {
+    position: relative !important;
     width: 100% !important;
-    padding: 18px 24px 16px !important;
-    box-sizing: border-box !important;
-    background: #ffffff !important;
-    border-bottom: 1px solid #e1e8ef !important;
-    box-shadow: 0 7px 22px rgba(24, 45, 68, .09) !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
 }
-.inventario-administracion > div:first-child > div:first-child {
-    max-width: 1440px;
-    margin: 0 auto 10px !important;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #edf1f5;
+.inventario-administracion .inventario-encabezado {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    flex-wrap: wrap !important;
+    margin: 0 0 16px !important;
+    padding: 18px 22px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(110deg, #064b91, #0876d8) !important;
+    box-shadow: 0 5px 14px rgba(4, 67, 132, .18) !important;
 }
-.inventario-administracion h2 {
+.inventario-administracion .inventario-titulo {
     margin: 0 !important;
-    color: #173b56 !important;
-    font-size: 25px !important;
+    color: #fff !important;
+    font-size: clamp(23px, 3vw, 34px) !important;
     font-weight: 800 !important;
-    letter-spacing: .06em !important;
+    letter-spacing: 0 !important;
     text-align: left !important;
 }
-.inventario-administracion > div:first-child p {
-    max-width: 1440px;
-    margin: 0 auto 12px !important;
-    color: #687b8d !important;
+.inventario-administracion .inventario-acciones {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 9px !important;
+}
+.inventario-administracion .inventario-acciones button {
+    min-height: 42px !important;
+    padding: 10px 16px !important;
+    border: 0 !important;
+    border-radius: 9px !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 8px rgba(0,0,0,.15) !important;
+}
+.inventario-administracion .inventario-boton-pedido {
+    background: #13a66b !important;
+}
+.inventario-administracion .inventario-boton-regresar {
+    background: #eaf2fc !important;
+    color: #174879 !important;
+}
+.inventario-administracion .inventario-nota {
+    margin: 0 4px 14px !important;
+    color: #64778b !important;
     font-size: 13px !important;
     line-height: 1.5 !important;
 }
-.inventario-administracion > div:first-child > div:nth-of-type(2) {
-    max-width: 1440px;
-    margin: 0 auto 12px !important;
+.inventario-administracion .inventario-resumen {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(150px, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 12px !important;
+    margin: 0 0 14px !important;
 }
-.inventario-administracion > div:first-child > div:nth-of-type(2) > div {
+.inventario-administracion .inventario-tarjeta-resumen {
     min-width: 0 !important;
-    padding: 13px 16px !important;
-    border: 1px solid #e0e8ef !important;
-    border-left: 4px solid #23858b !important;
-    border-radius: 11px !important;
-    background: linear-gradient(135deg, #ffffff, #f7fafc) !important;
-    box-shadow: 0 3px 12px rgba(24, 45, 68, .055) !important;
+    padding: 16px 18px !important;
+    border: 1px solid #dce7f3 !important;
+    border-radius: 13px !important;
+    background: linear-gradient(135deg, #fff, #f7faff) !important;
+    box-shadow: 0 4px 13px rgba(24, 72, 124, .07) !important;
 }
-.inventario-administracion > div:first-child > div:nth-of-type(2) > div > div {
-    color: #637789 !important;
+.inventario-administracion .inventario-resumen-etiqueta {
+    color: #5d7289 !important;
     font-size: 12px !important;
-    font-weight: 600 !important;
+    font-weight: 650 !important;
 }
-.inventario-administracion > div:first-child > div:nth-of-type(2) strong {
+.inventario-administracion .inventario-resumen-numero {
     display: block !important;
     margin-top: 5px !important;
-    color: #173b56 !important;
-    font-size: 23px !important;
-    font-weight: 800 !important;
+    color: #123d6a !important;
+    font-size: 25px !important;
+    font-weight: 850 !important;
 }
-.inventario-administracion > div:first-child > div:nth-of-type(3) {
-    max-width: 1440px;
-    margin: 0 auto !important;
-    padding-top: 2px;
-    display: flex !important;
+.inventario-administracion .inventario-filtros {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 1.5fr) minmax(220px, 1fr) minmax(190px, .9fr) !important;
     gap: 10px !important;
-    flex-wrap: wrap !important;
+    margin: 0 0 14px !important;
+    padding: 12px !important;
+    border: 1px solid #dce7f3 !important;
+    border-radius: 13px !important;
+    background: #fff !important;
 }
-.inventario-administracion input,
-.inventario-administracion select {
-    min-height: 43px !important;
+.inventario-administracion .inventario-filtros input,
+.inventario-administracion .inventario-filtros select {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 45px !important;
     padding: 10px 13px !important;
-    box-sizing: border-box !important;
-    border: 1px solid #d2dde7 !important;
+    border: 1px solid #d0ddeb !important;
     border-radius: 9px !important;
     background: #fff !important;
-    color: #263c50 !important;
+    color: #233e5b !important;
     font-size: 13px !important;
-    box-shadow: 0 2px 5px rgba(20, 40, 60, .035) !important;
+    box-shadow: 0 2px 6px rgba(20, 55, 90, .05) !important;
 }
-.inventario-administracion input:focus,
-.inventario-administracion select:focus {
-    border-color: #23858b !important;
-    box-shadow: 0 0 0 3px rgba(35, 133, 139, .13) !important;
-    outline: none !important;
+.inventario-administracion .inventario-lector-ean {
+    border: 1px solid #8cc9c4 !important;
+    background: #f5fcfb !important;
 }
-.inventario-administracion input[aria-label="Escanear código de barras EAN"] {
-    border: 1px solid #23858b !important;
-    background: #f4fbfb !important;
-}
-.inventario-administracion > div:last-child {
+.inventario-administracion .inventario-lista {
     position: relative !important;
     z-index: 1 !important;
-    margin: 18px 0 0 !important;
-    padding: 18px !important;
-    border: 1px solid #e0e7ee !important;
+    margin: 0 !important;
+    padding: 14px !important;
+    border: 1px solid #dce7f3 !important;
     border-radius: 14px !important;
     background: #fff !important;
-    box-shadow: 0 6px 20px rgba(24, 45, 68, .06) !important;
+    box-shadow: 0 5px 18px rgba(24, 72, 124, .07) !important;
 }
-.inventario-administracion > div:last-child > p {
-    margin: 0 0 13px !important;
-    color: #52697c !important;
+.inventario-administracion .inventario-estado {
+    margin: 0 0 12px !important;
+    color: #506b86 !important;
     font-size: 13px !important;
     font-weight: 650 !important;
 }
-.inventario-administracion > div:last-child > div {
-    overflow-x: auto !important;
-    border: 1px solid #dfe7ee !important;
-    border-radius: 10px !important;
+.inventario-administracion .inventario-tabla-contenedor {
+    width: 100% !important;
+    overflow: auto !important;
+    border: 1px solid #d9e4f0 !important;
+    border-radius: 11px !important;
     background: #fff !important;
 }
-.inventario-administracion table {
+.inventario-administracion .inventario-tabla {
     width: 100% !important;
     border-collapse: separate !important;
     border-spacing: 0 !important;
-    color: #2b4053 !important;
+    color: #193b5d !important;
     font-size: 13px !important;
 }
-.inventario-administracion table thead th {
+.inventario-administracion .inventario-tabla thead th {
     padding: 14px 12px !important;
     border: 0 !important;
-    border-bottom: 2px solid #d8e3eb !important;
-    background: #eaf1f6 !important;
-    color: #23465e !important;
-    font-size: 11px !important;
-    font-weight: 800 !important;
-    letter-spacing: .045em !important;
-    text-transform: uppercase !important;
-}
-.inventario-administracion table tbody td {
-    padding: 12px !important;
-    border: 0 !important;
-    border-bottom: 1px solid #edf1f5 !important;
-    color: #34495b !important;
-    vertical-align: middle !important;
-    line-height: 1.45 !important;
-}
-.inventario-administracion table tbody tr:nth-child(even) {
-    background: #f7f9fb !important;
-}
-.inventario-administracion table tbody tr:hover {
-    background: #edf7f6 !important;
-}
-.inventario-administracion table tbody tr:last-child td {
-    border-bottom: 0 !important;
-}
-.inventario-administracion table tbody td:first-child {
-    min-width: 210px;
-    color: #203f57 !important;
-    font-weight: 700 !important;
-}
-.inventario-administracion table tbody td:nth-child(3) {
-    color: #176b78 !important;
-    font-weight: 800 !important;
-    text-align: center !important;
-}
-.inventario-administracion > div:first-child button {
-    min-height: 40px !important;
-    padding: 9px 15px !important;
-    border: 0 !important;
-    border-radius: 9px !important;
-    background: #176b78 !important;
+    border-bottom: 2px solid #c9dced !important;
+    background: #07539b !important;
     color: #fff !important;
     font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: .025em !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+}
+.inventario-administracion .inventario-tabla tbody td {
+    padding: 12px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #e8eef5 !important;
+    color: #29435e !important;
+    vertical-align: middle !important;
+    line-height: 1.4 !important;
+}
+.inventario-administracion .inventario-tabla tbody tr:nth-child(even) {
+    background: #f3f7fc !important;
+}
+.inventario-administracion .inventario-tabla tbody tr:hover {
+    background: #e8f2ff !important;
+}
+.inventario-administracion .inventario-tabla tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+.inventario-administracion .inventario-tabla tbody td:first-child {
+    min-width: 210px !important;
+    color: #153d65 !important;
     font-weight: 750 !important;
-    letter-spacing: .035em !important;
-    cursor: pointer !important;
-    box-shadow: 0 3px 9px rgba(23, 107, 120, .17) !important;
-}
-.inventario-administracion > div:first-child button:last-child {
-    background: #e9eef3 !important;
-    color: #34495e !important;
-    box-shadow: none !important;
-}
-.inventario-administracion > div:first-child button:hover {
-    filter: brightness(.96);
 }
 @media (max-width: 768px) {
     .inventario-administracion {
@@ -5001,39 +4999,41 @@ transform: translateY(-25px);
         padding: 9px !important;
         border-radius: 12px !important;
     }
-    .inventario-administracion > div:first-child {
-        padding: 12px 10px !important;
+    .inventario-administracion .inventario-encabezado {
+        align-items: flex-start !important;
+        padding: 14px !important;
     }
-    .inventario-administracion > div:first-child > div:nth-of-type(2) {
+    .inventario-administracion .inventario-acciones {
+        width: 100% !important;
+    }
+    .inventario-administracion .inventario-acciones button {
+        flex: 1 1 145px !important;
+    }
+    .inventario-administracion .inventario-resumen {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px !important;
     }
-    .inventario-administracion > div:first-child > div:nth-of-type(2) > div {
-        padding: 10px !important;
+    .inventario-administracion .inventario-tarjeta-resumen {
+        padding: 11px !important;
     }
-    .inventario-administracion > div:first-child > div:nth-of-type(2) strong {
-        font-size: 19px !important;
+    .inventario-administracion .inventario-resumen-numero {
+        font-size: 21px !important;
     }
-    .inventario-administracion > div:first-child > div:nth-of-type(3) {
-        gap: 8px !important;
-    }
-    .inventario-administracion > div:first-child > div:nth-of-type(3) input,
-    .inventario-administracion > div:first-child > div:nth-of-type(3) select {
-        width: 100% !important;
-        min-width: 0 !important;
-    }
-    .inventario-administracion > div:last-child {
-        margin-top: 12px !important;
+    .inventario-administracion .inventario-filtros {
+        grid-template-columns: 1fr !important;
         padding: 9px !important;
     }
-    .inventario-administracion table {
+    .inventario-administracion .inventario-lista {
+        padding: 9px !important;
+    }
+    .inventario-administracion .inventario-tabla {
         font-size: 12px !important;
     }
-    .inventario-administracion table thead th {
+    .inventario-administracion .inventario-tabla thead th {
         padding: 11px 9px !important;
         font-size: 10px !important;
     }
-    .inventario-administracion table tbody td {
+    .inventario-administracion .inventario-tabla tbody td {
         padding: 10px 9px !important;
     }
 }
