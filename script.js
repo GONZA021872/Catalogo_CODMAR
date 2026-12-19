@@ -3440,11 +3440,17 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         document.body.classList.add("codmar-imprimiendo-lista-pedido");
         window.print();
     });
+    const archivar = document.createElement("button");
+    archivar.type = "button";
+    archivar.textContent = "CERRAR Y ARCHIVAR PEDIDO";
+    const historialBoton = document.createElement("button");
+    historialBoton.type = "button";
+    historialBoton.textContent = "HISTORIAL DE PEDIDOS";
     const regresar = document.createElement("button");
     regresar.type = "button";
     regresar.textContent = "REGRESAR A INVENTARIO";
     regresar.addEventListener("click", () => mostrarInventarioAdministracion(contenedor));
-    acciones.append(whatsapp, imprimir, regresar);
+    acciones.append(whatsapp, imprimir, archivar, historialBoton, regresar);
     encabezado.append(titulo, acciones);
 
     if (!document.getElementById("estilos-impresion-lista-pedido")) {
@@ -3452,14 +3458,10 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         estilosImpresion.id = "estilos-impresion-lista-pedido";
         estilosImpresion.textContent = `
             @media print {
-                @page {
-                    margin: 0 !important;
-                }
+                @page { margin: 0 !important; }
                 body.codmar-imprimiendo-lista-pedido * { visibility: hidden !important; }
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion,
-                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion * {
-                    visibility: visible !important;
-                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion * { visibility: visible !important; }
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion {
                     position: absolute !important; left: 0 !important; top: 0 !important;
                     width: 100% !important; max-width: none !important; padding: 8mm !important;
@@ -3473,19 +3475,12 @@ async function mostrarListaPedidoAdministracion(contenedor) {
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion button,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > p,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > div:has(> select) {
-                    display: none !important;
-                    visibility: hidden !important;
+                    display: none !important; visibility: hidden !important;
                 }
-                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h2 {
-                    font-size: 18pt !important; margin: 0 0 12pt !important;
-                }
-                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h3 {
-                    font-size: 12pt !important;
-                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h2 { font-size: 18pt !important; margin: 0 0 12pt !important; }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h3 { font-size: 12pt !important; }
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion section section {
-                    break-inside: avoid;
-                    border: 1px solid #888 !important;
-                    box-shadow: none !important;
+                    break-inside: avoid; border: 1px solid #888 !important; box-shadow: none !important;
                 }
             }
         `;
@@ -3493,17 +3488,15 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     }
     if (!window.codmarRestaurarImpresionPedido) {
         window.codmarRestaurarImpresionPedido = true;
-        window.addEventListener("afterprint", () => {
-            document.body.classList.remove("codmar-imprimiendo-lista-pedido");
-        });
+        window.addEventListener("afterprint", () => document.body.classList.remove("codmar-imprimiendo-lista-pedido"));
     }
+
     seccion.appendChild(encabezado);
-    // Mostrar la pantalla antes de consultar datos, para que nunca quede vacía.
     contenedor.appendChild(seccion);
 
     const estado = document.createElement("p");
-    estado.textContent = "Concentrando todos los productos de las ventas confirmadas...";
     estado.style.cssText = "margin:0 0 16px;color:#555;";
+    estado.textContent = "Cargando el pedido del día...";
     seccion.appendChild(estado);
 
     const selectorZona = document.createElement("div");
@@ -3520,109 +3513,173 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;";
     seccion.appendChild(lista);
 
+    const historialZona = document.createElement("section");
+    historialZona.style.cssText = "display:none;margin-top:20px;padding:14px;border:1px solid #ddd;border-radius:10px;background:#fff;";
+    seccion.appendChild(historialZona);
+
+    let grupos = new Map();
+    let ventasIncluidas = 0;
+    let fechaDia = "";
+    let corteAnterior = null;
+
+    const fechaLocalISO = fecha => {
+        const partes = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(fecha);
+        const valores = Object.fromEntries(partes.map(p => [p.type, p.value]));
+        return valores.year + "-" + valores.month + "-" + valores.day;
+    };
+    const ordenarProveedores = proveedores => [...proveedores].sort((a, b) => {
+        const orden = ["Albatros", "La Fragua"];
+        const ia = orden.indexOf(a), ib = orden.indexOf(b);
+        if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        return a.localeCompare(b, "es");
+    });
+    const dibujarPedidoSeleccionado = () => {
+        const proveedor = selector.value;
+        lista.replaceChildren();
+        if (!proveedor || !grupos.has(proveedor)) {
+            estado.textContent = "No hay productos pendientes para este distribuidor.";
+            whatsapp.disabled = true;
+            return;
+        }
+        const tarjeta = document.createElement("section");
+        tarjeta.style.cssText = "border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;";
+        const subtitulo = document.createElement("h3");
+        subtitulo.textContent = "PEDIDO PARA " + proveedor.toLocaleUpperCase("es");
+        subtitulo.style.cssText = "margin:0 0 10px;";
+        const ul = document.createElement("ul");
+        ul.style.cssText = "margin:0;padding-left:20px;line-height:1.8;";
+        [...grupos.get(proveedor).entries()].sort((a,b) => a[0].localeCompare(b[0], "es")).forEach(([nombre, cantidad]) => {
+            const li = document.createElement("li");
+            li.textContent = nombre + ".  " + cantidad;
+            ul.appendChild(li);
+        });
+        tarjeta.append(subtitulo, ul);
+        lista.appendChild(tarjeta);
+        whatsapp.disabled = false;
+    };
+
     try {
-        // Consultar todas las ventas confirmadas, sin limitarse al día actual.
-        // Las ventas por selección manual y por lector de código se guardan en estas mismas tablas.
-        const { data: ventas, error: errorVentas } = await clienteSupabase
+        fechaDia = fechaLocalISO(new Date());
+        const inicioDia = new Date(fechaDia + "T00:00:00-06:00");
+        const siguienteDia = new Date(inicioDia.getTime() + 24 * 60 * 60 * 1000);
+
+        const { data: cortes, error: errorCortes } = await clienteSupabase
+            .from("pedidos_diarios_codmar")
+            .select("id,cerrado_en")
+            .eq("cliente_id", clienteId)
+            .eq("fecha_pedido", fechaDia)
+            .order("cerrado_en", { ascending: false })
+            .limit(1);
+        if (errorCortes) throw errorCortes;
+        corteAnterior = cortes?.[0]?.cerrado_en || null;
+
+        let consultaVentas = clienteSupabase
             .from("ventas_codmar")
             .select("id,creado_en,canal")
             .eq("cliente_id", clienteId)
             .eq("estado", "confirmada")
+            .gte("creado_en", inicioDia.toISOString())
+            .lt("creado_en", siguienteDia.toISOString())
             .order("creado_en", { ascending: true })
             .limit(5000);
+        if (corteAnterior) consultaVentas = consultaVentas.gt("creado_en", corteAnterior);
+        const { data: ventas, error: errorVentas } = await consultaVentas;
         if (errorVentas) throw errorVentas;
+        ventasIncluidas = (ventas || []).length;
 
         const idsVentas = (ventas || []).map(v => v.id);
-        if (!idsVentas.length) {
-            estado.textContent = "No hay ventas confirmadas para integrar al pedido.";
-            return;
-        }
-
-        const { data: detalles, error: errorDetalles } = await clienteSupabase
-            .from("ventas_detalle_codmar")
-            .select("producto_id,producto_nombre,cantidad")
-            .eq("cliente_id", clienteId)
-            .in("venta_id", idsVentas);
-        if (errorDetalles) throw errorDetalles;
-
-        const idsProductos = [...new Set((detalles || []).map(d => d.producto_id).filter(Boolean))];
-        let productos = [];
-        if (idsProductos.length) {
-            const { data, error } = await clienteSupabase
-                .from("catalogo_codmar")
-                .select("id,nombre,distribuidor")
+        if (idsVentas.length) {
+            const { data: detalles, error: errorDetalles } = await clienteSupabase
+                .from("ventas_detalle_codmar")
+                .select("producto_id,producto_nombre,cantidad")
                 .eq("cliente_id", clienteId)
-                .in("id", idsProductos);
-            if (error) throw error;
-            productos = data || [];
+                .in("venta_id", idsVentas);
+            if (errorDetalles) throw errorDetalles;
+
+            const idsProductos = [...new Set((detalles || []).map(d => d.producto_id).filter(Boolean))];
+            let productos = [];
+            if (idsProductos.length) {
+                const { data, error } = await clienteSupabase
+                    .from("catalogo_codmar")
+                    .select("id,nombre,distribuidor")
+                    .eq("cliente_id", clienteId)
+                    .in("id", idsProductos);
+                if (error) throw error;
+                productos = data || [];
+            }
+            const porId = new Map(productos.map(p => [String(p.id), p]));
+            (detalles || []).forEach(detalle => {
+                const producto = porId.get(String(detalle.producto_id));
+                const proveedor = String(producto?.distribuidor || "SIN DISTRIBUIDOR ASIGNADO").trim();
+                const nombre = String(producto?.nombre || detalle.producto_nombre || "Producto sin nombre").trim();
+                if (!grupos.has(proveedor)) grupos.set(proveedor, new Map());
+                const productosProveedor = grupos.get(proveedor);
+                const cantidad = Math.max(0, Number(detalle.cantidad) || 1);
+                productosProveedor.set(nombre, (productosProveedor.get(nombre) || 0) + cantidad);
+            });
         }
 
-        const porId = new Map(productos.map(p => [String(p.id), p]));
-        const grupos = new Map();
-        (detalles || []).forEach(detalle => {
-            const producto = porId.get(String(detalle.producto_id));
-            const proveedor = String(producto?.distribuidor || "SIN DISTRIBUIDOR ASIGNADO").trim();
-            const nombre = String(producto?.nombre || detalle.producto_nombre || "Producto sin nombre").trim();
-            if (!grupos.has(proveedor)) grupos.set(proveedor, new Map());
-            const productosProveedor = grupos.get(proveedor);
-            const cantidad = Math.max(0, Number(detalle.cantidad) || 1);
-            productosProveedor.set(nombre, (productosProveedor.get(nombre) || 0) + cantidad);
-        });
-
-        const fechasVentas = (ventas || []).map(v => new Date(v.creado_en)).filter(d => !Number.isNaN(d.getTime()));
-        const formatoFechaPedido = fecha => fecha.toLocaleDateString("es-MX", { timeZone: "America/Mexico_City" });
-        if (fechasVentas.length) {
-            const primera = formatoFechaPedido(fechasVentas[0]);
-            const ultima = formatoFechaPedido(fechasVentas[fechasVentas.length - 1]);
-            estado.textContent = "Concentrado de " + ventas.length + " ventas confirmadas (" + primera + " al " + ultima + "). Se sumaron los productos repetidos y las ventas por selección o escáner.";
-        }
-
-        const proveedores = [...grupos.keys()].sort((a, b) => {
-            const orden = ["Albatros", "La Fragua"];
-            const ia = orden.indexOf(a), ib = orden.indexOf(b);
-            if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-            return a.localeCompare(b, "es");
-        });
-
-        if (!proveedores.length) {
-            estado.textContent += ". No hay productos para pedir.";
-            return;
-        }
-
+        const proveedores = ordenarProveedores(grupos.keys());
         const proveedoresConPedido = proveedores.filter(p => p.toLocaleUpperCase("es") !== "SIN DISTRIBUIDOR ASIGNADO");
+        selector.replaceChildren();
         proveedoresConPedido.forEach(proveedor => {
             const opcion = document.createElement("option");
             opcion.value = proveedor;
             opcion.textContent = proveedor;
             selector.appendChild(opcion);
         });
-
-        const dibujarPedidoSeleccionado = () => {
-            const proveedor = selector.value;
-            lista.replaceChildren();
-            if (!proveedor || !grupos.has(proveedor)) {
-                estado.textContent = "Selecciona un distribuidor para consultar su pedido.";
-                whatsapp.disabled = true;
-                return;
-            }
-            const tarjeta = document.createElement("section");
-            tarjeta.style.cssText = "border:1px solid #ddd;border-radius:10px;padding:14px;background:#fff;";
-            const subtitulo = document.createElement("h3");
-            subtitulo.textContent = "PEDIDO PARA " + proveedor.toLocaleUpperCase("es");
-            subtitulo.style.cssText = "margin:0 0 10px;";
-            const ul = document.createElement("ul");
-            ul.style.cssText = "margin:0;padding-left:20px;line-height:1.8;";
-            [...grupos.get(proveedor).entries()].sort((a,b) => a[0].localeCompare(b[0], "es")).forEach(([nombre, cantidad]) => {
-                const li = document.createElement("li");
-                li.textContent = nombre + ".  " + cantidad;
-                ul.appendChild(li);
-            });
-            tarjeta.append(subtitulo, ul);
-            lista.appendChild(tarjeta);
-            whatsapp.disabled = false;
-        };
-
         selector.addEventListener("change", dibujarPedidoSeleccionado);
+
+        if (ventasIncluidas) {
+            estado.textContent = "Pedido activo del " + fechaDia.split("-").reverse().join("/") +
+                ": " + ventasIncluidas + " ventas confirmadas. Al archivar, el siguiente pedido comenzará desde cero; las ventas y el inventario no se borran.";
+        } else {
+            estado.textContent = "No hay ventas confirmadas pendientes de integrar al pedido de hoy.";
+        }
+        if (proveedoresConPedido.length) {
+            selector.value = proveedoresConPedido[0];
+            dibujarPedidoSeleccionado();
+        } else {
+            selectorZona.style.display = "none";
+            whatsapp.disabled = true;
+        }
+        archivar.disabled = !ventasIncluidas || !grupos.size;
+        archivar.addEventListener("click", async () => {
+            if (!ventasIncluidas || !grupos.size) return;
+            const confirmar = window.confirm("¿Cerrar y guardar una copia del pedido pendiente de hoy? Las ventas y el inventario NO se borrarán. Después de archivar, las nuevas ventas comenzarán un pedido nuevo.");
+            if (!confirmar) return;
+            archivar.disabled = true;
+            archivar.textContent = "ARCHIVANDO...";
+            try {
+                const pedidos = ordenarProveedores(grupos.keys()).map(distribuidor => ({
+                    distribuidor,
+                    productos: [...grupos.get(distribuidor).entries()]
+                        .sort((a,b) => a[0].localeCompare(b[0], "es"))
+                        .map(([nombre, cantidad]) => ({ nombre, cantidad }))
+                }));
+                const totalProductos = pedidos.reduce((total, grupo) =>
+                    total + grupo.productos.reduce((suma, producto) => suma + Number(producto.cantidad || 0), 0), 0);
+                const { error } = await clienteSupabase.from("pedidos_diarios_codmar").insert({
+                    cliente_id: clienteId,
+                    fecha_pedido: fechaDia,
+                    cerrado_en: new Date().toISOString(),
+                    ventas_incluidas: ventasIncluidas,
+                    total_productos: totalProductos,
+                    pedidos
+                });
+                if (error) throw error;
+                window.alert("Pedido archivado correctamente. La lista activa quedó en ceros; las ventas originales siguen guardadas.");
+                mostrarListaPedidoAdministracion(contenedor);
+            } catch (error) {
+                console.error("No se pudo archivar el pedido diario:", error);
+                window.alert("No se pudo archivar el pedido: " + (error.message || "Error desconocido."));
+                archivar.disabled = false;
+                archivar.textContent = "CERRAR Y ARCHIVAR PEDIDO";
+            }
+        });
+
         whatsapp.addEventListener("click", () => {
             const proveedor = selector.value;
             if (!proveedor || !grupos.has(proveedor)) return;
@@ -3630,21 +3687,67 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             [...grupos.get(proveedor).entries()]
                 .sort((a, b) => a[0].localeCompare(b[0], "es"))
                 .forEach(([nombre, cantidad]) => lineas.push(nombre + " " + cantidad));
-            const url = "https://wa.me/?text=" + encodeURIComponent(lineas.join("\n"));
-            window.open(url, "_blank", "noopener,noreferrer");
+            window.open("https://wa.me/?text=" + encodeURIComponent(lineas.join("\n")), "_blank", "noopener,noreferrer");
         });
 
-        if (proveedoresConPedido.length) {
-            selector.value = proveedoresConPedido[0];
-            dibujarPedidoSeleccionado();
-        } else {
-            selectorZona.style.display = "none";
-            whatsapp.disabled = true;
-            estado.textContent += " No hay pedidos con distribuidor asignado.";
-        }
+        historialBoton.addEventListener("click", async () => {
+            const visible = historialZona.style.display !== "none";
+            if (visible) {
+                historialZona.style.display = "none";
+                historialZona.replaceChildren();
+                return;
+            }
+            historialZona.style.display = "block";
+            historialZona.textContent = "Consultando historial...";
+            try {
+                const { data: archivos, error } = await clienteSupabase
+                    .from("pedidos_diarios_codmar")
+                    .select("id,fecha_pedido,cerrado_en,ventas_incluidas,total_productos,pedidos")
+                    .eq("cliente_id", clienteId)
+                    .order("cerrado_en", { ascending: false })
+                    .limit(100);
+                if (error) throw error;
+                historialZona.replaceChildren();
+                const h = document.createElement("h3");
+                h.textContent = "HISTORIAL DE PEDIDOS ARCHIVADOS";
+                historialZona.appendChild(h);
+                if (!archivos?.length) {
+                    const vacio = document.createElement("p");
+                    vacio.textContent = "Todavía no hay pedidos archivados.";
+                    historialZona.appendChild(vacio);
+                    return;
+                }
+                archivos.forEach(archivo => {
+                    const bloque = document.createElement("details");
+                    bloque.style.cssText = "padding:10px 0;border-bottom:1px solid #ddd;";
+                    const resumen = document.createElement("summary");
+                    const fecha = String(archivo.fecha_pedido || "").split("-").reverse().join("/");
+                    const hora = archivo.cerrado_en ? new Date(archivo.cerrado_en).toLocaleTimeString("es-MX", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit" }) : "";
+                    resumen.textContent = fecha + " · " + hora + " · " + archivo.total_productos + " piezas";
+                    bloque.appendChild(resumen);
+                    (archivo.pedidos || []).forEach(grupo => {
+                        const h4 = document.createElement("h4");
+                        h4.textContent = "PEDIDO PARA " + String(grupo.distribuidor || "").toLocaleUpperCase("es");
+                        const ul = document.createElement("ul");
+                        (grupo.productos || []).forEach(producto => {
+                            const li = document.createElement("li");
+                            li.textContent = String(producto.nombre || "Producto") + ".  " + Number(producto.cantidad || 0);
+                            ul.appendChild(li);
+                        });
+                        bloque.append(h4, ul);
+                    });
+                    historialZona.appendChild(bloque);
+                });
+            } catch (error) {
+                console.error("No se pudo consultar el historial de pedidos:", error);
+                historialZona.textContent = "No se pudo consultar el historial: " + (error.message || "Error desconocido.");
+            }
+        });
     } catch (error) {
         console.error("No se pudo cargar la lista de pedido:", error);
         estado.textContent = "No se pudo cargar la lista de pedido: " + (error.message || "Error desconocido.");
+        archivar.disabled = true;
+        whatsapp.disabled = true;
     }
 }
 
