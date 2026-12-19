@@ -3434,6 +3434,12 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     const overlay = document.createElement("div");
     overlay.className = "codmar-ventana-lista-pedido";
     overlay.style.cssText = "position:fixed;inset:0;z-index:2500;background:rgba(15,30,50,.58);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;";
+    if (!document.getElementById("estilos-ventana-lista-pedido")) {
+        const estiloVentana = document.createElement("style");
+        estiloVentana.id = "estilos-ventana-lista-pedido";
+        estiloVentana.textContent = "@media(max-width:700px){.codmar-ventana-lista-pedido .lista-pedido-administracion{padding:16px!important;max-height:95vh!important}.codmar-ventana-lista-pedido .lista-pedido-administracion>div[style*=grid-template-columns]{grid-template-columns:1fr!important}.codmar-ventana-lista-pedido aside{padding:10px!important}.codmar-ventana-lista-pedido aside>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.codmar-ventana-lista-pedido aside button{font-size:11px!important}}";
+        document.head.appendChild(estiloVentana);
+    }
 
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar lista-pedido-administracion";
@@ -3511,13 +3517,29 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     }
 
     seccion.appendChild(encabezado);
+
+    const distribucion = document.createElement("div");
+    distribucion.style.cssText = "display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start;";
+    const columnaAcciones = document.createElement("aside");
+    columnaAcciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;background:#edf3fa;border:1px solid #dce4ef;border-radius:14px;";
+    acciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;";
+    [historialBoton, whatsapp, imprimir, archivar, regresar].forEach((boton, indice) => {
+        boton.style.cssText = "width:100%;min-height:44px;padding:11px 12px;border:0;border-radius:9px;font-weight:750;font-size:12px;cursor:pointer;color:#fff;background:" +
+            (indice === 0 ? "#2563a6" : indice === 1 ? "#159447" : indice === 2 ? "#2875b9" : indice === 3 ? "#d97706" : "#64748b") + ";";
+    });
+    columnaAcciones.appendChild(acciones);
+    const columnaPedido = document.createElement("div");
+    columnaPedido.style.cssText = "min-width:0;";
+    distribucion.append(columnaAcciones, columnaPedido);
+    seccion.appendChild(distribucion);
+
     overlay.appendChild(seccion);
     document.body.appendChild(overlay);
 
     const estado = document.createElement("p");
     estado.style.cssText = "margin:16px 0;color:#526174;background:#eef4fb;border:1px solid #d9e6f5;border-radius:10px;padding:12px 14px;";
     estado.textContent = "Cargando el pedido del día...";
-    seccion.appendChild(estado);
+    columnaPedido.appendChild(estado);
 
     const selectorZona = document.createElement("div");
     selectorZona.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:14px;border:1px solid #dce4ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(20,50,80,.05);";
@@ -3527,16 +3549,16 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     const selector = document.createElement("select");
     selector.style.cssText = "min-width:220px;max-width:100%;padding:10px;border:1px solid #bbb;border-radius:7px;background:#fff;";
     selectorZona.append(selectorEtiqueta, selector);
-    seccion.appendChild(selectorZona);
+    columnaPedido.appendChild(selectorZona);
 
     const lista = document.createElement("div");
     lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;";
-    seccion.appendChild(lista);
+    columnaPedido.appendChild(lista);
 
     const historialZona = document.createElement("section");
     historialZona.className = "lista-pedido-historial";
     historialZona.style.cssText = "display:none;margin-top:20px;padding:18px;border:1px solid #dce4ef;border-radius:12px;background:#fff;";
-    seccion.appendChild(historialZona);
+    columnaPedido.appendChild(historialZona);
 
     let grupos = new Map();
     let ventasIncluidas = 0;
