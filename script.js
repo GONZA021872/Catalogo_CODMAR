@@ -2244,6 +2244,8 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
     limpiarPantalla.type = "button";
     limpiarPantalla.textContent = "LIMPIAR PANTALLA";
     acciones.append(regresar, actualizar, limpiarPantalla);
+    encabezado.style.cssText += "padding:0 0 16px;border-bottom:1px solid #dce4ef;";
+    acciones.style.cssText += "align-items:center;";
     encabezado.append(titulo, acciones);
     zonaFija.appendChild(encabezado);
 
@@ -3427,17 +3429,21 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
 
 async function mostrarListaPedidoAdministracion(contenedor) {
     if (!contenedor) return;
-    contenedor.replaceChildren();
-    contenedor.style.zIndex = "800";
+    document.querySelector(".codmar-ventana-lista-pedido")?.remove();
+
+    const overlay = document.createElement("div");
+    overlay.className = "codmar-ventana-lista-pedido";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:2500;background:rgba(15,30,50,.58);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;";
 
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar lista-pedido-administracion";
-    seccion.style.cssText = "width:100%;max-width:1100px;margin:0 auto;padding:16px;box-sizing:border-box;";
+    seccion.style.cssText = "width:100%;max-width:1180px;max-height:92vh;overflow:auto;margin:0 auto;padding:24px;box-sizing:border-box;background:#f7f9fc;border:1px solid #dce4ef;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28);";
 
     const encabezado = document.createElement("div");
     encabezado.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;";
     const titulo = document.createElement("h2");
-    titulo.textContent = "LISTA DE PEDIDO";
+    titulo.textContent = "LISTA DE PEDIDOS";
+    titulo.style.cssText = "margin:0;color:#17365d;font-size:25px;font-weight:800;letter-spacing:.3px;";
     const acciones = document.createElement("div");
     acciones.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
     const whatsapp = document.createElement("button");
@@ -3459,8 +3465,9 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     historialBoton.textContent = "HISTORIAL DE PEDIDOS";
     const regresar = document.createElement("button");
     regresar.type = "button";
-    regresar.textContent = "REGRESAR A INVENTARIO";
-    regresar.addEventListener("click", () => mostrarInventarioAdministracion(contenedor));
+    regresar.textContent = "CERRAR VENTANA";
+    regresar.style.cssText = "background:#64748b;color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;";
+    regresar.addEventListener("click", () => overlay.remove());
     acciones.append(whatsapp, imprimir, archivar, historialBoton, regresar);
     encabezado.append(titulo, acciones);
 
@@ -3504,15 +3511,16 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     }
 
     seccion.appendChild(encabezado);
-    contenedor.appendChild(seccion);
+    overlay.appendChild(seccion);
+    document.body.appendChild(overlay);
 
     const estado = document.createElement("p");
-    estado.style.cssText = "margin:0 0 16px;color:#555;";
+    estado.style.cssText = "margin:16px 0;color:#526174;background:#eef4fb;border:1px solid #d9e6f5;border-radius:10px;padding:12px 14px;";
     estado.textContent = "Cargando el pedido del día...";
     seccion.appendChild(estado);
 
     const selectorZona = document.createElement("div");
-    selectorZona.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff;";
+    selectorZona.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:14px;border:1px solid #dce4ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(20,50,80,.05);";
     const selectorEtiqueta = document.createElement("label");
     selectorEtiqueta.textContent = "DISTRIBUIDOR:";
     selectorEtiqueta.style.cssText = "font-weight:700;";
@@ -3527,7 +3535,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
 
     const historialZona = document.createElement("section");
     historialZona.className = "lista-pedido-historial";
-    historialZona.style.cssText = "display:none;margin-top:20px;padding:14px;border:1px solid #ddd;border-radius:10px;background:#fff;";
+    historialZona.style.cssText = "display:none;margin-top:20px;padding:18px;border:1px solid #dce4ef;border-radius:12px;background:#fff;";
     seccion.appendChild(historialZona);
 
     let grupos = new Map();
