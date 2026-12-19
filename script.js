@@ -3612,7 +3612,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             ul.style.cssText = "margin:0;padding-left:20px;line-height:1.8;";
             [...grupos.get(proveedor).entries()].sort((a,b) => a[0].localeCompare(b[0], "es")).forEach(([nombre, cantidad]) => {
                 const li = document.createElement("li");
-                li.textContent = nombre + "  |  Cantidad: " + cantidad;
+                li.textContent = nombre + ".  " + cantidad;
                 ul.appendChild(li);
             });
             tarjeta.append(subtitulo, ul);
