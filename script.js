@@ -3482,14 +3482,29 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         estilosImpresion.id = "estilos-impresion-lista-pedido";
         estilosImpresion.textContent = `
             @media print {
-                @page { margin: 0 !important; }
+                @page { margin: 12mm !important; }
                 body.codmar-imprimiendo-lista-pedido * { visibility: hidden !important; }
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion * { visibility: visible !important; }
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion {
-                    position: absolute !important; left: 0 !important; top: 0 !important;
-                    width: 100% !important; max-width: none !important; padding: 8mm !important;
-                    margin: 0 !important; color: #000 !important;
+                    position: fixed !important; left: 0 !important; right: auto !important; top: 0 !important;
+                    transform: none !important; float: none !important;
+                    display: block !important; width: 100% !important; max-width: none !important;
+                    max-height: none !important; overflow: visible !important;
+                    box-sizing: border-box !important; padding: 0 !important;
+                    margin: 0 !important; color: #000 !important; text-align: left !important;
+                    background: #fff !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > div {
+                    display: block !important; width: 100% !important; margin: 0 !important;
+                    padding: 0 !important; text-align: left !important;
+                }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion aside { display: none !important; }
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion h2 {
+                    width: 100% !important; max-width: none !important; margin: 0 0 12pt !important;
+                    padding: 0 0 8pt !important; text-align: left !important;
+                    color: #000 !important; background: none !important; border: 0 !important;
+                    border-radius: 0 !important; box-shadow: none !important;
                 }
                 body.codmar-imprimiendo-lista-pedido #panel-menu,
                 body.codmar-imprimiendo-lista-pedido #boton-menu,
