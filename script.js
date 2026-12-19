@@ -3497,6 +3497,8 @@ async function mostrarListaPedidoAdministracion(contenedor) {
                 body.codmar-imprimiendo-lista-pedido .boton-menu,
                 body.codmar-imprimiendo-lista-pedido .menu-abierto,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion button,
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion .lista-pedido-estado,
+                body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion .lista-pedido-selector,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > p,
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-administracion > div:has(> select),
                 body.codmar-imprimiendo-lista-pedido .lista-pedido-historial {
@@ -3537,11 +3539,13 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     document.body.appendChild(overlay);
 
     const estado = document.createElement("p");
+    estado.className = "lista-pedido-estado";
     estado.style.cssText = "margin:16px 0;color:#526174;background:#eef4fb;border:1px solid #d9e6f5;border-radius:10px;padding:12px 14px;";
     estado.textContent = "Cargando el pedido del día...";
     columnaPedido.appendChild(estado);
 
     const selectorZona = document.createElement("div");
+    selectorZona.className = "lista-pedido-selector";
     selectorZona.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:14px;border:1px solid #dce4ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(20,50,80,.05);";
     const selectorEtiqueta = document.createElement("label");
     selectorEtiqueta.textContent = "DISTRIBUIDOR:";
