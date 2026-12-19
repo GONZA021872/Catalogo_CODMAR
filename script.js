@@ -2259,6 +2259,9 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
     espacio.style.height = "0px";
     const contenido = document.createElement("div");
     contenido.style.cssText = "position:relative;z-index:1;background:#fff;padding-top:12px;";
+    const tituloDetalle = document.createElement("h3");
+    tituloDetalle.className = "inventario-subtitulo inventario-subtitulo-detalle";
+    tituloDetalle.textContent = "DETALLE DEL INVENTARIO";
     const estado = document.createElement("p");
     estado.setAttribute("role", "status");
     estado.textContent = "Consultando ventas registradas...";
@@ -3804,9 +3807,19 @@ async function mostrarInventarioAdministracion(contenedor) {
     nota.style.cssText = "margin:0 0 16px;color:#555;";
     zonaFija.appendChild(nota);
 
+    const tituloResumen = document.createElement("h3");
+    tituloResumen.className = "inventario-subtitulo inventario-subtitulo-resumen";
+    tituloResumen.textContent = "RESUMEN GENERAL";
     const resumen = document.createElement("div");
     resumen.className = "inventario-resumen";
     resumen.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;";
+    const tituloConsulta = document.createElement("h3");
+    tituloConsulta.className = "inventario-subtitulo";
+    tituloConsulta.textContent = "CONSULTA DE PRODUCTOS";
+    const pestanasCategorias = document.createElement("div");
+    pestanasCategorias.className = "inventario-pestanas-categorias";
+    pestanasCategorias.setAttribute("role", "group");
+    pestanasCategorias.setAttribute("aria-label", "Categorías del inventario");
     const filtros = document.createElement("div");
     filtros.className = "inventario-filtros";
     filtros.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;";
@@ -3829,6 +3842,8 @@ async function mostrarInventarioAdministracion(contenedor) {
     const categoria = document.createElement("select");
     categoria.className = "inventario-categoria";
     categoria.setAttribute("aria-label", "Filtrar por categoría");
+    categoria.tabIndex = -1;
+    categoria.style.display = "none";
     categoria.style.cssText = "padding:9px;border:1px solid #ccc;border-radius:6px;min-width:190px;";
     const opcionTodasCategorias = document.createElement("option");
     opcionTodasCategorias.value = "";
@@ -3836,7 +3851,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     categoria.appendChild(opcionTodasCategorias);
 
     filtros.append(buscar, lectorCodigo, categoria);
-    zonaFija.append(resumen, filtros);
+    zonaFija.append(tituloResumen, resumen, tituloConsulta, pestanasCategorias, filtros);
 
     const estado = document.createElement("p");
     estado.textContent = "Cargando inventario...";
@@ -3866,7 +3881,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     const zonaLista = document.createElement("div");
     zonaLista.className = "inventario-lista";
     zonaLista.style.cssText = "position:relative;z-index:1;background:#fff;";
-    zonaLista.append(estado, tablaContenedor);
+    zonaLista.append(tituloDetalle, estado, tablaContenedor);
     seccion.append(zonaFija, espacioZonaFija, zonaLista);
     contenedor.appendChild(seccion);
 
@@ -3920,7 +3935,26 @@ async function mostrarInventarioAdministracion(contenedor) {
             opcion.value = nombreCategoria;
             opcion.textContent = nombreCategoria;
             categoria.appendChild(opcion);
+
+            const botonCategoria = document.createElement("button");
+            botonCategoria.type = "button";
+            botonCategoria.className = "inventario-pestana";
+            botonCategoria.textContent = nombreCategoria;
+            botonCategoria.addEventListener("click", () => {
+                categoria.value = nombreCategoria;
+                categoria.dispatchEvent(new Event("change"));
+            });
+            pestanasCategorias.appendChild(botonCategoria);
         });
+        const botonTodas = document.createElement("button");
+        botonTodas.type = "button";
+        botonTodas.className = "inventario-pestana inventario-pestana-todas";
+        botonTodas.textContent = "Todas";
+        botonTodas.addEventListener("click", () => {
+            categoria.value = "";
+            categoria.dispatchEvent(new Event("change"));
+        });
+        pestanasCategorias.appendChild(botonTodas);
 
         // Al abrir Inventario, mostrar Medicamentos por defecto.
         // El usuario puede cambiar de categoría desde el mismo selector.
@@ -3933,8 +3967,9 @@ async function mostrarInventarioAdministracion(contenedor) {
             ["Con existencia registrada", conExistencia],
             ["Unidades registradas", totalUnidades]
         ];
-        tarjetasResumen.forEach(([etiqueta, valor]) => {
+        tarjetasResumen.forEach(([etiqueta, valor], indice) => {
             const tarjeta = document.createElement("div");
+            tarjeta.dataset.tipoResumen = String(indice);
             tarjeta.className = "inventario-tarjeta-resumen";
             tarjeta.style.cssText = "padding:10px 14px;border:1px solid #ddd;border-radius:8px;min-width:150px;background:#fff;";
             const nombre = document.createElement("div");
@@ -3945,7 +3980,10 @@ async function mostrarInventarioAdministracion(contenedor) {
             numero.textContent = Number(valor).toLocaleString("es-MX");
             numero.className = "inventario-resumen-numero";
             numero.style.cssText = "display:block;font-size:20px;margin-top:3px;";
-            tarjeta.append(nombre, numero);
+            const icono = document.createElement("span");
+            icono.className = "inventario-resumen-icono";
+            icono.textContent = ["▦", "✓", "▤"][indice] || "•";
+            tarjeta.append(icono, nombre, numero);
             resumen.appendChild(tarjeta);
         });
         espacioZonaFija.style.height = "0px";
@@ -3953,6 +3991,11 @@ async function mostrarInventarioAdministracion(contenedor) {
         function dibujarFilas() {
             const termino = buscar.value.trim().toLocaleLowerCase("es");
             const filtroCategoria = categoria.value;
+            pestanasCategorias.querySelectorAll(".inventario-pestana").forEach(boton => {
+                const activa = boton.textContent === (filtroCategoria || "Todas");
+                boton.classList.toggle("activa", activa);
+                boton.setAttribute("aria-pressed", activa ? "true" : "false");
+            });
             const mostrarPreciosMedicamentos = normalizarCategoriaInventario(filtroCategoria) === "medicamentos";
             const encabezados = ["Producto", "EAN / Código de barras", "Existencia", "Caducidad"];
             if (mostrarPreciosMedicamentos) encabezados.push("Precio máximo público", "Precio CODMAR", "Precio costo");
