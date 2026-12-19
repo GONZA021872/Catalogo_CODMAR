@@ -4806,3 +4806,179 @@ transform: translateY(-25px);
 #ventana-precios-medicamento > input {
     margin-bottom: 12px;
 }
+
+
+/* PRESENTACIÓN VISUAL PROFESIONAL DEL INVENTARIO CODMAR */
+.inventario-administracion {
+    max-width: 1440px !important;
+    margin: 18px auto 30px !important;
+    padding: 22px !important;
+    background: #f4f7fa;
+    border: 1px solid #e1e8ef;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(24, 45, 68, .08);
+    color: #243447;
+}
+.inventario-administracion > div:first-child {
+    background: #fff !important;
+    border: 1px solid #e5ebf1;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px rgba(24, 45, 68, .07) !important;
+}
+.inventario-administracion h2 {
+    margin: 2px 0 0 !important;
+    color: #183b56;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: .045em;
+    text-align: left !important;
+}
+.inventario-administracion > div:first-child p {
+    color: #657789 !important;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.inventario-administracion > div:first-child button {
+    min-height: 40px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 9px;
+    background: #176b78;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .035em;
+    box-shadow: 0 3px 8px rgba(23, 107, 120, .16);
+    cursor: pointer;
+}
+.inventario-administracion > div:first-child button:last-child {
+    background: #e9eef3;
+    color: #34495e;
+    box-shadow: none;
+}
+.inventario-administracion > div:first-child button:hover {
+    filter: brightness(.96);
+    transform: translateY(-1px);
+}
+.inventario-administracion > div:first-child > div:nth-of-type(2) {
+    gap: 12px !important;
+}
+.inventario-administracion > div:first-child > div:nth-of-type(2) > div {
+    flex: 1 1 175px;
+    min-width: 150px !important;
+    padding: 13px 16px !important;
+    border: 1px solid #e3eaf0 !important;
+    border-radius: 11px !important;
+    background: linear-gradient(145deg, #fff, #f8fbfd) !important;
+    box-shadow: 0 3px 10px rgba(24, 45, 68, .045);
+}
+.inventario-administracion input,
+.inventario-administracion select {
+    min-height: 42px;
+    box-sizing: border-box;
+    border: 1px solid #d5dfe8 !important;
+    border-radius: 9px !important;
+    background: #fff;
+    color: #243447;
+    font-size: 14px;
+    outline: none;
+}
+.inventario-administracion input:focus,
+.inventario-administracion select:focus {
+    border-color: #238b91 !important;
+    box-shadow: 0 0 0 3px rgba(35, 139, 145, .12);
+}
+.inventario-administracion > div:last-child {
+    padding: 16px;
+    border: 1px solid #e1e8ef;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(24, 45, 68, .055);
+}
+.inventario-administracion > div:last-child > p {
+    margin: 0 0 12px;
+    color: #617487;
+    font-size: 13px;
+    font-weight: 600;
+}
+.inventario-administracion > div:last-child > div {
+    overflow-x: auto;
+    border: 1px solid #e0e7ee !important;
+    border-radius: 11px !important;
+    background: #fff;
+}
+.inventario-administracion table {
+    width: 100%;
+    border-collapse: separate !important;
+    border-spacing: 0;
+    color: #293b4d;
+    font-size: 13px;
+}
+.inventario-administracion table thead th {
+    padding: 14px 12px !important;
+    border-bottom: 1px solid #dce5ed !important;
+    background: #edf3f7 !important;
+    color: #25465e;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+}
+.inventario-administracion table tbody td {
+    padding: 12px !important;
+    border-bottom: 1px solid #edf1f5 !important;
+    vertical-align: middle !important;
+    line-height: 1.4;
+}
+.inventario-administracion table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+.inventario-administracion table tbody tr:hover {
+    background: #edf8f7;
+}
+.inventario-administracion table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+.inventario-administracion table tbody td:first-child {
+    min-width: 210px;
+    color: #203e55;
+    font-weight: 650;
+}
+.inventario-administracion table tbody td:nth-child(3) {
+    font-weight: 750;
+    color: #176b78;
+    text-align: center;
+}
+@media (max-width: 768px) {
+    .inventario-administracion {
+        margin: 8px auto 18px !important;
+        padding: 10px !important;
+        border-radius: 12px;
+    }
+    .inventario-administracion > div:first-child {
+        padding: 12px !important;
+        border-radius: 11px;
+    }
+    .inventario-administracion h2 {
+        font-size: 20px;
+    }
+    .inventario-administracion > div:first-child > div:nth-of-type(2) > div {
+        flex: 1 1 125px;
+        min-width: 0 !important;
+        padding: 10px 11px !important;
+    }
+    .inventario-administracion > div:last-child {
+        padding: 9px;
+        border-radius: 11px;
+    }
+    .inventario-administracion table {
+        font-size: 12px;
+    }
+    .inventario-administracion table thead th {
+        padding: 11px 9px !important;
+        font-size: 10px;
+    }
+    .inventario-administracion table tbody td {
+        padding: 10px 9px !important;
+    }
+}
