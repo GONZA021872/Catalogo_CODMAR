@@ -3476,11 +3476,8 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     regresar.textContent = "CERRAR VENTANA";
     regresar.style.cssText = "background:#64748b;color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;";
     regresar.addEventListener("click", () => overlay.remove());
-    const accionesPedidoSuperior = document.createElement("div");
-    accionesPedidoSuperior.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;";
-    accionesPedidoSuperior.append(whatsapp, archivar);
-    acciones.append(imprimir, historialBoton, regresar);
-    encabezado.append(titulo, accionesPedidoSuperior);
+    acciones.append(whatsapp, imprimir, archivar, historialBoton, regresar);
+    encabezado.append(titulo, acciones);
 
     if (!document.getElementById("estilos-impresion-lista-pedido")) {
         const estilosImpresion = document.createElement("style");
@@ -3545,9 +3542,9 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     const columnaAcciones = document.createElement("aside");
     columnaAcciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;background:#edf3fa;border:1px solid #dce4ef;border-radius:14px;";
     acciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;";
-    [whatsapp, archivar, imprimir, historialBoton, regresar].forEach((boton, indice) => {
-        boton.style.cssText = "min-height:42px;padding:10px 13px;border:0;border-radius:9px;font-weight:750;font-size:12px;cursor:pointer;color:#fff;background:" +
-            (indice === 0 ? "#159447" : indice === 1 ? "#d97706" : indice === 2 ? "#2875b9" : indice === 3 ? "#2563a6" : "#64748b") + ";";
+    [whatsapp, imprimir, archivar, historialBoton, regresar].forEach((boton, indice) => {
+        boton.style.cssText = "width:100%;min-height:44px;padding:11px 12px;border:0;border-radius:9px;font-weight:750;font-size:12px;cursor:pointer;color:#fff;background:" +
+            (indice === 0 ? "#159447" : indice === 1 ? "#2875b9" : indice === 2 ? "#d97706" : indice === 3 ? "#2563a6" : "#64748b") + ";";
     });
     columnaAcciones.appendChild(acciones);
     const columnaPedido = document.createElement("div");
