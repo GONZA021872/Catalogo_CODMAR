@@ -5146,3 +5146,255 @@ transform: translateY(-25px);
         grid-template-columns: 1fr !important;
     }
 }
+
+
+/* CODMAR INVENTARIO — acabado visual integral */
+.inventario-administracion {
+  max-width: 1500px !important;
+  padding: 20px !important;
+  background: #eef3f9 !important;
+  border: 1px solid #d7e2ee !important;
+  border-radius: 20px !important;
+  box-shadow: 0 16px 42px rgba(16,48,82,.12) !important;
+}
+.inventario-administracion .inventario-encabezado {
+  position: relative !important;
+  overflow: hidden !important;
+  min-height: 112px !important;
+  padding: 23px 26px !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(115deg,#092f59 0%,#07539b 58%,#087db8 100%) !important;
+  box-shadow: 0 9px 22px rgba(7,58,105,.22) !important;
+}
+.inventario-administracion .inventario-encabezado:after {
+  content: "" !important;
+  position: absolute !important;
+  width: 260px !important;
+  height: 260px !important;
+  right: 17% !important;
+  top: -178px !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 24px rgba(255,255,255,.035),0 0 0 52px rgba(255,255,255,.025) !important;
+  pointer-events: none !important;
+}
+.inventario-administracion .inventario-titulo {
+  position: relative !important;
+  z-index: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 13px !important;
+  font-size: clamp(25px,3vw,36px) !important;
+  letter-spacing: .045em !important;
+}
+.inventario-administracion .inventario-titulo:before {
+  content: "▦" !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 48px !important;
+  height: 48px !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+  border-radius: 13px !important;
+  background: rgba(255,255,255,.13) !important;
+  font-size: 27px !important;
+}
+.inventario-administracion .inventario-acciones {
+  position: relative !important;
+  z-index: 2 !important;
+}
+.inventario-administracion .inventario-acciones button {
+  min-height: 43px !important;
+  padding: 11px 17px !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  border-radius: 10px !important;
+  letter-spacing: .025em !important;
+  transition: transform .16s ease,filter .16s ease,box-shadow .16s ease !important;
+}
+.inventario-administracion .inventario-acciones button:hover {
+  transform: translateY(-2px) !important;
+  filter: brightness(1.06) !important;
+  box-shadow: 0 6px 14px rgba(0,0,0,.18) !important;
+}
+.inventario-administracion .inventario-boton-pedido {
+  background: linear-gradient(135deg,#16a36b,#087e58) !important;
+}
+.inventario-administracion .inventario-boton-regresar {
+  background: #fff !important;
+  color: #174879 !important;
+}
+.inventario-administracion .inventario-nota {
+  margin: 13px 4px 18px !important;
+  padding: 10px 13px !important;
+  border-left: 3px solid #168fba !important;
+  border-radius: 0 8px 8px 0 !important;
+  background: #e5edf6 !important;
+  color: #536b83 !important;
+}
+.inventario-administracion .inventario-subtitulo {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  margin: 20px 3px 12px !important;
+  color: #183e65 !important;
+  font-size: 13px !important;
+  letter-spacing: .09em !important;
+}
+.inventario-administracion .inventario-subtitulo:before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 4px !important;
+  height: 17px !important;
+  border-radius: 4px !important;
+  background: linear-gradient(#0876d8,#16a6a0) !important;
+}
+.inventario-administracion .inventario-resumen {
+  gap: 14px !important;
+  margin-bottom: 19px !important;
+}
+.inventario-administracion .inventario-tarjeta-resumen {
+  min-height: 104px !important;
+  padding: 19px 18px 17px 75px !important;
+  border: 1px solid #d9e4ef !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#fff 0%,#f8fbff 100%) !important;
+  box-shadow: 0 5px 16px rgba(24,65,105,.075) !important;
+  transition: transform .16s ease,box-shadow .16s ease !important;
+}
+.inventario-administracion .inventario-tarjeta-resumen:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 9px 20px rgba(24,65,105,.12) !important;
+}
+.inventario-administracion .inventario-resumen-icono {
+  left: 19px !important;
+  top: 25px !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 12px !important;
+  font-size: 23px !important;
+}
+.inventario-administracion .inventario-resumen-etiqueta {
+  font-size: 12px !important;
+  letter-spacing: .015em !important;
+}
+.inventario-administracion .inventario-resumen-numero {
+  margin-top: 7px !important;
+  font-size: 28px !important;
+  line-height: 1 !important;
+}
+.inventario-administracion .inventario-pestanas-categorias {
+  gap: 9px !important;
+  margin: 0 0 13px !important;
+  padding: 4px 2px 13px !important;
+  border-bottom: 1px solid #d5e1ed !important;
+}
+.inventario-administracion .inventario-pestana {
+  min-height: 42px !important;
+  padding: 10px 16px !important;
+  border: 1px solid #cbd9e8 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #315574 !important;
+  font-size: 12px !important;
+  box-shadow: 0 2px 5px rgba(28,65,101,.045) !important;
+}
+.inventario-administracion .inventario-pestana.activa {
+  border-color: #07539b !important;
+  background: linear-gradient(135deg,#07539b,#0879c8) !important;
+  box-shadow: 0 5px 12px rgba(7,83,155,.22) !important;
+}
+.inventario-administracion .inventario-filtros {
+  gap: 12px !important;
+  margin: 0 0 18px !important;
+  padding: 14px !important;
+  border: 1px solid #d8e3ee !important;
+  border-radius: 14px !important;
+  background: linear-gradient(135deg,#fff,#f8fbfe) !important;
+  box-shadow: 0 3px 11px rgba(20,55,90,.045) !important;
+}
+.inventario-administracion .inventario-categoria {
+  display: none !important;
+}
+.inventario-administracion .inventario-filtros input {
+  min-height: 48px !important;
+  padding: 12px 15px !important;
+  border: 1px solid #cbd9e7 !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  box-shadow: inset 0 1px 2px rgba(18,50,80,.025) !important;
+}
+.inventario-administracion .inventario-buscar {
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23758ba2' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 13px center !important;
+  padding-left: 42px !important;
+}
+.inventario-administracion .inventario-lector-ean {
+  border: 1px solid #8bcac3 !important;
+  background: #f2fbf9 !important;
+}
+.inventario-administracion .inventario-lista {
+  padding: 17px !important;
+  border: 1px solid #d7e2ed !important;
+  border-radius: 15px !important;
+  box-shadow: 0 6px 20px rgba(24,72,124,.065) !important;
+}
+.inventario-administracion .inventario-estado {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 31px !important;
+  margin-bottom: 13px !important;
+  padding: 6px 11px !important;
+  border: 1px solid #d9e7f2 !important;
+  border-radius: 8px !important;
+  background: #f3f8fc !important;
+  color: #45627e !important;
+}
+.inventario-administracion .inventario-tabla-contenedor {
+  border: 1px solid #d5e1ec !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 7px rgba(20,55,90,.035) !important;
+}
+.inventario-administracion .inventario-tabla thead th {
+  padding: 15px 13px !important;
+  background: linear-gradient(180deg,#0a5a9f,#07477f) !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  letter-spacing: .045em !important;
+}
+.inventario-administracion .inventario-tabla tbody td {
+  padding: 13px !important;
+  font-size: 13px !important;
+}
+.inventario-administracion .inventario-tabla tbody tr:nth-child(even) {
+  background: #f5f8fc !important;
+}
+.inventario-administracion .inventario-tabla tbody tr:hover {
+  background: #eaf4ff !important;
+}
+@media (max-width: 768px) {
+  .inventario-administracion { padding: 10px !important; }
+  .inventario-administracion .inventario-encabezado {
+    min-height: 0 !important;
+    padding: 16px !important;
+    gap: 13px !important;
+  }
+  .inventario-administracion .inventario-titulo { font-size: 24px !important; }
+  .inventario-administracion .inventario-titulo:before {
+    width: 39px !important; height: 39px !important; font-size: 22px !important;
+  }
+  .inventario-administracion .inventario-acciones { width: 100% !important; }
+  .inventario-administracion .inventario-acciones button {
+    flex: 1 1 145px !important; padding: 10px 11px !important;
+  }
+  .inventario-administracion .inventario-resumen { gap: 8px !important; }
+  .inventario-administracion .inventario-tarjeta-resumen {
+    min-height: 86px !important;
+    padding: 13px 8px 12px 51px !important;
+  }
+  .inventario-administracion .inventario-resumen-icono {
+    left: 9px !important; top: 18px !important;
+    width: 32px !important; height: 32px !important; font-size: 18px !important;
+  }
+  .inventario-administracion .inventario-resumen-numero { font-size: 21px !important; }
+  .inventario-administracion .inventario-filtros { padding: 10px !important; }
+  .inventario-administracion .inventario-lista { padding: 10px !important; }
+}
