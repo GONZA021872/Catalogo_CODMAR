@@ -3045,7 +3045,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     historial.addEventListener("click", () => mostrarHistorialVentasAdministracion(contenedor));
     const regresar = document.createElement("button");
     regresar.type = "button";
-    regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
+    regresar.textContent = "SALIR DEL INVENTARIO";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
     const reportes = document.createElement("button");
     reportes.type = "button";
