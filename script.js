@@ -3443,7 +3443,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
 
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar lista-pedido-administracion";
-    seccion.style.cssText = "width:100%;max-width:720px;max-height:78vh;overflow:auto;margin:0 auto;padding:16px;box-sizing:border-box;background:#f7f9fc;border:1px solid #dce4ef;border-radius:16px;box-shadow:0 20px 55px rgba(0,0,0,.25);";
+    seccion.style.cssText = "width:100%;max-width:720px;max-height:65vh;overflow:auto;margin:0 auto;padding:14px;box-sizing:border-box;background:#f7f9fc;border:1px solid #dce4ef;border-radius:16px;box-shadow:0 20px 55px rgba(0,0,0,.25);";
 
     const encabezado = document.createElement("div");
     encabezado.className = "lista-pedido-encabezado";
