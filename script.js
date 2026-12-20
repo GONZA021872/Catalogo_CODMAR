@@ -3563,7 +3563,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
 
     const selectorZona = document.createElement("div");
     selectorZona.className = "lista-pedido-selector";
-    selectorZona.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-20px 0 16px;padding:14px;border:1px solid #dce4ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(20,50,80,.05);";
+    selectorZona.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-30px 0 16px;padding:14px;border:1px solid #dce4ef;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(20,50,80,.05);";
     const selectorEtiqueta = document.createElement("label");
     selectorEtiqueta.textContent = "DISTRIBUIDOR:";
     selectorEtiqueta.style.cssText = "font-weight:700;";
