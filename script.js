@@ -4033,12 +4033,10 @@ async function mostrarInventarioAdministracion(contenedor) {
         // El usuario puede cambiar de categoría desde el mismo selector.
         categoria.value = "Medicamentos";
 
-        const totalUnidades = productos.reduce((suma, producto) => suma + (Number.isInteger(producto.existencia) ? producto.existencia : 0), 0);
         const conExistencia = productos.filter(producto => producto.existencia !== null && producto.existencia !== undefined).length;
         const tarjetasResumen = [
             ["Productos activos", productos.length],
-            ["Con existencia registrada", conExistencia],
-            ["Unidades registradas", totalUnidades]
+            ["Con existencia registrada", conExistencia]
         ];
         tarjetasResumen.forEach(([etiqueta, valor], indice) => {
             const tarjeta = document.createElement("div");
