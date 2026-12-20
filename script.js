@@ -3591,7 +3591,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     const historialZona = document.createElement("section");
     historialZona.className = "lista-pedido-historial";
     historialZona.style.cssText = "display:none;margin-top:20px;padding:18px;border:1px solid #dce4ef;border-radius:12px;background:#fff;";
-    columnaPedido.appendChild(historialZona);
+    columnaPedido.insertBefore(historialZona, estado);
 
     let grupos = new Map();
     let ventasIncluidas = 0;
