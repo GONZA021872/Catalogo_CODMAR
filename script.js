@@ -3570,7 +3570,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     const selector = document.createElement("select");
     selector.style.cssText = "min-width:220px;max-width:100%;padding:10px;border:1px solid #bbb;border-radius:7px;background:#fff;";
     selectorZona.append(selectorEtiqueta, selector);
-    columnaPedido.appendChild(selectorZona);
+    columnaPedido.insertBefore(selectorZona, estado);
 
     const datosCabeceraPedido = document.createElement("div");
     datosCabeceraPedido.className = "lista-pedido-datos-cabecera";
