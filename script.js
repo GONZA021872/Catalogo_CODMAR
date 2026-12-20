@@ -3443,7 +3443,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
 
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar lista-pedido-administracion";
-    seccion.style.cssText = "width:100%;max-width:1020px;max-height:88vh;overflow:auto;margin:0 auto;padding:20px;box-sizing:border-box;background:#f7f9fc;border:1px solid #dce4ef;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.28);";
+    seccion.style.cssText = "width:100%;max-width:850px;max-height:78vh;overflow:auto;margin:0 auto;padding:16px;box-sizing:border-box;background:#f7f9fc;border:1px solid #dce4ef;border-radius:16px;box-shadow:0 20px 55px rgba(0,0,0,.25);";
 
     const encabezado = document.createElement("div");
     encabezado.className = "lista-pedido-encabezado";
@@ -3538,7 +3538,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     seccion.appendChild(encabezado);
 
     const distribucion = document.createElement("div");
-    distribucion.style.cssText = "display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:stretch;";
+    distribucion.style.cssText = "display:grid;grid-template-columns:165px minmax(0,1fr);gap:12px;align-items:stretch;";
     const columnaAcciones = document.createElement("aside");
     columnaAcciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;background:#edf3fa;border:1px solid #dce4ef;border-radius:13px;";
     acciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;";
@@ -3548,7 +3548,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     });
     columnaAcciones.appendChild(acciones);
     const columnaPedido = document.createElement("div");
-    columnaPedido.style.cssText = "min-width:0;min-height:270px;padding:14px;background:#fff;border:1px solid #dce6f3;border-radius:14px;box-shadow:0 3px 12px rgba(20,50,80,.05);";
+    columnaPedido.style.cssText = "min-width:0;min-height:205px;padding:12px;background:#fff;border:1px solid #dce6f3;border-radius:12px;box-shadow:0 3px 10px rgba(20,50,80,.05);";
     distribucion.append(columnaAcciones, columnaPedido);
     seccion.appendChild(distribucion);
 
@@ -3583,7 +3583,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;";
     const pedidoVacio = document.createElement("div");
     pedidoVacio.className = "lista-pedido-vacio";
-    pedidoVacio.style.cssText = "display:none;min-height:250px;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;color:#17365d;";
+    pedidoVacio.style.cssText = "display:none;min-height:175px;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;color:#17365d;";
     pedidoVacio.innerHTML = '<strong style="font-size:21px;">No hay pedidos registrados</strong><span style="font-size:14px;color:#64748b;">Los pedidos aparecerán aquí cuando se confirmen ventas.</span>';
     columnaPedido.appendChild(pedidoVacio);
     columnaPedido.appendChild(lista);
