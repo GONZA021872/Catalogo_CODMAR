@@ -3584,7 +3584,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     const pedidoVacio = document.createElement("div");
     pedidoVacio.className = "lista-pedido-vacio";
     pedidoVacio.style.cssText = "display:none;min-height:250px;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;color:#17365d;";
-    pedidoVacio.innerHTML = '<div aria-hidden="true" style="width:92px;height:92px;display:grid;place-items:center;border-radius:50%;background:#edf3ff;color:#3972bd;font-size:54px;line-height:1;">🛒</div><strong style="font-size:22px;">No hay pedidos registrados</strong><span style="font-size:15px;color:#64748b;">Los pedidos aparecerán aquí cuando se confirmen ventas.</span>';
+    pedidoVacio.innerHTML = '<strong style="font-size:21px;">No hay pedidos registrados</strong><span style="font-size:14px;color:#64748b;">Los pedidos aparecerán aquí cuando se confirmen ventas.</span>';
     columnaPedido.appendChild(pedidoVacio);
     columnaPedido.appendChild(lista);
 
