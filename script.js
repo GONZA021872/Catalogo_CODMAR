@@ -3580,7 +3580,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     columnaPedido.appendChild(datosCabeceraPedido);
 
     const lista = document.createElement("div");
-    lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;";
+    lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-height:32vh;overflow-y:auto;overflow-x:hidden;padding:2px 6px 2px 2px;overscroll-behavior:contain;";
     const pedidoVacio = document.createElement("div");
     pedidoVacio.className = "lista-pedido-vacio";
     pedidoVacio.style.cssText = "display:none;min-height:175px;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;color:#17365d;";
