@@ -5437,3 +5437,12 @@ transform: translateY(-25px);
         padding: 0 !important;
     }
 }
+
+
+/* Asegura que el texto del botón SALIR DEL INVENTARIO contraste con su fondo blanco. */
+.inventario-administracion .inventario-acciones button.inventario-boton-regresar {
+    color: #174879 !important;
+    background: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+}
