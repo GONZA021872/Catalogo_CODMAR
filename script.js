@@ -3467,7 +3467,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     });
     const archivar = document.createElement("button");
     archivar.type = "button";
-    archivar.textContent = "CERRAR Y ARCHIVAR PEDIDO";
+    archivar.textContent = "ARCHIVAR PEDIDO";
     const historialBoton = document.createElement("button");
     historialBoton.type = "button";
     historialBoton.textContent = "HISTORIAL DE PEDIDOS";
@@ -3723,7 +3723,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         archivar.disabled = !ventasIncluidas || !grupos.size;
         archivar.addEventListener("click", async () => {
             if (!ventasIncluidas || !grupos.size) return;
-            const confirmar = window.confirm("¿Cerrar y guardar una copia del pedido pendiente de hoy? Las ventas y el inventario NO se borrarán. Después de archivar, las nuevas ventas comenzarán un pedido nuevo.");
+            const confirmar = window.confirm("¿Archivar el pedido pendiente de hoy? Se conservará en el historial. Las ventas y el inventario NO se borrarán. Después de archivar, las nuevas ventas comenzarán un pedido nuevo.");
             if (!confirmar) return;
             archivar.disabled = true;
             archivar.textContent = "ARCHIVANDO...";
@@ -3751,7 +3751,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
                 console.error("No se pudo archivar el pedido diario:", error);
                 window.alert("No se pudo archivar el pedido: " + (error.message || "Error desconocido."));
                 archivar.disabled = false;
-                archivar.textContent = "CERRAR Y ARCHIVAR PEDIDO";
+                archivar.textContent = "ARCHIVAR PEDIDO";
             }
         });
 
