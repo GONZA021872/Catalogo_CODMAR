@@ -3440,6 +3440,12 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         estiloVentana.textContent = "@media(max-width:700px){.codmar-ventana-lista-pedido{z-index:99999!important;padding:10px!important;align-items:center!important;justify-content:center!important}.codmar-ventana-lista-pedido .lista-pedido-administracion{width:92vw!important;max-width:520px!important;height:80vh!important;height:80dvh!important;max-height:80vh!important;max-height:80dvh!important;padding:9px!important;border-radius:14px!important;overflow:hidden!important;box-sizing:border-box!important}.codmar-ventana-lista-pedido .lista-pedido-encabezado{flex:0 0 auto!important;margin-bottom:8px!important}.codmar-ventana-lista-pedido .lista-pedido-titulo{font-size:19px!important;padding:9px 8px!important;max-width:100%!important}.codmar-ventana-lista-pedido .lista-pedido-administracion>div[style*=grid-template-columns]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px!important;flex:1 1 auto!important;min-height:0!important}.codmar-ventana-lista-pedido .lista-pedido-administracion>div[style*=grid-template-columns]>div{min-width:0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important}.codmar-ventana-lista-pedido aside{padding:7px!important}.codmar-ventana-lista-pedido aside>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}.codmar-ventana-lista-pedido aside button{min-width:0!important;min-height:38px!important;padding:7px 5px!important;font-size:10px!important;line-height:1.15!important}.codmar-ventana-lista-pedido aside button:last-child{grid-column:1/-1!important}.codmar-ventana-lista-pedido .lista-pedido-historial{position:static!important;top:auto!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important;padding:12px!important;font-size:14px!important;line-height:1.4!important;overflow-wrap:anywhere!important}.codmar-ventana-lista-pedido .lista-pedido-historial h3{font-size:16px!important;line-height:1.2!important;margin:0 0 9px!important}.codmar-ventana-lista-pedido .lista-pedido-historial summary{font-size:14px!important;line-height:1.35!important}.codmar-ventana-lista-pedido .lista-pedido-historial h4{font-size:14px!important;margin:8px 0 3px!important}.codmar-ventana-lista-pedido .lista-pedido-historial ul{padding-left:18px!important;margin:3px 0 9px!important}}";
         document.head.appendChild(estiloVentana);
     }
+    if (!document.getElementById("estilos-historial-expandido-movil")) {
+        const estiloHistorial = document.createElement("style");
+        estiloHistorial.id = "estilos-historial-expandido-movil";
+        estiloHistorial.textContent = "@media(max-width:700px){.codmar-ventana-lista-pedido.historial-expandido{padding:0!important;align-items:stretch!important;justify-content:stretch!important}.codmar-ventana-lista-pedido.historial-expandido .lista-pedido-administracion{width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;border-radius:0!important;padding:9px!important}}";
+        document.head.appendChild(estiloHistorial);
+    }
 
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar lista-pedido-administracion";
@@ -3770,9 +3776,11 @@ async function mostrarListaPedidoAdministracion(contenedor) {
             if (visible) {
                 historialZona.style.display = "none";
                 historialZona.replaceChildren();
+                overlay.classList.remove("historial-expandido");
                 return;
             }
             historialZona.style.display = "block";
+            overlay.classList.add("historial-expandido");
             historialZona.textContent = "Consultando historial...";
             try {
                 const { data: archivos, error } = await clienteSupabase
