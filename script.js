@@ -3543,7 +3543,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     columnaAcciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;background:#edf3fa;border:1px solid #dce4ef;border-radius:13px;";
     acciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;";
     [whatsapp, imprimir, archivar, historialBoton, regresar].forEach((boton, indice) => {
-        boton.style.cssText = "width:100%;min-height:48px;padding:10px 9px;border:0;border-radius:10px;font-weight:750;font-size:11px;line-height:1.25;cursor:pointer;color:#fff;box-shadow:0 2px 5px rgba(20,45,75,.12);background:" +
+        boton.style.cssText = "width:100%;min-height:48px;padding:10px 9px;border:0;border-radius:10px;font-weight:750;font-size:13px;line-height:1.25;cursor:pointer;color:#fff;box-shadow:0 2px 5px rgba(20,45,75,.12);background:" +
             (indice === 0 ? "#159447" : indice === 1 ? "#2875b9" : indice === 2 ? "#d97706" : indice === 3 ? "#2563a6" : "#64748b") + ";";
     });
     columnaAcciones.appendChild(acciones);
