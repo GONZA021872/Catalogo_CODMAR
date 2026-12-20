@@ -3437,13 +3437,13 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     if (!document.getElementById("estilos-ventana-lista-pedido")) {
         const estiloVentana = document.createElement("style");
         estiloVentana.id = "estilos-ventana-lista-pedido";
-        estiloVentana.textContent = "@media(max-width:700px){.codmar-ventana-lista-pedido .lista-pedido-administracion{padding:16px!important;max-height:95vh!important}.codmar-ventana-lista-pedido .lista-pedido-administracion>div[style*=grid-template-columns]{grid-template-columns:1fr!important}.codmar-ventana-lista-pedido aside{padding:10px!important}.codmar-ventana-lista-pedido aside>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.codmar-ventana-lista-pedido aside button{font-size:11px!important}}";
+        estiloVentana.textContent = "@media(max-width:700px){.codmar-ventana-lista-pedido .lista-pedido-administracion{padding:16px!important;max-height:95vh!important}.codmar-ventana-lista-pedido .lista-pedido-administracion>div[style*=grid-template-columns]{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr)!important}.codmar-ventana-lista-pedido .lista-pedido-administracion>div[style*=grid-template-columns]>div{min-height:0!important;max-height:none!important;overflow-y:auto!important}.codmar-ventana-lista-pedido aside{padding:10px!important}.codmar-ventana-lista-pedido aside>div{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.codmar-ventana-lista-pedido aside button{font-size:11px!important}}";
         document.head.appendChild(estiloVentana);
     }
 
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar lista-pedido-administracion";
-    seccion.style.cssText = "width:100%;max-width:550px;max-height:65vh;overflow:auto;margin:0 auto;padding:14px;box-sizing:border-box;background:#f7f9fc;border:1px solid #dce4ef;border-radius:16px;box-shadow:0 20px 55px rgba(0,0,0,.25);";
+    seccion.style.cssText = "display:flex;flex-direction:column;width:100%;max-width:550px;height:65vh;max-height:65vh;overflow:hidden;margin:0 auto;padding:14px;box-sizing:border-box;background:#f7f9fc;border:1px solid #dce4ef;border-radius:16px;box-shadow:0 20px 55px rgba(0,0,0,.25);";
 
     const encabezado = document.createElement("div");
     encabezado.className = "lista-pedido-encabezado";
@@ -3538,7 +3538,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     seccion.appendChild(encabezado);
 
     const distribucion = document.createElement("div");
-    distribucion.style.cssText = "display:grid;grid-template-columns:165px minmax(0,1fr);gap:12px;align-items:stretch;";
+    distribucion.style.cssText = "display:grid;grid-template-columns:165px minmax(0,1fr);gap:12px;align-items:stretch;flex:1;min-height:0;overflow:hidden;";
     const columnaAcciones = document.createElement("aside");
     columnaAcciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;background:#edf3fa;border:1px solid #dce4ef;border-radius:13px;";
     acciones.style.cssText = "display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;";
@@ -3548,7 +3548,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     });
     columnaAcciones.appendChild(acciones);
     const columnaPedido = document.createElement("div");
-    columnaPedido.style.cssText = "min-width:0;min-height:205px;padding:12px;background:#fff;border:1px solid #dce6f3;border-radius:12px;box-shadow:0 3px 10px rgba(20,50,80,.05);";
+    columnaPedido.style.cssText = "min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;background:#fff;border:1px solid #dce6f3;border-radius:12px;box-shadow:0 3px 10px rgba(20,50,80,.05);";
     distribucion.append(columnaAcciones, columnaPedido);
     seccion.appendChild(distribucion);
 
@@ -3580,7 +3580,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     columnaPedido.appendChild(datosCabeceraPedido);
 
     const lista = document.createElement("div");
-    lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;max-height:32vh;overflow-y:auto;overflow-x:hidden;padding:2px 6px 2px 2px;overscroll-behavior:contain;";
+    lista.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow:visible;padding:2px 6px 2px 2px;";
     const pedidoVacio = document.createElement("div");
     pedidoVacio.className = "lista-pedido-vacio";
     pedidoVacio.style.cssText = "display:none;min-height:175px;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;color:#17365d;";
