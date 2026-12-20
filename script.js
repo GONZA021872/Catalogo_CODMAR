@@ -3574,7 +3574,7 @@ async function mostrarListaPedidoAdministracion(contenedor) {
 
     const datosCabeceraPedido = document.createElement("div");
     datosCabeceraPedido.className = "lista-pedido-datos-cabecera";
-    datosCabeceraPedido.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px;padding:10px 2px;color:#17365d;font-size:14px;font-weight:750;";
+    datosCabeceraPedido.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 2px;padding:4px 2px;color:#17365d;font-size:14px;font-weight:750;";
     const fechaCabeceraPedido = document.createElement("span");
     datosCabeceraPedido.appendChild(fechaCabeceraPedido);
     columnaPedido.appendChild(datosCabeceraPedido);
