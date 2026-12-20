@@ -3856,7 +3856,7 @@ async function mostrarInventarioAdministracion(contenedor) {
     pedido.addEventListener("click", () => mostrarListaPedidoAdministracion(contenedor));
     const regresar = document.createElement("button");
     regresar.type = "button";
-    regresar.textContent = "REGRESAR A ADMINISTRACIÓN";
+    regresar.textContent = "SALIR DEL INVENTARIO";
     regresar.className = "inventario-boton-regresar";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
     accionesEncabezado.append(pedido, regresar);
