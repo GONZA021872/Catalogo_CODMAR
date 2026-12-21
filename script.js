@@ -3559,7 +3559,6 @@ async function mostrarListaPedidoAdministracion(contenedor) {
     seccion.appendChild(distribucion);
 
     overlay.appendChild(seccion);
-    document.body.appendChild(overlay);
 
     const estado = document.createElement("p");
     estado.className = "lista-pedido-estado";
@@ -3832,6 +3831,8 @@ async function mostrarListaPedidoAdministracion(contenedor) {
         archivar.disabled = true;
         whatsapp.disabled = true;
     }
+    // Mostrar la ventana únicamente cuando su contenido inicial ya está preparado.
+    if (overlay.isConnected === false) document.body.appendChild(overlay);
 }
 
 async function mostrarInventarioAdministracion(contenedor) {
