@@ -6087,17 +6087,23 @@ transform: translateY(-25px);
     }
 }
 
-/* Reducir únicamente los recuadros de los botones; conservar el tamaño de letra */
+/* Botón Salir en una segunda fila para evitar apretar los demás recuadros */
 @media screen and (max-width: 768px) {
     #pagina-inicio.pos-pantalla-completa .pos-ventas-acciones {
         display: flex !important;
         flex-direction: row !important;
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        gap: 5px !important;
+        gap: 6px !important;
         width: 100% !important;
         min-width: 0 !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-acciones::before {
+        content: "" !important;
+        flex: 0 0 100% !important;
+        height: 0 !important;
+        order: 2 !important;
     }
     #pagina-inicio.pos-pantalla-completa .pos-ventas-acciones button {
         flex: 0 0 auto !important;
@@ -6110,5 +6116,9 @@ transform: translateY(-25px);
         font-size: 11px !important;
         line-height: 1.1 !important;
         white-space: nowrap !important;
+        order: 1 !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-acciones button:nth-child(3) {
+        order: 3 !important;
     }
 }
