@@ -6087,9 +6087,24 @@ transform: translateY(-25px);
     }
 }
 
-/* Reducir únicamente la letra de los botones del encabezado de ventas en móvil */
+/* Ajustar solo el tamaño de los recuadros de los botones; conservar letra original */
 @media screen and (max-width: 768px) {
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-acciones {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
     #pagina-inicio.pos-pantalla-completa .pos-ventas-acciones button {
-        font-size: 9px !important;
+        flex: 1 1 0 !important;
+        box-sizing: border-box !important;
+        width: auto !important;
+        min-width: 0 !important;
+        min-height: 32px !important;
+        padding: 4px 2px !important;
+        font-size: 11px !important;
+        line-height: 1.1 !important;
+        white-space: normal !important;
     }
 }
