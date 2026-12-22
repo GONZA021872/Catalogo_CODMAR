@@ -3128,7 +3128,8 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     pie.className = "pos-ventas-pie";
     pie.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;";
     const total = document.createElement("strong");
-    total.style.cssText = "font-size:22px;";
+    total.className = "pos-ventas-total";
+    total.style.cssText = "font-size:22px;color:#fff;";
     const confirmar = document.createElement("button");
     confirmar.className = "pos-ventas-confirmar";
     confirmar.type = "button";
