@@ -3068,11 +3068,6 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     accionesEncabezado.append(historial, reportes, regresar);
     encabezado.append(titulo, accionesEncabezado);
 
-    const nota = document.createElement("p");
-    nota.className = "pos-ventas-nota";
-    nota.textContent = "Busca por nombre o escanea el código EAN. La existencia se descuenta únicamente al confirmar la venta.";
-    nota.style.cssText = "margin:0 0 14px;color:#555;";
-
     const controles = document.createElement("div");
     controles.className = "pos-ventas-controles";
     controles.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;";
@@ -3158,7 +3153,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     zonaLista.style.cssText = "position:relative;z-index:1;background:#fff;";
     const zonaCatalogo = document.createElement("div");
     zonaCatalogo.className = "pos-ventas-catalogo";
-    zonaCatalogo.append(nota, controles, resultados);
+    zonaCatalogo.append(controles, resultados);
     const zonaCobro = document.createElement("div");
     zonaCobro.className = "pos-ventas-zona-cobro";
     zonaCobro.append(tituloCarrito, carrito, datosCliente, pie, estado);
