@@ -6056,3 +6056,25 @@ transform: translateY(-25px);
         padding-top: 5px !important;
     }
 }
+
+
+/* Separación compacta: panel de búsqueda independiente debajo de la línea del encabezado */
+@media screen and (max-width: 768px) {
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-encabezado {
+        gap: 7px !important;
+        margin-bottom: 0 !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-zona-lista {
+        padding-top: 0 !important;
+        gap: 5px !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-catalogo {
+        margin: 0 !important;
+        padding: 5px 8px 9px !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-controles {
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 7px !important;
+    }
+}
