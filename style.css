@@ -6018,3 +6018,41 @@ transform: translateY(-25px);
         padding-top: 0 !important;
     }
 }
+
+
+/* Búsquedas integradas al encabezado móvil, justo antes de su línea inferior */
+@media screen and (max-width: 768px) {
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-encabezado {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 7px !important;
+        padding: 5px 0 9px !important;
+        margin: 0 !important;
+        min-height: 0 !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-titulo {
+        margin: 0 !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-acciones {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-controles {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        gap: 7px !important;
+        margin: 2px 0 0 !important;
+        padding: 0 !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-controles input {
+        width: 100% !important;
+        min-height: 45px !important;
+        margin: 0 !important;
+    }
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-catalogo {
+        padding-top: 5px !important;
+    }
+}
