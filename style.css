@@ -5758,3 +5758,29 @@ transform: translateY(-25px);
 .pos-ventas-profesional .pos-ventas-acciones button {
     white-space: nowrap !important;
 }
+
+
+/* Corrección puntual: evitar que se recorte el borde superior de las búsquedas */
+.pos-ventas-profesional .pos-ventas-catalogo {
+    box-sizing: border-box !important;
+    padding: 22px 17px 17px !important;
+    overflow: visible !important;
+}
+.pos-ventas-profesional .pos-ventas-controles {
+    box-sizing: border-box !important;
+    position: relative !important;
+    z-index: 2 !important;
+    overflow: visible !important;
+    margin-top: 8px !important;
+    padding-top: 3px !important;
+}
+.pos-ventas-profesional .pos-ventas-controles input,
+.pos-ventas-profesional .pos-ventas-controles input:focus {
+    box-sizing: border-box !important;
+    display: block !important;
+    min-height: 49px !important;
+    border: 1px solid #b9cadd !important;
+    border-top: 1px solid #b9cadd !important;
+    border-radius: 10px !important;
+    outline-offset: 1px !important;
+}
