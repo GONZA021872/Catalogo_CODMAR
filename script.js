@@ -3052,7 +3052,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     historial.addEventListener("click", () => mostrarHistorialVentasAdministracion(contenedor));
     const regresar = document.createElement("button");
     regresar.type = "button";
-    regresar.textContent = "SALIR DEL INVENTARIO";
+    regresar.textContent = "SALIR DE VENTAS";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
     const reportes = document.createElement("button");
     reportes.type = "button";
