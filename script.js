@@ -3070,6 +3070,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     controles.className = "pos-ventas-controles";
     controles.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;";
     const buscar = document.createElement("input");
+    buscar.className = "pos-ventas-buscar";
     buscar.type = "search";
     buscar.placeholder = "Buscar producto por nombre...";
     buscar.setAttribute("aria-label", "Buscar producto para venta de mostrador");
