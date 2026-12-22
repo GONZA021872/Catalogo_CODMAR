@@ -5796,3 +5796,162 @@ transform: translateY(-25px);
     outline-offset: 1px !important;
     box-shadow: 0 0 0 2px rgba(8,47,92,.10) !important;
 }
+
+
+/* =====================================================
+   VENTAS DE MOSTRADOR · AJUSTE RESPONSIVE PARA CELULAR
+   Solo presentación móvil; conserva la lógica de ventas.
+===================================================== */
+@media (max-width: 620px) {
+    .ventas-mostrador-administracion.pos-ventas-profesional {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 7px 14px !important;
+        overflow-x: hidden !important;
+    }
+    .pos-ventas-profesional .pos-ventas-encabezado {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 13px 11px !important;
+        border-radius: 0 0 11px 11px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-titulo {
+        font-size: 21px !important;
+        line-height: 1.2 !important;
+    }
+    .pos-ventas-profesional .pos-ventas-acciones {
+        display: grid !important;
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+        gap: 7px !important;
+        width: 100% !important;
+    }
+    .pos-ventas-profesional .pos-ventas-acciones button {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 42px !important;
+        padding: 8px 5px !important;
+        white-space: normal !important;
+        font-size: 11px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-zona-lista {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        width: 100% !important;
+        padding: 10px 0 0 !important;
+    }
+    .pos-ventas-profesional .pos-ventas-catalogo,
+    .pos-ventas-profesional .pos-ventas-zona-cobro {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 12px 10px !important;
+        border-radius: 11px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-nota {
+        font-size: 12px !important;
+        margin-bottom: 10px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-controles {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 9px !important;
+        width: 100% !important;
+        margin: 10px 0 12px !important;
+        padding-top: 3px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-controles input {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 47px !important;
+        font-size: 16px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-resultados {
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) !important;
+        gap: 7px !important;
+        width: 100% !important;
+    }
+    .pos-ventas-profesional .pos-ventas-resultados button {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-height: 54px !important;
+        padding: 11px 12px !important;
+        font-size: 13px !important;
+        text-align: left !important;
+    }
+    .pos-ventas-profesional .pos-ventas-titulo-carrito {
+        font-size: 17px !important;
+        margin-bottom: 10px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-carrito {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 105px !important;
+        max-height: 38vh !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    .pos-ventas-profesional .pos-ventas-carrito table {
+        min-width: 540px !important;
+        font-size: 12px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-carrito thead th {
+        padding: 10px 8px !important;
+        font-size: 12px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-carrito tbody td {
+        padding: 9px 7px !important;
+        font-size: 12px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-carrito input {
+        width: 56px !important;
+        min-height: 40px !important;
+        font-size: 16px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-carrito button {
+        min-height: 38px !important;
+        padding: 7px 8px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-datos-cliente {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        width: 100% !important;
+        margin: 11px 0 !important;
+    }
+    .pos-ventas-profesional .pos-ventas-datos-cliente input,
+    .pos-ventas-profesional .pos-ventas-datos-cliente select {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 45px !important;
+        font-size: 16px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-pie {
+        gap: 10px !important;
+        margin-top: 10px !important;
+        padding: 13px 11px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-total {
+        width: 100% !important;
+        font-size: 23px !important;
+        text-align: center !important;
+    }
+    .pos-ventas-profesional .pos-ventas-confirmar {
+        min-height: 50px !important;
+        padding: 12px 10px !important;
+        font-size: 14px !important;
+    }
+    .pos-ventas-profesional .pos-ventas-estado {
+        overflow-wrap: anywhere !important;
+        font-size: 12px !important;
+    }
+}
