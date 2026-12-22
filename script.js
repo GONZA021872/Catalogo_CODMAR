@@ -4278,8 +4278,6 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
             botonListaPedidos.addEventListener("click", function () {
                 mostrarListaPedidoAdministracion(document.querySelector(".contenido-inicio"));
             });
-            controlesModo.appendChild(botonListaPedidos);
-
             const botonVentasMostrador = document.createElement("button");
             botonVentasMostrador.type = "button";
             botonVentasMostrador.textContent = "VENTAS";
@@ -4299,6 +4297,8 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 botonPedidosBarra.classList.add("modo-activo");
                 controlesModo.appendChild(botonPedidosBarra);
             }
+            // Mantener Lista de pedidos inmediatamente junto a Pedidos recibidos.
+            controlesModo.appendChild(botonListaPedidos);
 
             if (modoSeleccionBorradoAdministracion) {
                 const botonBorrarSeleccionados = document.createElement("button");
