@@ -6078,3 +6078,11 @@ transform: translateY(-25px);
         gap: 7px !important;
     }
 }
+
+
+/* Mover hacia arriba 30 px el contenido de ventas, sin tocar el encabezado */
+@media screen and (max-width: 768px) {
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-zona-lista {
+        transform: translateY(-30px) !important;
+    }
+}
