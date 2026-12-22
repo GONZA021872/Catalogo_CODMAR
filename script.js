@@ -3858,17 +3858,12 @@ async function mostrarInventarioAdministracion(contenedor) {
     const accionesEncabezado = document.createElement("div");
     accionesEncabezado.className = "inventario-acciones";
     accionesEncabezado.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
-    const pedido = document.createElement("button");
-    pedido.type = "button";
-    pedido.textContent = "LISTA DE PEDIDO";
-    pedido.className = "inventario-boton-pedido";
-    pedido.addEventListener("click", () => mostrarListaPedidoAdministracion(contenedor));
     const regresar = document.createElement("button");
     regresar.type = "button";
     regresar.textContent = "SALIR DEL INVENTARIO";
     regresar.className = "inventario-boton-regresar";
     regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
-    accionesEncabezado.append(pedido, regresar);
+    accionesEncabezado.append(regresar);
     encabezado.append(titulo, accionesEncabezado);
     zonaFija.appendChild(encabezado);
 
@@ -4273,6 +4268,17 @@ async function cargarMedicamentosCatalogo(offset = 0, agregar = false, terminoBu
                 mostrarInventarioAdministracion(document.querySelector(".contenido-inicio"));
             });
             controlesModo.appendChild(botonInventario);
+
+            // La lista de pedidos se accede desde Administración, no desde Inventario.
+            // Se conserva la misma ventana y toda su funcionalidad existente.
+            const botonListaPedidos = document.createElement("button");
+            botonListaPedidos.type = "button";
+            botonListaPedidos.textContent = "LISTA DE PEDIDOS";
+            botonListaPedidos.classList.add("modo-activo");
+            botonListaPedidos.addEventListener("click", function () {
+                mostrarListaPedidoAdministracion(document.querySelector(".contenido-inicio"));
+            });
+            controlesModo.appendChild(botonListaPedidos);
 
             const botonVentasMostrador = document.createElement("button");
             botonVentasMostrador.type = "button";
