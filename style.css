@@ -6127,6 +6127,6 @@ transform: translateY(-25px);
 /* Bajar 10 px el encabezado azul de Ventas de mostrador en celular */
 @media screen and (max-width: 768px) {
     #pagina-inicio.pos-pantalla-completa .pos-ventas-cabecera-fija {
-        top: 111px !important;
+        top: 126px !important;
     }
 }
