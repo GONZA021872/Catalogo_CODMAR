@@ -5599,7 +5599,8 @@ transform: translateY(-25px);
     color: #fff !important;
     background: #103e6c !important;
     border: 0 !important;
-    font-size: 11px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
 }
 .pos-ventas-profesional .pos-ventas-carrito tbody td {
     padding: 11px 9px !important;
