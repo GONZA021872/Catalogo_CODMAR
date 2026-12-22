@@ -3025,6 +3025,9 @@ async function mostrarReporteDiarioVentasAdministracion(contenedor) {
 async function mostrarVentasMostradorAdministracion(contenedor) {
     if (!contenedor) return;
 
+    const paginaPOS = document.getElementById("pagina-inicio");
+    if (paginaPOS) paginaPOS.classList.add("pos-pantalla-completa");
+
     contenedor.replaceChildren();
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar ventas-mostrador-administracion";
@@ -3053,7 +3056,11 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     const regresar = document.createElement("button");
     regresar.type = "button";
     regresar.textContent = "SALIR DE VENTAS";
-    regresar.addEventListener("click", () => cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo));
+    regresar.addEventListener("click", () => {
+        const paginaPOS = document.getElementById("pagina-inicio");
+        if (paginaPOS) paginaPOS.classList.remove("pos-pantalla-completa");
+        cargarMedicamentosCatalogo(0, false, terminoBusquedaCatalogo);
+    });
     const reportes = document.createElement("button");
     reportes.type = "button";
     reportes.textContent = "REPORTES";
@@ -3160,8 +3167,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     contenedor.appendChild(seccion);
     // Reserva exactamente el alto del encabezado fijo, igual que INVENTARIO.
     const ajustarEspacioEncabezado = () => {
-        const margenMovil = window.matchMedia("(max-width: 620px)").matches ? 80 : 0;
-        espacioZonaFija.style.height = (zonaFija.offsetHeight + margenMovil) + "px";
+        espacioZonaFija.style.height = zonaFija.offsetHeight + "px";
     };
     ajustarEspacioEncabezado();
     if (typeof ResizeObserver !== "undefined") {
