@@ -3153,7 +3153,15 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     zonaLista.style.cssText = "position:relative;z-index:1;background:#fff;";
     const zonaCatalogo = document.createElement("div");
     zonaCatalogo.className = "pos-ventas-catalogo";
-    zonaCatalogo.append(controles, resultados);
+    const acomodarControlesVentas = () => {
+        if (window.matchMedia("(max-width: 768px)").matches) {
+            encabezado.appendChild(controles);
+        } else {
+            zonaCatalogo.insertBefore(controles, resultados);
+        }
+        ajustarEspacioEncabezado();
+    };
+    zonaCatalogo.append(resultados);
     const zonaCobro = document.createElement("div");
     zonaCobro.className = "pos-ventas-zona-cobro";
     zonaCobro.append(tituloCarrito, carrito, datosCliente, pie, estado);
@@ -3164,13 +3172,14 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     const ajustarEspacioEncabezado = () => {
         espacioZonaFija.style.height = zonaFija.offsetHeight + "px";
     };
+    acomodarControlesVentas();
     ajustarEspacioEncabezado();
     if (typeof ResizeObserver !== "undefined") {
         const observadorEncabezadoVentas = new ResizeObserver(ajustarEspacioEncabezado);
         observadorEncabezadoVentas.observe(zonaFija);
         seccion._observadorEncabezadoVentas = observadorEncabezadoVentas;
     }
-    window.addEventListener("resize", ajustarEspacioEncabezado);
+    window.addEventListener("resize", acomodarControlesVentas);
 
     const formatoMoneda = valor => Number(valor || 0).toLocaleString("es-MX", { style:"currency", currency:"MXN" });
     let productos = [];
