@@ -5784,3 +5784,14 @@ transform: translateY(-25px);
     border-radius: 10px !important;
     outline-offset: 1px !important;
 }
+
+
+/* Estado activo de los campos de búsqueda: marco azul marino al escribir */
+.pos-ventas-profesional .pos-ventas-controles input:focus,
+.pos-ventas-profesional .pos-ventas-controles input:focus-visible {
+    border: 2px solid #082f5c !important;
+    border-top: 2px solid #082f5c !important;
+    outline: 2px solid rgba(8,47,92,.16) !important;
+    outline-offset: 1px !important;
+    box-shadow: 0 0 0 2px rgba(8,47,92,.10) !important;
+}
