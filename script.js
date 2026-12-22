@@ -3038,6 +3038,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     // con fondo opaco y z-index inferior al de la franja superior.
     contenedor.style.zIndex = "800";
     const zonaFija = document.createElement("div");
+    zonaFija.className = "pos-ventas-cabecera-fija";
     zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
 
     const encabezado = document.createElement("div");
