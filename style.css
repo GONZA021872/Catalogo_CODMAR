@@ -6122,3 +6122,11 @@ transform: translateY(-25px);
         order: 3 !important;
     }
 }
+
+
+/* Bajar 10 px el encabezado azul de Ventas de mostrador en celular */
+@media screen and (max-width: 768px) {
+    #pagina-inicio.pos-pantalla-completa .pos-ventas-cabecera-fija {
+        top: 111px !important;
+    }
+}
