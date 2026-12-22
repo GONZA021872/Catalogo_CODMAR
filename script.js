@@ -3160,7 +3160,8 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     contenedor.appendChild(seccion);
     // Reserva exactamente el alto del encabezado fijo, igual que INVENTARIO.
     const ajustarEspacioEncabezado = () => {
-        espacioZonaFija.style.height = zonaFija.offsetHeight + "px";
+        const margenMovil = window.matchMedia("(max-width: 620px)").matches ? 80 : 0;
+        espacioZonaFija.style.height = (zonaFija.offsetHeight + margenMovil) + "px";
     };
     ajustarEspacioEncabezado();
     if (typeof ResizeObserver !== "undefined") {
