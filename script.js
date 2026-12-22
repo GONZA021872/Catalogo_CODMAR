@@ -2250,6 +2250,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
     zonaFija.appendChild(encabezado);
 
     const buscar = document.createElement("input");
+    buscar.className = "pos-ventas-buscar";
     buscar.type = "search";
     buscar.placeholder = "Buscar por folio, cliente o forma de pago...";
     buscar.setAttribute("aria-label", "Buscar en historial de ventas");
@@ -2265,6 +2266,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
     tituloDetalle.className = "inventario-subtitulo inventario-subtitulo-detalle";
     tituloDetalle.textContent = "DETALLE DEL INVENTARIO";
     const estado = document.createElement("p");
+    estado.className = "pos-ventas-estado";
     estado.setAttribute("role", "status");
     estado.textContent = "Consultando ventas registradas...";
     const lista = document.createElement("div");
@@ -2328,6 +2330,7 @@ async function mostrarHistorialVentasAdministracion(contenedor) {
             const resumen = document.createElement("div");
             resumen.style.cssText = "text-align:right;min-width:130px;";
             const total = document.createElement("strong");
+    total.className = "pos-ventas-total";
             total.textContent = moneda(venta.total);
             total.style.cssText = "font-size:19px;";
             const estadoVenta = document.createElement("p");
@@ -3025,6 +3028,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     contenedor.replaceChildren();
     const seccion = document.createElement("section");
     seccion.className = "catalogo-medicamentos-codmar ventas-mostrador-administracion";
+    seccion.classList.add("pos-ventas-profesional");
     seccion.style.cssText = "width:100%;max-width:1200px;margin:0 auto;padding:0 16px 16px;box-sizing:border-box;";
 
     // Mismo encabezado fijo que INVENTARIO: debajo de la franja rosa,
@@ -3034,10 +3038,13 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     zonaFija.style.cssText = "position:fixed;top:101px;left:0;width:100vw;z-index:900;background:#fff;padding:8px 16px 10px;box-sizing:border-box;box-shadow:0 4px 8px rgba(0,0,0,.10);";
 
     const encabezado = document.createElement("div");
+    encabezado.className = "pos-ventas-encabezado";
     encabezado.style.cssText = "position:relative;display:flex;background:#fff;opacity:1;box-sizing:border-box;width:100%;min-height:76px;padding:12px 0;margin:0 0 4px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e5e5e5;";
     const titulo = document.createElement("h2");
-    titulo.textContent = "VENTA DE MOSTRADOR";
+    titulo.className = "pos-ventas-titulo";
+    titulo.textContent = "VENTAS DE MOSTRADOR";
     const accionesEncabezado = document.createElement("div");
+    accionesEncabezado.className = "pos-ventas-acciones";
     accionesEncabezado.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
     const historial = document.createElement("button");
     historial.type = "button";
@@ -3055,10 +3062,12 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     encabezado.append(titulo, accionesEncabezado);
 
     const nota = document.createElement("p");
+    nota.className = "pos-ventas-nota";
     nota.textContent = "Busca por nombre o escanea el código EAN. La existencia se descuenta únicamente al confirmar la venta.";
     nota.style.cssText = "margin:0 0 14px;color:#555;";
 
     const controles = document.createElement("div");
+    controles.className = "pos-ventas-controles";
     controles.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;";
     const buscar = document.createElement("input");
     buscar.type = "search";
@@ -3066,6 +3075,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     buscar.setAttribute("aria-label", "Buscar producto para venta de mostrador");
     buscar.style.cssText = "flex:1;min-width:220px;padding:10px;border:1px solid #ccc;border-radius:7px;background-color:#f1f3f4 !important;color:#333 !important;box-shadow:none;appearance:none;-webkit-appearance:none;color-scheme:light;";
     const lector = document.createElement("input");
+    lector.className = "pos-ventas-lector";
     lector.type = "text";
     lector.inputMode = "numeric";
     lector.autocomplete = "off";
@@ -3075,10 +3085,13 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     controles.append(buscar, lector);
 
     const resultados = document.createElement("div");
+    resultados.className = "pos-ventas-resultados";
     resultados.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:10px 0 18px;";
     const tituloCarrito = document.createElement("h3");
+    tituloCarrito.className = "pos-ventas-titulo-carrito";
     tituloCarrito.textContent = "Productos de esta venta";
     const carrito = document.createElement("div");
+    carrito.className = "pos-ventas-carrito";
     carrito.style.cssText = "width:100%;overflow-x:auto;border:1px solid #ddd;border-radius:8px;";
     const tabla = document.createElement("table");
     tabla.style.cssText = "width:100%;min-width:620px;border-collapse:collapse;text-align:left;";
@@ -3096,6 +3109,7 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     carrito.appendChild(tabla);
 
     const datosCliente = document.createElement("div");
+    datosCliente.className = "pos-ventas-datos-cliente";
     datosCliente.style.cssText = "display:flex;gap:9px;flex-wrap:wrap;margin:14px 0;";
     const clienteNombre = document.createElement("input");
     clienteNombre.placeholder = "Nombre del cliente (opcional)";
@@ -3111,10 +3125,12 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     datosCliente.append(clienteNombre, formaPago);
 
     const pie = document.createElement("div");
+    pie.className = "pos-ventas-pie";
     pie.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;";
     const total = document.createElement("strong");
     total.style.cssText = "font-size:22px;";
     const confirmar = document.createElement("button");
+    confirmar.className = "pos-ventas-confirmar";
     confirmar.type = "button";
     confirmar.textContent = "CONFIRMAR Y REGISTRAR VENTA";
     confirmar.disabled = true;
@@ -3129,8 +3145,15 @@ async function mostrarVentasMostradorAdministracion(contenedor) {
     espacioZonaFija.setAttribute("aria-hidden", "true");
     espacioZonaFija.style.height = "0px";
     const zonaLista = document.createElement("div");
+    zonaLista.className = "pos-ventas-zona-lista";
     zonaLista.style.cssText = "position:relative;z-index:1;background:#fff;";
-    zonaLista.append(nota, controles, resultados, tituloCarrito, carrito, datosCliente, pie, estado);
+    const zonaCatalogo = document.createElement("div");
+    zonaCatalogo.className = "pos-ventas-catalogo";
+    zonaCatalogo.append(nota, controles, resultados);
+    const zonaCobro = document.createElement("div");
+    zonaCobro.className = "pos-ventas-zona-cobro";
+    zonaCobro.append(tituloCarrito, carrito, datosCliente, pie, estado);
+    zonaLista.append(zonaCatalogo, zonaCobro);
     seccion.append(zonaFija, espacioZonaFija, zonaLista);
     contenedor.appendChild(seccion);
     // Reserva exactamente el alto del encabezado fijo, igual que INVENTARIO.
