@@ -6143,9 +6143,11 @@ transform: translateY(-25px);
     justify-content: center;
     overflow: hidden;
     box-sizing: border-box;
-    padding: 30px;
+    padding: clamp(28px, 7vw, 100px);
     background: #071629;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 #pantalla-bienvenida-login .bienvenida-login-fondo {
     position: absolute;
@@ -6158,63 +6160,135 @@ transform: translateY(-25px);
     display: block;
     object-fit: cover;
     object-position: center;
+    transform: scale(1.015);
 }
 #pantalla-bienvenida-login .bienvenida-login-fondo::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(3,13,29,.88) 0%, rgba(3,13,29,.58) 48%, rgba(3,13,29,.16) 100%);
+    background:
+        linear-gradient(90deg, rgba(3,12,27,.94) 0%, rgba(3,15,33,.78) 38%, rgba(3,15,33,.28) 72%, rgba(3,15,33,.12) 100%),
+        linear-gradient(0deg, rgba(3,12,27,.38), transparent 45%);
 }
 #pantalla-bienvenida-login .bienvenida-login-contenido {
     position: relative;
     z-index: 1;
-    width: min(100%, 1100px);
+    width: min(100%, 1180px);
     color: #fff;
     text-align: left;
+    padding: 8px 0 8px 30px;
+    border-left: 3px solid rgba(103,183,255,.9);
+    animation: codmarBienvenidaEntrada .75s ease both;
 }
 #pantalla-bienvenida-login .bienvenida-login-marca {
-    margin-bottom: 22px;
-    font-size: clamp(25px, 3vw, 38px);
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 30px;
+    color: #f8fbff;
+    font-size: clamp(21px, 2.2vw, 29px);
+    line-height: 1;
     font-weight: 800;
-    letter-spacing: .22em;
+    letter-spacing: .28em;
+    text-shadow: 0 2px 18px rgba(0,0,0,.28);
+}
+#pantalla-bienvenida-login .bienvenida-login-marca::after {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 2px;
+    background: #66b8ff;
+    border-radius: 2px;
 }
 #pantalla-bienvenida-login h1 {
-    max-width: 720px;
-    margin: 0 0 18px;
-    font-size: clamp(36px, 6vw, 72px);
-    line-height: 1.05;
-    font-weight: 800;
+    max-width: 790px;
+    margin: 0 0 22px;
+    color: #fff;
+    font-size: clamp(42px, 6.1vw, 76px);
+    line-height: 1.04;
+    font-weight: 750;
+    letter-spacing: -.048em;
+    text-wrap: balance;
+    text-shadow: 0 4px 28px rgba(0,0,0,.34);
 }
 #pantalla-bienvenida-login p {
-    margin: 0 0 34px;
-    color: #d5e8ff;
-    font-size: clamp(12px, 1.5vw, 17px);
-    letter-spacing: .16em;
+    max-width: 650px;
+    margin: 0 0 38px;
+    color: #d8e8f8;
+    font-size: clamp(12px, 1.25vw, 15px);
+    line-height: 1.8;
+    font-weight: 600;
+    letter-spacing: .19em;
+    text-transform: uppercase;
 }
 #pantalla-bienvenida-login #boton-entrar-cuenta {
-    min-height: 54px;
+    display: inline-flex;
+    min-width: 230px;
+    min-height: 56px;
+    align-items: center;
+    justify-content: center;
     padding: 0 30px;
-    border: 1px solid rgba(255,255,255,.65);
-    border-radius: 7px;
+    border: 1px solid rgba(177,218,255,.72);
+    border-radius: 5px;
     color: #fff;
-    background: #123e70;
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: .06em;
+    background: linear-gradient(135deg, #1764a6, #0c3c70);
+    box-shadow: 0 10px 28px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.16);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .13em;
     cursor: pointer;
-    transition: background .2s, transform .2s;
+    transition: background .22s ease, transform .22s ease, box-shadow .22s ease;
 }
 #pantalla-bienvenida-login #boton-entrar-cuenta:hover {
-    background: #1760a0;
+    background: linear-gradient(135deg, #247fc7, #12518c);
+    box-shadow: 0 14px 34px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.2);
     transform: translateY(-2px);
 }
+#pantalla-bienvenida-login #boton-entrar-cuenta:focus-visible {
+    outline: 3px solid #9bd2ff;
+    outline-offset: 4px;
+}
+@keyframes codmarBienvenidaEntrada {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 @media (max-width: 600px) {
-    #pantalla-bienvenida-login { padding: 24px; }
-    #pantalla-bienvenida-login .bienvenida-login-fondo img { object-position: 58% center; }
-    #pantalla-bienvenida-login .bienvenida-login-fondo::after {
-        background: linear-gradient(0deg, rgba(3,13,29,.9), rgba(3,13,29,.25));
+    #pantalla-bienvenida-login {
+        align-items: flex-end;
+        padding: 28px 22px 34px;
     }
-    #pantalla-bienvenida-login .bienvenida-login-contenido { margin-top: auto; }
-    #pantalla-bienvenida-login p { line-height: 1.6; }
-    #pantalla-bienvenida-login #boton-entrar-cuenta { width: 100%; }
+    #pantalla-bienvenida-login .bienvenida-login-fondo img {
+        object-position: 58% center;
+    }
+    #pantalla-bienvenida-login .bienvenida-login-fondo::after {
+        background:
+            linear-gradient(0deg, rgba(3,12,27,.97) 0%, rgba(3,12,27,.78) 43%, rgba(3,12,27,.12) 100%),
+            linear-gradient(90deg, rgba(3,12,27,.18), transparent);
+    }
+    #pantalla-bienvenida-login .bienvenida-login-contenido {
+        width: 100%;
+        margin-top: auto;
+        padding-left: 17px;
+    }
+    #pantalla-bienvenida-login .bienvenida-login-marca {
+        margin-bottom: 20px;
+        font-size: 22px;
+    }
+    #pantalla-bienvenida-login h1 {
+        max-width: 100%;
+        margin-bottom: 15px;
+        font-size: clamp(39px, 10vw, 54px);
+        line-height: 1.02;
+    }
+    #pantalla-bienvenida-login p {
+        margin-bottom: 25px;
+        font-size: 10px;
+        line-height: 1.8;
+        letter-spacing: .14em;
+    }
+    #pantalla-bienvenida-login #boton-entrar-cuenta {
+        width: 100%;
+        min-height: 54px;
+    }
 }
