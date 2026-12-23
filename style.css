@@ -6549,7 +6549,6 @@ transform: translateY(-25px);
 #pantalla-registro .login-contenedor {
     position: relative !important;
     z-index: 2 !important;
-    background: rgba(245, 250, 246, . thirty) !important;
     background: rgba(245, 250, 246, .34) !important;
     border: 1px solid rgba(255,255,255,.72) !important;
     box-shadow:
