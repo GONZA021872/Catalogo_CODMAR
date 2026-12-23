@@ -6332,3 +6332,192 @@ transform: translateY(-25px);
         transition: none;
     }
 }
+
+
+/* =====================================================
+   CODMAR · ACCESO CORPORATIVO CON TARJETA DE CRISTAL
+   Fondo fotográfico de recepción empresarial.
+   Solo modifica la presentación de acceso y registro.
+===================================================== */
+#pantalla-login,
+#pantalla-registro {
+    isolation: isolate;
+    background: #dfe8e3 !important;
+    font-family: Inter, "Segoe UI", Arial, sans-serif !important;
+}
+#pantalla-login::before,
+#pantalla-registro::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image: url("https://www.innovativegroup.com.au/assets/office-interior-DoBN1S4O.jpg");
+    background-size: cover;
+    background-position: center center;
+    transform: scale(1.015);
+}
+#pantalla-login::after,
+#pantalla-registro::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(115deg, rgba(12,31,25,.38), rgba(15,34,29,.12) 48%, rgba(13,28,24,.30)),
+        linear-gradient(0deg, rgba(9,25,20,.18), rgba(255,255,255,.08));
+    pointer-events: none;
+}
+#pantalla-login .login-contenedor,
+#pantalla-registro .login-contenedor {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 460px) !important;
+    max-width: 460px !important;
+    margin: auto !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(255,255,255,.68) !important;
+    border-radius: 22px !important;
+    background: rgba(255,255,255,.68) !important;
+    box-shadow: 0 24px 70px rgba(13,35,27,.28), inset 0 1px 0 rgba(255,255,255,.82) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(22px) saturate(145%);
+}
+#pantalla-login .login-encabezado,
+#pantalla-registro .login-encabezado {
+    display: none !important;
+}
+#pantalla-login .login-formulario,
+#pantalla-registro .login-formulario {
+    padding: 34px 36px 30px !important;
+    color: #24372e !important;
+    background: transparent !important;
+}
+#pantalla-login .login-formulario h2,
+#pantalla-registro #formulario-registro h2 {
+    margin: 0 0 9px !important;
+    color: #183d2c !important;
+    font-size: 27px !important;
+    font-weight: 760 !important;
+    letter-spacing: -.035em !important;
+    text-align: left !important;
+}
+#pantalla-login .login-descripcion {
+    margin: 0 0 25px !important;
+    color: #53675c !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+}
+#pantalla-login .login-formulario label,
+#pantalla-registro #formulario-registro label {
+    margin: 0 0 7px !important;
+    color: #30483a !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+#pantalla-login #login-email,
+#pantalla-login #login-password,
+#pantalla-registro #formulario-registro input {
+    min-height: 49px !important;
+    height: 49px !important;
+    margin-bottom: 17px !important;
+    padding: 0 14px !important;
+    border: 1px solid rgba(89,119,99,.28) !important;
+    border-radius: 10px !important;
+    background: rgba(255,255,255,.88) !important;
+    color: #1e3328 !important;
+    font-size: 14px !important;
+    box-shadow: inset 0 1px 2px rgba(20,50,34,.035) !important;
+}
+#pantalla-login #login-email:focus,
+#pantalla-login #login-password:focus,
+#pantalla-registro #formulario-registro input:focus {
+    border-color: #397653 !important;
+    outline: 3px solid rgba(57,118,83,.13) !important;
+}
+#pantalla-login .contenedor-password {
+    margin-bottom: 17px !important;
+}
+#pantalla-login .contenedor-password input {
+    margin-bottom: 0 !important;
+}
+#pantalla-login #boton-login,
+#pantalla-registro #boton-registrar-negocio {
+    min-height: 51px !important;
+    margin-top: 5px !important;
+    border: 1px solid rgba(255,255,255,.25) !important;
+    border-radius: 11px !important;
+    background: linear-gradient(135deg,#286b49,#174a32) !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: .09em !important;
+    box-shadow: 0 9px 20px rgba(24,78,49,.20) !important;
+}
+#pantalla-login #boton-login:hover,
+#pantalla-registro #boton-registrar-negocio:hover {
+    background: linear-gradient(135deg,#347e56,#1c593b) !important;
+    transform: translateY(-1px);
+}
+#pantalla-login #boton-mostrar-recuperacion {
+    display: none !important;
+}
+#pantalla-login #boton-mostrar-registro {
+    order: 20;
+    margin: 15px 0 0 !important;
+    padding: 11px 0 0 !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(69,101,79,.18) !important;
+    background: transparent !important;
+    color: #245d3c !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
+    letter-spacing: .04em !important;
+}
+#pantalla-login .login-seguridad {
+    margin: 17px 0 0 !important;
+    color: #607267 !important;
+    font-size: 11px !important;
+}
+#pantalla-login #mensaje-login,
+#pantalla-registro #mensaje-registro {
+    overflow-wrap: anywhere;
+}
+#pantalla-registro #formulario-registro {
+    gap: 0 !important;
+}
+#pantalla-registro #formulario-registro h2 {
+    margin-bottom: 18px !important;
+}
+#pantalla-registro #boton-cancelar-registro {
+    margin-top: 10px !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #315d43 !important;
+    font-size: 11px !important;
+    font-weight: 750 !important;
+}
+@media (max-width: 600px) {
+    #pantalla-login,
+    #pantalla-registro {
+        padding: 16px !important;
+        align-items: center !important;
+    }
+    #pantalla-login::before,
+    #pantalla-registro::before {
+        background-position: 55% center;
+    }
+    #pantalla-login .login-contenedor,
+    #pantalla-registro .login-contenedor {
+        width: 100% !important;
+        max-width: 430px !important;
+        border-radius: 19px !important;
+    }
+    #pantalla-login .login-formulario,
+    #pantalla-registro .login-formulario {
+        padding: 27px 23px 24px !important;
+    }
+    #pantalla-login .login-formulario h2,
+    #pantalla-registro #formulario-registro h2 {
+        font-size: 25px !important;
+    }
+}
