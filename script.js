@@ -245,9 +245,9 @@ if (campoPassword && botonMostrarPassword) {
     }
 }
 
-    const parametrosAcceso = new URLSearchParams(window.location.search);
-    const abrirRegistroDirecto = parametrosAcceso.get("registro") === "1";
-    const abrirLoginDirecto = parametrosAcceso.get("login") === "1";
+    const parametrosPantalla = new URLSearchParams(window.location.search);
+    const abrirRegistroDirecto = parametrosPantalla.get("registro") === "1";
+    const abrirLoginDirecto = parametrosPantalla.get("login") === "1";
 
     if (modoRecuperacion) {
         mostrarFormularioNuevaPassword();
