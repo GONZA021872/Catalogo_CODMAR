@@ -6131,7 +6131,7 @@ transform: translateY(-25px);
     }
 }
 \n\n
-/* Pantalla de bienvenida independiente: no modifica los estilos del acceso ni de la plataforma */
+/* Pantalla de bienvenida a pantalla completa */
 #pantalla-bienvenida {
     position: fixed;
     inset: 0;
@@ -6139,23 +6139,25 @@ transform: translateY(-25px);
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
     height: 100dvh;
+    overflow: hidden;
     background: #061b3a;
 }
 #pantalla-bienvenida .bienvenida-lienzo {
     position: relative;
-    width: min(100vw, 177.7778dvh);
-    height: min(100dvh, 56.25vw);
-    aspect-ratio: 16 / 9;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
 }
 #pantalla-bienvenida .bienvenida-lienzo img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center;
 }
 #pantalla-bienvenida #boton-comenzar-bienvenida {
     position: absolute;
