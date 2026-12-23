@@ -38,6 +38,19 @@ document.addEventListener("DOMContentLoaded", async function () {
     const paginaInicio =
         document.getElementById("pagina-inicio");
 
+    const pantallaBienvenidaLogin =
+        document.getElementById("pantalla-bienvenida-login");
+
+    const botonEntrarCuenta =
+        document.getElementById("boton-entrar-cuenta");
+
+    if (botonEntrarCuenta) {
+        botonEntrarCuenta.addEventListener("click", function () {
+            pantallaBienvenidaLogin.style.setProperty("display", "none", "important");
+            pantallaLogin.style.setProperty("display", "flex", "important");
+        });
+    }
+
 
     /* ================================================= */
 /*        MOSTRAR U OCULTAR CONTRASEÑA               */
@@ -244,7 +257,8 @@ if (campoPassword && botonMostrarPassword) {
         console.log("No hay usuario autenticado.");
 
         paginaInicio.style.setProperty("display", "none", "important");
-        pantallaLogin.style.setProperty("display", "flex", "important");
+        pantallaLogin.style.setProperty("display", "none", "important");
+        pantallaBienvenidaLogin.style.setProperty("display", "flex", "important");
     }
 
     // Conservar el botón original y su contador; la vista de Administración
@@ -293,10 +307,8 @@ if (campoPassword && botonMostrarPassword) {
                 "display", "none", "important"
             );
 
-            pantallaLogin.style.setProperty(
-                "display", "flex", "important"
-
-               );
+            pantallaLogin.style.setProperty("display", "none", "important");
+            pantallaBienvenidaLogin.style.setProperty("display", "flex", "important");
 
               campoPassword.type = "password";
               actualizarOjo();
@@ -586,7 +598,8 @@ if (botonGuardarNuevaPassword) {
 
             await clienteSupabase.auth.signOut();
 
-            pantallaLogin.style.setProperty("display", "flex", "important");
+            pantallaLogin.style.setProperty("display", "none", "important");
+            pantallaBienvenidaLogin.style.setProperty("display", "flex", "important");
             paginaInicio.style.setProperty("display", "none", "important");
 
         } catch (error) {
