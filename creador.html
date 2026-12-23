@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071a33">
+<title>CODMAR | Creador de sitios</title>
+<style>
+:root{--navy:#071a33;--navy2:#0d2b50;--blue:#2679c9;--cyan:#7cc8ff;--ink:#17263b;--muted:#718096;--line:#e5ebf2;--bg:#f5f8fc;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,76px);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:13px;color:var(--navy);font-size:22px;font-weight:850;letter-spacing:.19em}.brand-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#2d8cde,#0b3d70);display:grid;place-items:center;color:white;font-size:17px;letter-spacing:0}
+.top-note{font-size:12px;color:#64748b;font-weight:650;letter-spacing:.04em}
+.hero{background:radial-gradient(circle at 78% 20%,rgba(69,150,224,.28),transparent 31%),linear-gradient(115deg,#06152b 0%,#0b2c50 58%,#104a78 100%);color:white;padding:76px clamp(22px,7vw,108px) 72px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:520px;height:520px;border:1px solid rgba(153,207,255,.13);border-radius:50%;right:-90px;top:-210px;box-shadow:0 0 0 48px rgba(153,207,255,.035),0 0 0 98px rgba(153,207,255,.025)}
+.hero-inner{max-width:1220px;margin:auto;position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:55px;align-items:center}
+.eyebrow{color:#8bcaff;font-size:11px;font-weight:800;letter-spacing:.22em;margin-bottom:20px}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.04;letter-spacing:-.045em;margin:0 0 22px;max-width:650px}
+h1 span{color:#8bcaff}.hero-copy{font-size:16px;line-height:1.8;color:rgba(239,247,255,.82);max-width:560px;margin:0 0 30px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}.btn{min-height:49px;padding:0 22px;border-radius:7px;border:1px solid transparent;font-weight:750;font-size:13px;letter-spacing:.025em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:.2s}
+.btn-primary{background:linear-gradient(110deg,#2787d7,#1762a6);color:white;box-shadow:0 9px 25px #03152d66}.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn-ghost{border-color:#80b9e7a8;color:white;background:#ffffff0c}.btn-ghost:hover{background:#ffffff18}
+.preview-wrap{min-height:330px;display:grid;place-items:center;perspective:1000px}
+.browser{width:min(100%,500px);background:white;border:1px solid #d9e6f2;border-radius:13px;overflow:hidden;box-shadow:0 35px 80px #020c1d80;transform:rotateY(-8deg) rotateX(3deg)}
+.browser-bar{height:35px;background:#f1f5f9;display:flex;align-items:center;padding:0 13px;gap:6px}.dot{width:7px;height:7px;border-radius:50%;background:#bdc9d7}.address{height:18px;border-radius:5px;background:#fff;border:1px solid #e4eaf0;flex:1;margin-left:8px}
+.mock-site{padding:20px 22px 24px;color:#18314e}.mock-nav{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;letter-spacing:.08em}.mock-logo{font-size:13px;font-weight:900;letter-spacing:.13em}.mock-links{display:flex;gap:13px;color:#718096}.mock-banner{margin-top:21px;border-radius:8px;min-height:190px;background:linear-gradient(115deg,#0b2947aa,#0b294722),url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85') center/cover;display:flex;align-items:end;padding:18px;color:white}.mock-banner strong{font-size:22px;line-height:1.1;max-width:210px}.mock-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.mock-cards i{height:42px;border-radius:5px;background:linear-gradient(135deg,#e7eef6,#f8fafc);display:block}
+.section{max-width:1220px;margin:0 auto;padding:64px clamp(20px,4vw,42px)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:27px}.section-kicker{font-size:10px;letter-spacing:.2em;font-weight:850;color:#2679c9;margin-bottom:10px}.section h2{font-size:clamp(25px,3vw,35px);letter-spacing:-.035em;color:var(--navy);margin:0}.section-sub{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 0}
+.template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.template{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.22s;cursor:pointer;text-align:left;padding:0;color:inherit;box-shadow:0 5px 18px #0d2b5008}
+.template:hover,.template.selected{transform:translateY(-4px);border-color:#398bd0;box-shadow:0 14px 30px #0d2b5018}.template.selected{outline:2px solid #398bd0;outline-offset:2px}
+.template-art{height:190px;position:relative;overflow:hidden;background:#dce8f4}.template-art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.template:hover img{transform:scale(1.04)}
+.template-label{position:absolute;left:13px;top:13px;background:#fffF;color:#173451;padding:6px 9px;border-radius:4px;font-size:9px;font-weight:850;letter-spacing:.09em}
+.template-info{padding:17px 18px 19px;display:flex;justify-content:space-between;align-items:center;gap:12px}.template-info strong{font-size:15px;color:var(--navy)}.template-info span{font-size:11px;color:#7a899b}
+.template-info .arrow{font-size:20px;color:#2679c9}
+.bottom-cta{background:#fff;border-top:1px solid var(--line);padding:28px clamp(20px,5vw,76px);display:flex;justify-content:space-between;align-items:center;gap:20px}.bottom-cta strong{display:block;color:var(--navy);font-size:17px}.bottom-cta small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
+#selection-status{font-size:12px;color:#2679c9;font-weight:700;min-height:18px;margin-top:13px}
+@media(max-width:850px){.hero-inner{grid-template-columns:1fr;gap:30px}.preview-wrap{min-height:250px}.browser{transform:none}.template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{height:64px}.top-note{display:none}.hero{padding-top:53px;padding-bottom:48px}.hero-copy{font-size:14px}.preview-wrap{min-height:220px}.mock-banner{min-height:135px}.template-grid{grid-template-columns:1fr}.template-art{height:180px}.section{padding-top:46px;padding-bottom:46px}.section-head{display:block}.bottom-cta{align-items:stretch;flex-direction:column}.bottom-cta .btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">C</span> CODMAR</div>
+  <div class="top-note">CREADOR DE SITIOS · TU NEGOCIO, TU IDENTIDAD</div>
+</header>
+<main>
+<section class="hero">
+ <div class="hero-inner">
+  <div>
+   <div class="eyebrow">TU ESPACIO DIGITAL COMIENZA AQUÍ</div>
+   <h1>Tu negocio merece una página <span>extraordinaria.</span></h1>
+   <p class="hero-copy">Diseña tu propio sitio con las herramientas de CODMAR. Elige una estructura, personaliza cada sección y presenta tus productos o servicios con una imagen profesional. Sin programar.</p>
+   <div class="actions">
+    <a class="btn btn-primary" href="#plantillas">EXPLORAR PLANTILLAS <span aria-hidden="true">&nbsp;→</span></a>
+    <button class="btn btn-ghost" id="blank-start" type="button">COMENZAR DESDE CERO</button>
+   </div>
+   <div id="selection-status" aria-live="polite"></div>
+  </div>
+  <div class="preview-wrap" aria-label="Vista ilustrativa de un sitio web">
+   <div class="browser">
+    <div class="browser-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="address"></div></div>
+    <div class="mock-site">
+     <div class="mock-nav"><span class="mock-logo">TU MARCA</span><span class="mock-links">INICIO&nbsp;&nbsp; NOSOTROS&nbsp;&nbsp; SERVICIOS&nbsp;&nbsp; CONTACTO</span></div>
+     <div class="mock-banner"><strong>Una experiencia hecha para tus clientes.</strong></div>
+     <div class="mock-cards"><i></i><i></i><i></i></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="section" id="plantillas">
+ <div class="section-head">
+  <div><div class="section-kicker">PUNTO DE PARTIDA</div><h2>Elige cómo quieres comenzar</h2><p class="section-sub">Selecciona una propuesta visual. Después podrás adaptar los textos, colores, imágenes y secciones a tu negocio.</p></div>
+ </div>
+ <div class="template-grid">
+  <button class="template" type="button" data-template="Empresa profesional">
+   <div class="template-art"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=85" alt="Oficina moderna y profesional"><span class="template-label">CORPORATIVO</span></div>
+   <div class="template-info"><div><strong>Empresa profesional</strong><br><span>Servicios y presentación empresarial</span></div><b class="arrow">→</b></div>
+  </button>
+  <button class="template" type="button" data-template="Tienda en línea">
+   <div class="template-art"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=85" alt="Interior de tienda contemporánea"><span class="template-label">COMERCIO</span></div>
+   <div class="template-info"><div><strong>Tienda en línea</strong><br><span>Productos, catálogo y ventas</span></div><b class="arrow">→</b></div>
+  </button>
+  <button class="template" type="button" data-template="Servicios y portafolio">
+   <div class="template-art"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85" alt="Espacio creativo de trabajo"><span class="template-label">PORTAFOLIO</span></div>
+   <div class="template-info"><div><strong>Servicios y portafolio</strong><br><span>Proyectos, experiencia y contacto</span></div><b class="arrow">→</b></div>
+  </button>
+ </div>
+</section>
+</main>
+<footer class="bottom-cta">
+ <div><strong>Construye una presencia digital a tu manera.</strong><small>Una nueva capacidad de CODMAR, diseñada para crecer contigo.</small></div>
+ <button class="btn btn-primary" id="continue" type="button">CONTINUAR <span aria-hidden="true">&nbsp;→</span></button>
+</footer>
+<script>
+(() => {
+ const cards=[...document.querySelectorAll('.template')];
+ const status=document.getElementById('selection-status');
+ let selected='';
+ cards.forEach(card=>card.addEventListener('click',()=>{
+  cards.forEach(item=>item.classList.remove('selected'));
+  card.classList.add('selected');
+  selected=card.dataset.template;
+  status.textContent='Plantilla seleccionada: '+selected;
+ }));
+ document.getElementById('blank-start').addEventListener('click',()=>{
+  cards.forEach(item=>item.classList.remove('selected'));
+  selected='Sitio en blanco';
+  status.textContent='Has elegido comenzar desde cero.';
+ });
+ document.getElementById('continue').addEventListener('click',()=>{
+  status.textContent=selected ? 'Selección preparada: '+selected+'. El editor se integrará en la siguiente etapa.' : 'Primero elige una plantilla o comienza desde cero.';
+  document.getElementById('plantillas').scrollIntoView({behavior:'smooth',block:'center'});
+ });
+})();
+</script>
+</body>
+</html>
