@@ -11,6 +11,10 @@
 .topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,76px);position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:13px;color:var(--navy);font-size:22px;font-weight:850;letter-spacing:.19em}.brand-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#2d8cde,#0b3d70);display:grid;place-items:center;color:white;font-size:17px;letter-spacing:0}
 .top-note{font-size:12px;color:#64748b;font-weight:750;letter-spacing:.12em}
+.top-actions{display:flex;align-items:center;gap:20px}
+.btn-login{min-height:42px;padding:0 19px;background:#fff;color:#173b2c;border:1px solid #a9c5b4;border-radius:7px;font-size:11px;letter-spacing:.06em;box-shadow:0 4px 14px #173b2c0d}
+.btn-login:hover{background:#f1f7f2;border-color:#648d73;transform:translateY(-1px)}
+.btn-login span{margin-left:8px;font-size:15px}
 .hero{background:linear-gradient(90deg,rgba(4,19,38,.88) 0%,rgba(5,29,52,.72) 48%,rgba(7,31,52,.28) 100%),url('https://spreadity.com/karriere/Hero_Motiv_jungen-gemischten_Team_aus_Architekten_Bauingenieuren.jpg') center/cover no-repeat;color:white;padding:100px clamp(22px,7vw,108px) 104px;position:relative;overflow:hidden;min-height:590px;display:flex;align-items:center}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,18,35,.22),transparent 42%);pointer-events:none}
 .hero-inner{max-width:1220px;width:100%;margin:auto;position:relative;z-index:1;display:block}
@@ -36,13 +40,13 @@ h1 span{color:#8bcaff}.hero-copy{font-size:clamp(16px,1.5vw,19px);line-height:1.
 .bottom-cta{background:#fff;border-top:1px solid var(--line);padding:28px clamp(20px,5vw,76px);display:flex;justify-content:space-between;align-items:center;gap:20px}.bottom-cta strong{display:block;color:var(--navy);font-size:17px}.bottom-cta small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
 #selection-status{font-size:12px;color:#2679c9;font-weight:700;min-height:18px;margin-top:13px}
 @media(max-width:850px){.hero-inner{grid-template-columns:1fr;gap:30px}.preview-wrap{display:none}.browser{transform:none}.template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.topbar{height:64px}.top-note{display:none}.hero{padding-top:53px;padding-bottom:48px}.hero-copy{font-size:14px}.preview-wrap{min-height:220px}.mock-banner{min-height:135px}.template-grid{grid-template-columns:1fr}.template-art{height:180px}.section{padding-top:46px;padding-bottom:46px}.section-head{display:block}.bottom-cta{align-items:stretch;flex-direction:column}.bottom-cta .btn{width:100%}}
+@media(max-width:560px){.topbar{height:64px}.top-note{display:none}.top-actions{gap:0}.btn-login{min-height:38px;padding:0 13px;font-size:10px}.hero{padding-top:53px;padding-bottom:48px}.hero-copy{font-size:14px}.preview-wrap{min-height:220px}.mock-banner{min-height:135px}.template-grid{grid-template-columns:1fr}.template-art{height:180px}.section{padding-top:46px;padding-bottom:46px}.section-head{display:block}.bottom-cta{align-items:stretch;flex-direction:column}.bottom-cta .btn{width:100%}}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="brand-mark">C</span> CODMAR</div>
-  <div style="display:flex;align-items:center;gap:18px"><div class="top-note">CREADOR DE SITIOS</div><a class="btn btn-primary" style="min-height:40px;padding:0 15px;font-size:11px" href="index.html?login=1">INICIAR SESIÓN</a></div>
+  <div class="top-actions"><div class="top-note">CREADOR DE SITIOS</div><a class="btn btn-login" href="index.html?login=1">INICIAR SESIÓN <span aria-hidden="true">→</span></a></div>
 </header>
 <main>
 <section class="hero">
@@ -52,7 +56,7 @@ h1 span{color:#8bcaff}.hero-copy{font-size:clamp(16px,1.5vw,19px);line-height:1.
    <h1>Tu negocio merece una presencia digital a su altura.</h1>
    <p class="hero-copy">Crea un sitio web profesional, muestra tus productos y servicios y conecta tu negocio con más clientes.</p>
    <div class="actions">
-    <a class="btn btn-primary" href="index.html?registro=1">REGÍSTRATE <span aria-hidden="true">&nbsp;→</span></a>
+    <a class="btn btn-primary" href="index.html?registro=1">COMENZAR <span aria-hidden="true">&nbsp;→</span></a>
    </div>
    <p style="margin:18px 0 0;color:#e4f2ff;font-size:13px;font-weight:600;text-shadow:0 2px 10px #00152c">Sin conocimientos de programación.</p>
   </div>
