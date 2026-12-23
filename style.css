@@ -6132,22 +6132,89 @@ transform: translateY(-25px);
 }
 
 
-/* Imagen tecnológica seleccionada para la pantalla de acceso */
-#pantalla-login .login-imagen-acceso {
-    width: 100%;
-    height: 190px;
+
+/* Pantalla independiente de bienvenida previa al formulario de acceso */
+#pantalla-bienvenida-login {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    background: #101827;
+    box-sizing: border-box;
+    padding: 30px;
+    background: #071629;
+    font-family: Arial, Helvetica, sans-serif;
 }
-#pantalla-login .login-imagen-acceso img {
-    display: block;
+#pantalla-bienvenida-login .bienvenida-login-fondo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+#pantalla-bienvenida-login .bienvenida-login-fondo img {
     width: 100%;
     height: 100%;
+    display: block;
     object-fit: cover;
-    object-position: center 43%;
+    object-position: center;
 }
-@media (max-width: 520px) {
-    #pantalla-login .login-imagen-acceso {
-        height: 155px;
+#pantalla-bienvenida-login .bienvenida-login-fondo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(3,13,29,.88) 0%, rgba(3,13,29,.58) 48%, rgba(3,13,29,.16) 100%);
+}
+#pantalla-bienvenida-login .bienvenida-login-contenido {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 1100px);
+    color: #fff;
+    text-align: left;
+}
+#pantalla-bienvenida-login .bienvenida-login-marca {
+    margin-bottom: 22px;
+    font-size: clamp(25px, 3vw, 38px);
+    font-weight: 800;
+    letter-spacing: .22em;
+}
+#pantalla-bienvenida-login h1 {
+    max-width: 720px;
+    margin: 0 0 18px;
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.05;
+    font-weight: 800;
+}
+#pantalla-bienvenida-login p {
+    margin: 0 0 34px;
+    color: #d5e8ff;
+    font-size: clamp(12px, 1.5vw, 17px);
+    letter-spacing: .16em;
+}
+#pantalla-bienvenida-login #boton-entrar-cuenta {
+    min-height: 54px;
+    padding: 0 30px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 7px;
+    color: #fff;
+    background: #123e70;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+#pantalla-bienvenida-login #boton-entrar-cuenta:hover {
+    background: #1760a0;
+    transform: translateY(-2px);
+}
+@media (max-width: 600px) {
+    #pantalla-bienvenida-login { padding: 24px; }
+    #pantalla-bienvenida-login .bienvenida-login-fondo img { object-position: 58% center; }
+    #pantalla-bienvenida-login .bienvenida-login-fondo::after {
+        background: linear-gradient(0deg, rgba(3,13,29,.9), rgba(3,13,29,.25));
     }
+    #pantalla-bienvenida-login .bienvenida-login-contenido { margin-top: auto; }
+    #pantalla-bienvenida-login p { line-height: 1.6; }
+    #pantalla-bienvenida-login #boton-entrar-cuenta { width: 100%; }
 }
