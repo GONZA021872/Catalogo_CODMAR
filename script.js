@@ -245,8 +245,9 @@ if (campoPassword && botonMostrarPassword) {
     }
 }
 
-    const abrirRegistroDirecto =
-        new URLSearchParams(window.location.search).get("registro") === "1";
+    const parametrosAcceso = new URLSearchParams(window.location.search);
+    const abrirRegistroDirecto = parametrosAcceso.get("registro") === "1";
+    const abrirLoginDirecto = parametrosAcceso.get("login") === "1";
 
     if (modoRecuperacion) {
         mostrarFormularioNuevaPassword();
@@ -257,6 +258,10 @@ if (campoPassword && botonMostrarPassword) {
         if (pantallaRegistro) {
             pantallaRegistro.style.setProperty("display", "flex", "important");
         }
+    } else if (abrirLoginDirecto && !session) {
+        pantallaBienvenidaLogin.style.setProperty("display", "none", "important");
+        paginaInicio.style.setProperty("display", "none", "important");
+        pantallaLogin.style.setProperty("display", "flex", "important");
     } else if (session && sesionValidaParaNegocio) {
         console.log("Usuario autenticado:", session.user.id);
 
