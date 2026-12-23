@@ -6133,18 +6133,19 @@ transform: translateY(-25px);
 
 
 
-/* Pantalla independiente de bienvenida previa al formulario de acceso */
+/* CODMAR · bienvenida premium */
 #pantalla-bienvenida-login {
     position: fixed;
     inset: 0;
     z-index: 100000;
     display: none;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     overflow: hidden;
     box-sizing: border-box;
-    padding: clamp(28px, 7vw, 100px);
-    background: #071629;
+    padding: clamp(32px, 8vw, 118px);
+    background: #061426;
+    color: #fff;
     font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -6160,111 +6161,133 @@ transform: translateY(-25px);
     display: block;
     object-fit: cover;
     object-position: center;
-    transform: scale(1.015);
+    transform: scale(1.025);
 }
 #pantalla-bienvenida-login .bienvenida-login-fondo::after {
     content: "";
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(90deg, rgba(3,12,27,.94) 0%, rgba(3,15,33,.78) 38%, rgba(3,15,33,.28) 72%, rgba(3,15,33,.12) 100%),
-        linear-gradient(0deg, rgba(3,12,27,.38), transparent 45%);
+        linear-gradient(90deg, rgba(3,12,27,.97) 0%, rgba(3,12,27,.89) 27%, rgba(3,12,27,.63) 49%, rgba(3,12,27,.12) 83%, rgba(3,12,27,.08) 100%),
+        linear-gradient(0deg, rgba(2,10,22,.42), transparent 42%);
 }
 #pantalla-bienvenida-login .bienvenida-login-contenido {
     position: relative;
     z-index: 1;
-    width: min(100%, 1180px);
-    color: #fff;
-    text-align: left;
-    padding: 8px 0 8px 30px;
-    border-left: 3px solid rgba(103,183,255,.9);
-    animation: codmarBienvenidaEntrada .75s ease both;
+    width: min(100%, 760px);
+    padding: 4px 0 4px 34px;
+    border-left: 2px solid rgba(106,190,255,.9);
+    animation: codmarBienvenidaEntrada .8s cubic-bezier(.2,.75,.25,1) both;
 }
 #pantalla-bienvenida-login .bienvenida-login-marca {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 13px;
-    margin-bottom: 30px;
-    color: #f8fbff;
-    font-size: clamp(21px, 2.2vw, 29px);
+    gap: 15px;
+    margin: 0 0 46px;
+    color: #fff;
+    font-size: clamp(27px, 3vw, 39px);
     line-height: 1;
-    font-weight: 800;
-    letter-spacing: .28em;
-    text-shadow: 0 2px 18px rgba(0,0,0,.28);
+    font-weight: 850;
+    letter-spacing: .25em;
+    text-shadow: 0 3px 18px rgba(0,0,0,.25);
 }
 #pantalla-bienvenida-login .bienvenida-login-marca::after {
     content: "";
-    display: block;
-    width: 42px;
+    width: 54px;
     height: 2px;
-    background: #66b8ff;
-    border-radius: 2px;
+    display: block;
+    background: linear-gradient(90deg,#75c6ff,#2878bd);
+}
+#pantalla-bienvenida-login .bienvenida-login-etiqueta {
+    margin: 0 0 18px;
+    color: #8bcaff;
+    font-size: 11px;
+    line-height: 1.5;
+    font-weight: 750;
+    letter-spacing: .22em;
 }
 #pantalla-bienvenida-login h1 {
-    max-width: 790px;
-    margin: 0 0 22px;
+    max-width: 760px;
+    margin: 0 0 24px;
     color: #fff;
-    font-size: clamp(42px, 6.1vw, 76px);
-    line-height: 1.04;
-    font-weight: 750;
-    letter-spacing: -.048em;
+    font-size: clamp(48px, 6.2vw, 82px);
+    line-height: .99;
+    font-weight: 760;
+    letter-spacing: -.055em;
     text-wrap: balance;
-    text-shadow: 0 4px 28px rgba(0,0,0,.34);
+    text-shadow: 0 5px 30px rgba(0,0,0,.36);
+}
+#pantalla-bienvenida-login h1 span {
+    display: block;
+    color: #8bcaff;
+    font-weight: 650;
 }
 #pantalla-bienvenida-login p {
-    max-width: 650px;
+    max-width: 550px;
     margin: 0 0 38px;
-    color: #d8e8f8;
-    font-size: clamp(12px, 1.25vw, 15px);
-    line-height: 1.8;
-    font-weight: 600;
-    letter-spacing: .19em;
-    text-transform: uppercase;
+    color: rgba(235,244,255,.88);
+    font-size: clamp(11px, 1.15vw, 13px);
+    line-height: 1.9;
+    font-weight: 650;
+    letter-spacing: .17em;
 }
 #pantalla-bienvenida-login #boton-entrar-cuenta {
     display: inline-flex;
-    min-width: 230px;
-    min-height: 56px;
+    min-width: 260px;
+    min-height: 60px;
     align-items: center;
-    justify-content: center;
-    padding: 0 30px;
-    border: 1px solid rgba(177,218,255,.72);
-    border-radius: 5px;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 0 23px;
+    border: 1px solid rgba(151,207,255,.68);
+    border-radius: 4px;
     color: #fff;
-    background: linear-gradient(135deg, #1764a6, #0c3c70);
-    box-shadow: 0 10px 28px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.16);
+    background: linear-gradient(110deg,#1768aa,#0c3d70);
+    box-shadow: 0 12px 32px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.18);
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 750;
-    letter-spacing: .13em;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .14em;
     cursor: pointer;
-    transition: background .22s ease, transform .22s ease, box-shadow .22s ease;
+    transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
 }
 #pantalla-bienvenida-login #boton-entrar-cuenta:hover {
-    background: linear-gradient(135deg, #247fc7, #12518c);
-    box-shadow: 0 14px 34px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.2);
+    background: linear-gradient(110deg,#2385ce,#14558e);
+    box-shadow: 0 16px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.2);
     transform: translateY(-2px);
 }
 #pantalla-bienvenida-login #boton-entrar-cuenta:focus-visible {
-    outline: 3px solid #9bd2ff;
+    outline: 3px solid #a6d9ff;
     outline-offset: 4px;
 }
+#pantalla-bienvenida-login .bienvenida-login-flecha {
+    font-size: 23px;
+    line-height: 1;
+    font-weight: 300;
+}
+#pantalla-bienvenida-login .bienvenida-login-pie {
+    margin-top: 42px;
+    color: rgba(211,229,247,.58);
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: .2em;
+}
 @keyframes codmarBienvenidaEntrada {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translate3d(0,18px,0); }
+    to { opacity: 1; transform: translate3d(0,0,0); }
 }
 @media (max-width: 600px) {
     #pantalla-bienvenida-login {
         align-items: flex-end;
-        padding: 28px 22px 34px;
+        padding: 26px 22px 30px;
     }
     #pantalla-bienvenida-login .bienvenida-login-fondo img {
         object-position: 58% center;
     }
     #pantalla-bienvenida-login .bienvenida-login-fondo::after {
         background:
-            linear-gradient(0deg, rgba(3,12,27,.97) 0%, rgba(3,12,27,.78) 43%, rgba(3,12,27,.12) 100%),
-            linear-gradient(90deg, rgba(3,12,27,.18), transparent);
+            linear-gradient(0deg, rgba(3,12,27,.98) 0%, rgba(3,12,27,.9) 43%, rgba(3,12,27,.28) 75%, rgba(3,12,27,.1) 100%),
+            linear-gradient(90deg, rgba(3,12,27,.25), transparent);
     }
     #pantalla-bienvenida-login .bienvenida-login-contenido {
         width: 100%;
@@ -6272,23 +6295,40 @@ transform: translateY(-25px);
         padding-left: 17px;
     }
     #pantalla-bienvenida-login .bienvenida-login-marca {
-        margin-bottom: 20px;
-        font-size: 22px;
+        margin-bottom: 27px;
+        font-size: 27px;
+    }
+    #pantalla-bienvenida-login .bienvenida-login-etiqueta {
+        margin-bottom: 12px;
+        font-size: 9px;
+        letter-spacing: .16em;
     }
     #pantalla-bienvenida-login h1 {
-        max-width: 100%;
-        margin-bottom: 15px;
-        font-size: clamp(39px, 10vw, 54px);
-        line-height: 1.02;
+        margin-bottom: 16px;
+        font-size: clamp(43px, 11vw, 58px);
+        line-height: 1;
     }
     #pantalla-bienvenida-login p {
-        margin-bottom: 25px;
-        font-size: 10px;
+        margin-bottom: 24px;
+        font-size: 9px;
         line-height: 1.8;
-        letter-spacing: .14em;
+        letter-spacing: .12em;
     }
     #pantalla-bienvenida-login #boton-entrar-cuenta {
         width: 100%;
-        min-height: 54px;
+        min-height: 56px;
+    }
+    #pantalla-bienvenida-login .bienvenida-login-pie {
+        margin-top: 25px;
+        font-size: 8px;
+        line-height: 1.6;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #pantalla-bienvenida-login .bienvenida-login-contenido {
+        animation: none;
+    }
+    #pantalla-bienvenida-login #boton-entrar-cuenta {
+        transition: none;
     }
 }
