@@ -46,8 +46,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     if (botonEntrarCuenta) {
         botonEntrarCuenta.addEventListener("click", function () {
-            pantallaBienvenidaLogin.style.setProperty("display", "none", "important");
-            pantallaLogin.style.setProperty("display", "flex", "important");
+            window.location.href = "creador.html";
         });
     }
 
@@ -246,8 +245,18 @@ if (campoPassword && botonMostrarPassword) {
     }
 }
 
+    const abrirRegistroDirecto =
+        new URLSearchParams(window.location.search).get("registro") === "1";
+
     if (modoRecuperacion) {
         mostrarFormularioNuevaPassword();
+    } else if (abrirRegistroDirecto) {
+        pantallaBienvenidaLogin.style.setProperty("display", "none", "important");
+        pantallaLogin.style.setProperty("display", "none", "important");
+        paginaInicio.style.setProperty("display", "none", "important");
+        if (pantallaRegistro) {
+            pantallaRegistro.style.setProperty("display", "flex", "important");
+        }
     } else if (session && sesionValidaParaNegocio) {
         console.log("Usuario autenticado:", session.user.id);
 
