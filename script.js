@@ -106,9 +106,29 @@ if (campoPassword && botonMostrarPassword) {
 }
 
 
- // Ocultar las pantallas mientras se comprueba la sesión.
-    pantallaLogin.style.setProperty("display", "none", "important");
-    paginaInicio.style.setProperty("display", "none", "important");
+ // Si el acceso acaba de validarse, mostrar Administración desde el
+    // primer instante de la recarga. Así no queda la pantalla en blanco.
+    const entradaRapidaTrasLogin =
+        sessionStorage.getItem("codmar_entrada_rapida") === "1";
+
+    if (entradaRapidaTrasLogin) {
+        sessionStorage.removeItem("codmar_entrada_rapida");
+        pantallaLogin.style.setProperty("display", "none", "important");
+        paginaInicio.style.setProperty("display", "block", "important");
+
+        // Evitar que las franjas de Administración queden ocultas durante
+        // la recuperación de la configuración inicial.
+        document.querySelectorAll(
+            ".barra-inicio-superior, .barra-inicio-inferior"
+        ).forEach(function (franja) {
+            franja.classList.remove("cargando");
+        });
+    } else {
+        // En una visita normal, esperar a comprobar la sesión antes de
+        // decidir qué pantalla corresponde mostrar.
+        pantallaLogin.style.setProperty("display", "none", "important");
+        paginaInicio.style.setProperty("display", "none", "important");
+    }
 
     let modoRecuperacion = false;
 
@@ -349,8 +369,9 @@ if (campoPassword && botonMostrarPassword) {
                 }
 
                 if (data.session) {
-                    // Recargar para iniciar toda la configuración
-                    // con la sesión ya establecida.
+                    // La sesión ya fue validada. Indicar a la recarga que
+                    // muestre Administración inmediatamente, sin pantalla blanca.
+                    sessionStorage.setItem("codmar_entrada_rapida", "1");
                     window.location.reload();
                     return;
                 }
