@@ -775,9 +775,9 @@ if (
 
                 if (data.session) {
                     mensajeRegistro.textContent =
-                        "Cuenta creada. Entrando al sistema...";
+                        "Cuenta creada. Ahora elige el diseño de tu sitio...";
 
-                    window.location.reload();
+                    window.location.href = "creador.html?plantillas=1";
                     return;
                 }
 
