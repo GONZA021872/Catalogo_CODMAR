@@ -646,6 +646,26 @@ const formularioRegistro =
 const botonCancelarRegistro =
     document.getElementById("boton-cancelar-registro");
 
+const botonIrRegistro =
+    document.getElementById("boton-ir-registro");
+
+const botonVolverCreador =
+    document.getElementById("boton-volver-creador");
+
+if (botonIrRegistro && pantallaLogin && pantallaRegistro) {
+    botonIrRegistro.addEventListener("click", function () {
+        pantallaLogin.style.setProperty("display", "none", "important");
+        pantallaRegistro.style.setProperty("display", "flex", "important");
+        if (mensajeRegistro) mensajeRegistro.textContent = "";
+    });
+}
+
+if (botonVolverCreador) {
+    botonVolverCreador.addEventListener("click", function () {
+        window.location.href = "creador.html";
+    });
+}
+
 const botonRegistrarNegocio =
     document.getElementById("boton-registrar-negocio");
 
