@@ -778,17 +778,36 @@ if (
                     return;
                 }
 
+                // Después de crear la cuenta, el siguiente paso es iniciar sesión.
+                // Si Supabase abrió una sesión automáticamente, se cierra para solicitar
+                // el acceso explícito con el correo y la contraseña recién registrados.
                 if (data.session) {
-                    mensajeRegistro.textContent =
-                        "Cuenta creada. Ahora elige el diseño de tu sitio...";
+                    const { error: errorCerrarSesionRegistro } =
+                        await clienteSupabase.auth.signOut();
 
-                    window.location.href = "creador.html?plantillas=1";
-                    return;
+                    if (errorCerrarSesionRegistro) {
+                        console.error(
+                            "La cuenta se creó, pero no se pudo cerrar la sesión automática:",
+                            errorCerrarSesionRegistro
+                        );
+                        mensajeRegistro.textContent =
+                            "La cuenta se creó, pero no se pudo preparar el inicio de sesión. " +
+                            "Vuelve al acceso e inicia sesión con tus datos.";
+                        return;
+                    }
+
+                    mensajeLogin.textContent =
+                        "Tu cuenta se creó correctamente. Ahora inicia sesión.";
+                } else {
+                    mensajeLogin.textContent =
+                        "Tu registro fue recibido. Confirma tu correo electrónico si Supabase lo solicita y después inicia sesión.";
                 }
 
-                mensajeRegistro.textContent =
-                    "Registro recibido. Revisa tu correo para " +
-                    "confirmar la cuenta si Supabase lo solicita.";
+                pantallaRegistro.style.setProperty("display", "none", "important");
+                pantallaLogin.style.setProperty("display", "flex", "important");
+                paginaInicio.style.setProperty("display", "none", "important");
+                registroPassword.value = "";
+                registroConfirmarPassword.value = "";
 
             } catch (error) {
                 console.error(
