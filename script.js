@@ -55,7 +55,38 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
 
-    /* ================================================= */
+    
+/* OJOS PARA MOSTRAR U OCULTAR LAS DOS CONTRASEÑAS DEL REGISTRO */
+(function () {
+    const ojoCerrado = `<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4 20 20"/></svg>`;
+    const ojoAbierto = `<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+    [
+        ["registro-password", "mostrar-registro-password"],
+        ["registro-confirmar-password", "mostrar-registro-confirmar-password"]
+    ].forEach(function (ids) {
+        const campo = document.getElementById(ids[0]);
+        const boton = document.getElementById(ids[1]);
+        if (!campo || !boton) return;
+
+        function actualizar() {
+            const visible = campo.type === "text";
+            boton.innerHTML = visible ? ojoAbierto : ojoCerrado;
+            boton.setAttribute("aria-label", visible ? "Ocultar contraseña" : "Mostrar contraseña");
+            boton.title = visible ? "Ocultar contraseña" : "Mostrar contraseña";
+        }
+
+        campo.type = "password";
+        actualizar();
+        boton.addEventListener("click", function (evento) {
+            evento.preventDefault();
+            campo.type = campo.type === "password" ? "text" : "password";
+            actualizar();
+        });
+    });
+})();
+
+/* ================================================= */
 /*        MOSTRAR U OCULTAR CONTRASEÑA               */
 /* ================================================= */
 
