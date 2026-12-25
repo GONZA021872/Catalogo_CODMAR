@@ -790,6 +790,8 @@ if (
                         email: emailNuevo,
                         password: passwordNuevo,
                         options: {
+                            // Regresar a la aplicación CODMAR después de confirmar el correo.
+                            emailRedirectTo: "https://gonza021872.github.io/Catalogo_CODMAR/",
                             data: {
                                 nombre_comercial: nombreNegocio
                             }
