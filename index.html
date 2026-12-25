@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CO D MAR</title>
 
-    <link rel="stylesheet" href="style.css?v=20261225-flecha-derecha">
+    <link rel="stylesheet" href="style.css?v=20261225-ojos-registro">
 </head>
 
 <body>
@@ -327,23 +327,31 @@
                     Contraseña
                 </label>
 
-                <input
-                    type="password"
-                    id="registro-password"
-                    placeholder="Crea una contraseña"
-                    autocomplete="new-password"
-                    required>
+                <div class="contenedor-password">
+                    <input
+                        type="password"
+                        id="registro-password"
+                        placeholder="Crea una contraseña"
+                        autocomplete="new-password"
+                        required>
+                    <button type="button" class="boton-mostrar-password" id="mostrar-registro-password"
+                        aria-label="Mostrar contraseña" title="Mostrar contraseña"></button>
+                </div>
 
                 <label for="registro-confirmar-password">
                     Confirmar contraseña
                 </label>
 
-                <input
-                    type="password"
-                    id="registro-confirmar-password"
-                    placeholder="Confirma tu contraseña"
-                    autocomplete="new-password"
-                    required>
+                <div class="contenedor-password">
+                    <input
+                        type="password"
+                        id="registro-confirmar-password"
+                        placeholder="Confirma tu contraseña"
+                        autocomplete="new-password"
+                        required>
+                    <button type="button" class="boton-mostrar-password" id="mostrar-registro-confirmar-password"
+                        aria-label="Mostrar contraseña" title="Mostrar contraseña"></button>
+                </div>
 
                 <button
                     type="button"
