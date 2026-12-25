@@ -35,6 +35,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     const pantallaLogin =
         document.getElementById("pantalla-login");
 
+    // Declarar la pantalla de registro antes de evaluar los parámetros de la URL.
+    const pantallaRegistro =
+        document.getElementById("pantalla-registro");
+
     const paginaInicio =
         document.getElementById("pagina-inicio");
 
@@ -665,9 +669,6 @@ const mensajeRegistro =
 /* ========================================= */
 /*   NAVEGACIÓN ENTRE ACCESO Y REGISTRO      */
 /* ========================================= */
-
-const pantallaRegistro =
-    document.getElementById("pantalla-registro");
 
 if (
     botonMostrarRegistro &&
