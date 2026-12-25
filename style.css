@@ -6655,3 +6655,46 @@ transform: translateY(-25px);
         margin-top: 15px;
     }
 }
+
+
+/* Controles de visibilidad para las contraseñas del formulario de registro */
+#pantalla-registro .contenedor-password {
+    position: relative;
+    width: 100%;
+    margin-bottom: 16px;
+}
+#pantalla-registro .contenedor-password input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 48px !important;
+}
+.boton-mostrar-password {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #475569;
+    cursor: pointer;
+    box-shadow: none;
+}
+.boton-mostrar-password:hover {
+    background: transparent;
+    color: #172b49;
+}
+.boton-mostrar-password:focus-visible {
+    outline: 2px solid #315783;
+    outline-offset: 2px;
+}
+
