@@ -6609,3 +6609,48 @@ transform: translateY(-25px);
     background: #f1f5f9;
     border-color: #315783;
 }
+
+
+/* Flecha única y discreta para regresar al registro desde el acceso */
+#pantalla-login .login-pie-acceso {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+}
+#pantalla-login #boton-ir-registro {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #286b49;
+    cursor: pointer;
+    box-shadow: none;
+}
+#pantalla-login #boton-ir-registro:hover {
+    color: #174a32;
+    background: rgba(40,107,73,.07);
+}
+#pantalla-login #boton-ir-registro:focus-visible {
+    outline: 2px solid rgba(40,107,73,.45);
+    outline-offset: 2px;
+}
+#pantalla-login .login-pie-acceso .login-seguridad {
+    flex: 1;
+    margin: 0 !important;
+    text-align: center;
+}
+@media (max-width: 600px) {
+    #pantalla-login .login-pie-acceso {
+        margin-top: 15px;
+    }
+}
