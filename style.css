@@ -6614,8 +6614,9 @@ transform: translateY(-25px);
 /* Flecha única y discreta para regresar al registro desde el acceso */
 #pantalla-login .login-pie-acceso {
     display: flex;
+    flex-direction: row-reverse;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 12px;
     margin-top: 18px;
 }
