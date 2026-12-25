@@ -6577,3 +6577,35 @@ transform: translateY(-25px);
         backdrop-filter: blur(14px) saturate(150%) !important;
     }
 }
+
+
+/* Navegación clara desde la pantalla de inicio de sesión */
+#pantalla-login #boton-ir-registro,
+#pantalla-login #boton-volver-creador {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    box-sizing: border-box;
+    margin-top: 9px;
+    padding: 10px 12px;
+    border: 1px solid #d5dce5;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #172b49;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.25px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+#pantalla-login #boton-ir-registro {
+    border-color: #315783;
+    color: #315783;
+}
+
+#pantalla-login #boton-ir-registro:hover,
+#pantalla-login #boton-volver-creador:hover {
+    background: #f1f5f9;
+    border-color: #315783;
+}
