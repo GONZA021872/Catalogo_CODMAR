@@ -637,8 +637,8 @@ if (botonGuardarNuevaPassword) {
 /*          REGISTRO DE NUEVO NEGOCIO                */
 /* ================================================= */
 
-const botonMostrarRegistro =
-    document.getElementById("boton-mostrar-registro");
+const botonIrRegistro =
+    document.getElementById("boton-ir-registro");
 
 const formularioRegistro =
     document.getElementById("formulario-registro");
@@ -672,12 +672,12 @@ const mensajeRegistro =
 /* ========================================= */
 
 if (
-    botonMostrarRegistro &&
+    botonIrRegistro &&
     pantallaLogin &&
     pantallaRegistro &&
     mensajeRegistro
 ) {
-    botonMostrarRegistro.addEventListener("click", function () {
+    botonIrRegistro.addEventListener("click", function () {
         pantallaLogin.style.display = "none";
         pantallaRegistro.style.display = "flex";
         mensajeRegistro.textContent = "";
