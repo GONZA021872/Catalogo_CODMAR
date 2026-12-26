@@ -257,7 +257,7 @@ if (campoPassword && botonMostrarPassword) {
                     console.error("No se pudo cerrar la sesión de confirmación:", errorCerrarSesion);
                 }
             }
-            window.location.replace(esCorrecto ? CODMAR_URL + "creador.html" : CODMAR_URL + "index.html?registro=1");
+            window.location.replace(esCorrecto ? CODMAR_URL + "plantillas.html" : CODMAR_URL + "index.html?registro=1");
         });
 
         tarjeta.append(marca, titulo, mensaje, boton);
