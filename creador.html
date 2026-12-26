@@ -64,32 +64,15 @@ h1 span{color:#8bcaff}.hero-copy{font-size:clamp(16px,1.5vw,19px);line-height:1.
 </section>
 
 </main>
-<footer class="bottom-cta">
- <div><strong>Construye una presencia digital a tu manera.</strong><small>Una nueva capacidad de CODMAR, diseñada para crecer contigo.</small></div>
- <button class="btn btn-primary" id="continue" type="button">CONTINUAR <span aria-hidden="true">&nbsp;→</span></button>
-</footer>
 <script>
 (() => {
  const cards=[...document.querySelectorAll('.template')];
- const continueButton=document.getElementById('continue');
  let selected='';
  cards.forEach(card=>card.addEventListener('click',()=>{
   cards.forEach(item=>item.classList.remove('selected'));
   card.classList.add('selected');
   selected=card.dataset.template || '';
  }));
- if(continueButton){
-  continueButton.addEventListener('click',()=>{
-   if(!selected){
-    document.getElementById('plantillas').scrollIntoView({behavior:'smooth',block:'center'});
-    continueButton.textContent='ELIGE UNA PLANTILLA';
-    window.setTimeout(()=>{continueButton.innerHTML='CONTINUAR <span aria-hidden="true">&nbsp;→</span>';},1800);
-    return;
-   }
-   continueButton.textContent='PLANTILLA SELECCIONADA';
-   window.setTimeout(()=>{continueButton.innerHTML='CONTINUAR <span aria-hidden="true">&nbsp;→</span>';},1800);
-  });
- }
 })();
 </script>
 </body>
