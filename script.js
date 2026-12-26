@@ -404,8 +404,10 @@ if (campoPassword && botonMostrarPassword) {
     } else if (session && sesionValidaParaNegocio) {
         console.log("Usuario autenticado:", session.user.id);
 
-        pantallaLogin.style.setProperty("display", "none", "important");
-        paginaInicio.style.setProperty("display", "block", "important");
+        // Los usuarios autenticados continúan primero al selector de plantillas
+        // para elegir cómo comenzar su sitio; no abrir Administración al iniciar sesión.
+        window.location.replace(CODMAR_URL + "plantillas.html");
+        return;
     } else {
         console.log("No hay usuario autenticado.");
 
