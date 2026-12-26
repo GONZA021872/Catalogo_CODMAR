@@ -266,7 +266,27 @@ if (campoPassword && botonMostrarPassword) {
     }
 
     if (correoConfirmadoEnEsteRetorno) {
-        mostrarResultadoConfirmacionCorreo(true, "");
+        // Una vez validado el correo, continuar directamente a
+        // "Elige cómo quieres comenzar", sin una pantalla intermedia.
+        try {
+            const { error: errorCerrarSesionConfirmacion } =
+                await clienteSupabase.auth.signOut();
+
+            if (errorCerrarSesionConfirmacion) {
+                console.error(
+                    "No se pudo cerrar la sesión temporal de confirmación:",
+                    errorCerrarSesionConfirmacion
+                );
+            }
+        } catch (error) {
+            console.error(
+                "Error al cerrar la sesión temporal de confirmación:",
+                error
+            );
+        }
+
+        window.location.replace(CODMAR_URL + "creador.html");
+        return;
     } else if (errorConfirmacion) {
         mostrarResultadoConfirmacionCorreo(false, errorConfirmacion);
     }
