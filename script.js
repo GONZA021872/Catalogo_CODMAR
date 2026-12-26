@@ -240,7 +240,7 @@ if (campoPassword && botonMostrarPassword) {
 
         const boton = document.createElement("button");
         boton.type = "button";
-        boton.textContent = esCorrecto ? "ELEGIR CÓMO QUIERO COMENZAR" : "VOLVER A CODMAR";
+        boton.textContent = "VOLVER A CODMAR";
         boton.style.cssText = [
             "width:100%", "min-height:48px", "border:0",
             "border-radius:9px", "background:#17365d",
@@ -266,26 +266,9 @@ if (campoPassword && botonMostrarPassword) {
     }
 
     if (correoConfirmadoEnEsteRetorno) {
-        // Una vez validado el correo, continuar directamente a
-        // "Elige cómo quieres comenzar", sin una pantalla intermedia.
-        try {
-            const { error: errorCerrarSesionConfirmacion } =
-                await clienteSupabase.auth.signOut();
-
-            if (errorCerrarSesionConfirmacion) {
-                console.error(
-                    "No se pudo cerrar la sesión temporal de confirmación:",
-                    errorCerrarSesionConfirmacion
-                );
-            }
-        } catch (error) {
-            console.error(
-                "Error al cerrar la sesión temporal de confirmación:",
-                error
-            );
-        }
-
-        window.location.replace(CODMAR_URL + "creador.html");
+        // Mostrar el resultado correcto y permitir que el usuario
+        // continúe a "Elige cómo quieres comenzar" al pulsar el botón.
+        mostrarResultadoConfirmacionCorreo(true);
         return;
     } else if (errorConfirmacion) {
         mostrarResultadoConfirmacionCorreo(false, errorConfirmacion);
