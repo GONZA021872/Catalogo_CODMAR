@@ -45,18 +45,20 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
   <h1 id="titulo">Personalizar empresa</h1>
-  <p class="intro">Completa seis datos esenciales. CODMAR los utilizará para preparar la primera página de tu empresa.</p>
+  <p class="intro">Completa los datos esenciales. CODMAR los utilizará para preparar la primera página de tu empresa.</p>
  </div>
  <div class="layout">
   <section class="panel">
    <h2>Personalizar empresa</h2>
    <p class="panel-note">Información básica para presentar tu empresa de manera profesional.</p>
-   <label for="nombre">1. Nombre de la empresa</label><input id="nombre" placeholder="Ej. Polaris México" autocomplete="organization" required>
-   <label for="actividad">2. Actividad o giro empresarial</label><input id="actividad" placeholder="Ej. Soluciones y servicios empresariales">
-   <label for="descripcion">3. Descripción breve</label><textarea id="descripcion" placeholder="Describe brevemente qué hace tu empresa y qué ofrece a sus clientes."></textarea>
-   <label for="correo">4. Correo de contacto</label><input id="correo" type="email" placeholder="contacto@empresa.com" autocomplete="email">
-   <label for="telefono">5. Teléfono o WhatsApp</label><input id="telefono" type="tel" placeholder="+52 000 000 0000" autocomplete="tel">
-   <label for="logotipo">6. Logotipo de la empresa</label><input id="logotipo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+   <label for="portada">1. Elige la imagen de tu portada</label><input id="portada" type="file" accept="image/png,image/jpeg,image/webp">
+   <div class="field-help">Esta será la imagen principal que verán tus visitantes al entrar a la página.</div>
+   <label for="nombre">2. Nombre de la empresa</label><input id="nombre" placeholder="Ej. Polaris México" autocomplete="organization" required>
+   <label for="actividad">3. Actividad o giro empresarial</label><input id="actividad" placeholder="Ej. Soluciones y servicios empresariales">
+   <label for="descripcion">4. Descripción breve</label><textarea id="descripcion" placeholder="Describe brevemente qué hace tu empresa y qué ofrece a sus clientes."></textarea>
+   <label for="correo">5. Correo de contacto</label><input id="correo" type="email" placeholder="contacto@empresa.com" autocomplete="email">
+   <label for="telefono">6. Teléfono o WhatsApp</label><input id="telefono" type="tel" placeholder="+52 000 000 0000" autocomplete="tel">
+   <label for="logotipo">7. Logotipo de la empresa</label><input id="logotipo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
    <div class="field-help">Puedes agregarlo ahora o incorporarlo después. Formatos: PNG, JPG, WEBP o SVG.</div>
    <div class="actions"><button class="primary" id="descargar" type="button">DESCARGAR SITIO HTML</button><button class="secondary" id="limpiar" type="button">LIMPIAR</button></div>
    <p id="mensaje" aria-live="polite"></p>
@@ -70,12 +72,18 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
  const tipo=params.get('tipo')||'Empresa y corporativo';
  const nombres=['Empresa y corporativo','Tienda en línea','Servicios profesionales','Restaurantes y alimentos','Bienes raíces','Reservaciones y hospedaje','Educación y capacitación','Portafolios y creativos'];
  const idx=nombres.indexOf(tipo);
- const actividades=['Soluciones para tu empresa','Descubre nuestros productos','Servicios profesionales a tu alcance','Una experiencia para disfrutar','Encuentra el espacio ideal','Tu próxima estancia comienza aquí','Aprende y desarrolla nuevas habilidades','Ideas, proyectos y creatividad'];
  document.getElementById('titulo').textContent='Personalizar empresa';
- document.getElementById('pTipo').textContent=tipo.toUpperCase();
- document.getElementById('pActividad').textContent=actividades[idx<0?0:idx];
  let logoData='';
+ let portadaData='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
+ document.getElementById('portada').addEventListener('change',event=>{
+  const file=event.target.files&&event.target.files[0];
+  if(!file){portadaData='';return;}
+  if(!file.type.startsWith('image/')){event.target.value='';document.getElementById('mensaje').textContent='Selecciona una imagen válida para la portada.';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{portadaData=String(reader.result||'');};
+  reader.readAsDataURL(file);
+ });
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  const v=id=>document.getElementById(id).value.trim();
 
@@ -90,11 +98,13 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
  document.getElementById('limpiar').addEventListener('click',()=>{
   fields.forEach(id=>document.getElementById(id).value='');
   document.getElementById('logotipo').value='';logoData='';
+  document.getElementById('portada').value='';portadaData='';
   document.getElementById('mensaje').textContent='Formulario limpio.';
  });
  document.getElementById('descargar').addEventListener('click',()=>{
   if(!v('nombre')){document.getElementById('nombre').focus();document.getElementById('mensaje').textContent='Escribe el nombre de la empresa para continuar.';return;}
-  const html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'+esc(v('nombre'))+'</title><style>body{margin:0;font-family:Arial,sans-serif;color:#17263b}header{padding:22px 8%;font-weight:bold;border-bottom:1px solid #eee;display:flex;align-items:center;gap:14px}header img{max-width:58px;max-height:48px;object-fit:contain}section{padding:65px 8%;background:linear-gradient(110deg,#0b2947,#1769b4);color:white}h1{font-size:40px}p{line-height:1.7;max-width:700px}.content{padding:35px 8%}footer{padding:25px 8%;background:#f5f8fc}</style></head><body><header>'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'')+esc(v('nombre'))+'</header><section><small>'+esc(tipo.toUpperCase())+'</small><h1>'+esc(v('actividad')||'Bienvenido')+'</h1><p>'+esc(v('descripcion'))+'</p></section><div class="content"><h2>Conoce nuestra empresa</h2><p>'+esc(v('descripcion'))+'</p></div><footer>Contacto: '+esc(v('correo'))+' · '+esc(v('telefono'))+'</footer></body></html>';
+  const heroStyle=portadaData?'background-image:linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.28)),url(\''+portadaData+'\');background-size:cover;background-position:center;':'';
+  const html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'+esc(v('nombre'))+'</title><style>body{margin:0;font-family:Arial,sans-serif;color:#17263b}header{padding:22px 8%;font-weight:bold;border-bottom:1px solid #eee;display:flex;align-items:center;gap:14px}header img{max-width:58px;max-height:48px;object-fit:contain}section{padding:65px 8%;background:linear-gradient(110deg,#0b2947,#1769b4);color:white;'+heroStyle+'}h1{font-size:40px}p{line-height:1.7;max-width:700px}.content{padding:35px 8%}footer{padding:25px 8%;background:#f5f8fc}</style></head><body><header>'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'')+esc(v('nombre'))+'</header><section><small>'+esc(tipo.toUpperCase())+'</small><h1>'+esc(v('actividad')||'Bienvenido')+'</h1><p>'+esc(v('descripcion'))+'</p></section><div class="content"><h2>Conoce nuestra empresa</h2><p>'+esc(v('descripcion'))+'</p></div><footer>Contacto: '+esc(v('correo'))+' · '+esc(v('telefono'))+'</footer></body></html>';
   const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=v('nombre').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);document.getElementById('mensaje').textContent='Se preparó la descarga de tu sitio HTML.';
  });
 })();
