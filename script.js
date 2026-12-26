@@ -257,7 +257,7 @@ if (campoPassword && botonMostrarPassword) {
                     console.error("No se pudo cerrar la sesión de confirmación:", errorCerrarSesion);
                 }
             }
-            window.location.replace(esCorrecto ? CODMAR_URL + "creador.html" : CODMAR_URL + "index.html?registro=1");
+            window.location.replace(esCorrecto ? CODMAR_URL + "index.html" : CODMAR_URL + "index.html?registro=1");
         });
 
         tarjeta.append(marca, titulo, mensaje, boton);
@@ -509,7 +509,7 @@ if (campoPassword && botonMostrarPassword) {
                 const { error } = await clienteSupabase.auth.resend({
                     type: "signup",
                     email: email,
-                    options: { emailRedirectTo: CODMAR_URL + "creador.html" }
+                    options: { emailRedirectTo: CODMAR_URL + "index.html" }
                 });
 
                 if (error) {
