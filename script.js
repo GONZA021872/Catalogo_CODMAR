@@ -544,11 +544,25 @@ if (campoPassword && botonMostrarPassword) {
             botonLogin.disabled = true;
 
             try {
-                const { data, error } =
+                // Primero comprobar la contraseña exactamente como fue escrita.
+                let resultadoAcceso =
                     await clienteSupabase.auth.signInWithPassword({
                         email: email,
                         password: password
                     });
+
+                // Si el teclado agregó espacios al inicio o al final,
+                // permitir un segundo intento sin esos espacios.
+                // La contraseña guardada en Supabase nunca se modifica.
+                if (resultadoAcceso.error && password !== password.trim()) {
+                    resultadoAcceso =
+                        await clienteSupabase.auth.signInWithPassword({
+                            email: email,
+                            password: password.trim()
+                        });
+                }
+
+                const { data, error } = resultadoAcceso;
 
                 if (error) {
                     console.error(
@@ -556,8 +570,8 @@ if (campoPassword && botonMostrarPassword) {
                         error
                     );
 
-                   mensajeLogin.textContent =
-                       "Error de acceso: " + error.message;
+                    mensajeLogin.textContent =
+                        "No se pudo validar el acceso. Verifica el correo y la contraseña e inténtalo nuevamente.";
 
                     return;
                 }
