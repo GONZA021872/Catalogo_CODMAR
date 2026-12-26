@@ -67,7 +67,7 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
 
  </div>
 </main>
-<div class="gallery-backdrop" id="galeriaPortadas" role="dialog" aria-modal="true" aria-labelledby="tituloGaleria"><div class="gallery-dialog"><div class="gallery-top"><h2 id="tituloGaleria">Galería de portadas</h2><button class="gallery-close" id="cerrarGaleria" type="button">CERRAR ✕</button></div><p class="gallery-sub">Elige una imagen principal para tu página. Estas opciones son fotografías de portada, no diseños completos.</p><div class="cover-grid" id="rejillaPortadas"></div></div></div>
+<div class="gallery-backdrop" id="galeriaPortadas" role="dialog" aria-modal="true" aria-labelledby="tituloGaleria"><div class="gallery-dialog"><div class="gallery-top"><h2 id="tituloGaleria">Galería de portadas</h2><button class="gallery-close" id="cerrarGaleria" type="button">CERRAR ✕</button></div><p class="gallery-sub">Portadas de estilo ejecutivo: oficinas, salas de juntas, dirección, arquitectura corporativa y espacios administrativos. Son fotografías, no diseños completos.</p><div class="cover-grid" id="rejillaPortadas"></div></div></div>
 <script>
 (function(){
  const params=new URLSearchParams(location.search);
@@ -78,10 +78,21 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
  let logoData='';let portadaData='';let portadaUrl='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
  const galeria=document.getElementById('galeriaPortadas'),rejilla=document.getElementById('rejillaPortadas'),imagenElegida=document.getElementById('portadaSeleccionada');
- const portadas=Array.from({length:90},(_,i)=>({id:i+1,url:'https://picsum.photos/seed/codmar-cover-'+(i+1)+'/900/520'}));
+ const estilosPortada=[
+  {tema:'Oficinas corporativas',busqueda:'modern,corporate,office'},
+  {tema:'Salas de juntas',busqueda:'executive,boardroom,meeting'},
+  {tema:'Dirección ejecutiva',busqueda:'executive,office,interior'},
+  {tema:'Arquitectura empresarial',busqueda:'corporate,building,architecture'},
+  {tema:'Recepción corporativa',busqueda:'luxury,office,reception'},
+  {tema:'Equipos directivos',busqueda:'business,team,meeting'},
+  {tema:'Espacios administrativos',busqueda:'modern,workspace,office'},
+  {tema:'Corporativos de prestigio',busqueda:'luxury,corporate,interior'},
+  {tema:'Centros financieros',busqueda:'financial,district,skyscraper'}
+];
+const portadas=Array.from({length:90},(_,i)=>{const estilo=estilosPortada[Math.floor(i/10)];return{id:i+1,tema:estilo.tema,url:'https://loremflickr.com/900/520/'+estilo.busqueda+'?lock='+(7300+i)};});
  function cerrarGaleria(){galeria.classList.remove('open');}
  function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.getElementById('mensaje').textContent='Portada seleccionada. Puedes continuar con los datos de tu empresa.';}
- portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';const caption=document.createElement('span');caption.textContent='Portada '+String(item.id).padStart(2,'0');card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
+ portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
  document.getElementById('abrirGaleria').addEventListener('click',()=>galeria.classList.add('open'));document.getElementById('cargarImagen').addEventListener('click',()=>document.getElementById('portada').click());document.getElementById('cerrarGaleria').addEventListener('click',cerrarGaleria);galeria.addEventListener('click',event=>{if(event.target===galeria)cerrarGaleria();});document.addEventListener('keydown',event=>{if(event.key==='Escape')cerrarGaleria();});
  document.getElementById('portada').addEventListener('change',event=>{
   const file=event.target.files&&event.target.files[0];
