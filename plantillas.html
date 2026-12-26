@@ -50,14 +50,9 @@ footer strong{display:block;color:var(--navy);font-size:17px}footer small{displa
  </div>
  <p id="status" aria-live="polite"></p>
 </main>
-<footer>
- <div><strong>Construye una presencia digital a tu manera.</strong><small>Una nueva capacidad de CODMAR, diseñada para crecer contigo.</small></div>
- <button class="primary" id="continue" type="button">CONTINUAR →</button>
-</footer>
 <script>
 (() => {
  const cards=[...document.querySelectorAll('.template')];
- const button=document.getElementById('continue');
  const status=document.getElementById('status');
  let selected='';
  cards.forEach(card=>card.addEventListener('click',()=>{
@@ -66,10 +61,6 @@ footer strong{display:block;color:var(--navy);font-size:17px}footer small{displa
   selected=card.dataset.template||'';
   status.textContent='Seleccionaste: '+selected;
  }));
- button.addEventListener('click',()=>{
-  if(!selected){status.textContent='Primero selecciona una opción para continuar.';return;}
-  status.textContent='Has seleccionado: '+selected+'. El siguiente paso se habilitará al completar el flujo del creador.';
- });
 })();
 </script>
 </body>
