@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071a33">
-<title>CODMAR | Editor de sitio</title>
+<title>Polaris México | Constructor de página</title>
 <style>
 :root{--navy:#071a33;--navy2:#102d4d;--blue:#2679c9;--ink:#17263b;--muted:#718096;--line:#e5ebf2}
 *{box-sizing:border-box}
@@ -39,30 +39,59 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
 #mensaje{font-size:12px;color:#2679c9;min-height:18px;margin-top:12px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}header{padding:0 18px}main{padding:30px 14px 42px}}
 @media(max-width:480px){.panel{padding:19px}.site-head{align-items:flex-start;flex-direction:column}.hero{padding:42px 7%}.service-list{grid-template-columns:1fr}.preview-shell{padding:9px}}
+
+.layout{grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:20px}
+#vistaPolaris{display:none;background:#fff;border:1px solid #dce5ee;border-radius:16px;overflow:hidden;box-shadow:0 22px 65px #020b1840;min-width:0}
+.polaris-mode{background:#eef2f6}
+.polaris-mode header{background:#071a33}
+.polaris-mode header a,.polaris-mode .heading{display:none}
+.polaris-mode main{max-width:1500px;padding-top:18px}
+.polaris-mode #vistaPolaris{display:block}
+.polaris-mode .panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.polaris-top{padding:20px 6%;display:flex;align-items:center;gap:14px;border-bottom:1px solid #e7edf3}
+.polaris-top img{width:54px;height:54px;object-fit:contain;display:none}
+.polaris-top strong{font-size:19px;letter-spacing:.04em;color:#102d4d}
+.polaris-hero{min-height:310px;padding:60px 8%;display:flex;flex-direction:column;justify-content:center;color:white;background:linear-gradient(110deg,#0b2947,#1769b4);background-position:center;background-size:cover}
+.polaris-hero small{font-size:11px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}
+.polaris-hero h2{font-size:clamp(30px,4vw,52px);line-height:1.08;margin:14px 0}
+.polaris-hero p{font-size:15px;line-height:1.7;max-width:680px}
+.polaris-section{padding:34px 8%;color:#23364b}
+.polaris-section h3{font-size:22px;color:#102d4d;margin:0 0 12px}
+.polaris-contact{padding:25px 8%;background:#f2f5f8;line-height:1.9;color:#34465d;font-size:13px}
+.polaris-contact strong{display:block;color:#102d4d;margin-bottom:7px}
+@media(max-width:900px){.layout,.polaris-mode .layout{grid-template-columns:1fr}.polaris-mode .panel{position:relative;top:auto;max-height:none;order:2}#vistaPolaris{order:1}.polaris-mode main{padding:12px 10px 28px}}
+
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="brand-mark">C</span> CODMAR</div><a href="plantillas.html">← VOLVER A PLANTILLAS</a></header>
+<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO</div><a href="plantillas.html">← VOLVER</a></header>
 <main>
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
   <h1 id="titulo">Personalizar empresa</h1>
-  <p class="intro">Completa los datos esenciales. CODMAR los utilizará para preparar la primera página de tu empresa.</p>
+  <p class="intro">Elige una portada y comienza a construir la página de Polaris México.</p>
  </div>
  <div class="layout">
   <section class="panel">
-   <h2>Personalizar empresa</h2>
-   <p class="panel-note">Información básica para presentar tu empresa de manera profesional.</p>
+   <h2>Editar página de Polaris México</h2>
+   <p class="panel-note">Completa los seis apartados. Los cambios aparecerán directamente en la página.</p>
    <label>1. Elige la imagen de tu portada</label><div class="cover-picker"><button class="cover-choice" id="abrirGaleria" type="button">ELIGE UNA PORTADA</button><button class="cover-upload" id="cargarImagen" type="button">CARGAR IMAGEN</button><input id="portada" type="file" accept="image/*" hidden></div><img id="portadaSeleccionada" class="cover-selected" alt="Vista previa de la portada elegida"><div class="field-help">Explora imágenes ejecutivas distintas y selecciona la que aparecerá como portada de tu página.</div>
-   <label for="nombre">2. Nombre de la empresa</label><input id="nombre" placeholder="Ej. Polaris México" autocomplete="organization" required>
-   <label for="actividad">3. Actividad o giro empresarial</label><input id="actividad" placeholder="Ej. Soluciones y servicios empresariales">
-   <label for="descripcion">4. Descripción breve</label><textarea id="descripcion" placeholder="Describe brevemente qué hace tu empresa y qué ofrece a sus clientes."></textarea>
-   <label for="correo">5. Correo de contacto</label><input id="correo" type="email" placeholder="contacto@empresa.com" autocomplete="email">
-   <label for="telefono">6. Teléfono o WhatsApp</label><input id="telefono" type="tel" placeholder="+52 000 000 0000" autocomplete="tel">
-   <label for="logotipo">7. Logotipo de la empresa</label><input id="logotipo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+   <label for="nombre">1. Nombre de la empresa</label><input id="nombre" value="Polaris México" placeholder="Polaris México" autocomplete="organization" required>
+   <label for="actividad">2. Actividad o giro empresarial</label><input id="actividad" placeholder="Ej. Soluciones y servicios empresariales">
+   <label for="descripcion">3. Descripción breve</label><textarea id="descripcion" placeholder="Describe brevemente qué hace tu empresa y qué ofrece a sus clientes."></textarea>
+   <label for="correo">4. Correo de contacto</label><input id="correo" type="email" placeholder="contacto@empresa.com" autocomplete="email">
+   <label for="telefono">5. Teléfono o WhatsApp</label><input id="telefono" type="tel" placeholder="+52 000 000 0000" autocomplete="tel">
+   <label for="logotipo">6. Logotipo de la empresa</label><input id="logotipo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
    <div class="field-help">Puedes agregarlo ahora o incorporarlo después. Formatos: PNG, JPG, WEBP o SVG.</div>
    <div class="actions"><button class="primary" id="descargar" type="button">DESCARGAR SITIO HTML</button><button class="secondary" id="limpiar" type="button">LIMPIAR</button></div>
    <p id="mensaje" aria-live="polite"></p>
+  </section>
+
+  <section id="vistaPolaris" aria-label="Vista previa de Polaris México">
+   <div class="polaris-top"><img id="vistaLogo" alt="Logotipo de Polaris México"><strong id="vistaNombre">POLARIS MÉXICO</strong></div>
+   <div class="polaris-hero" id="vistaHero"><small id="vistaActividad">PRESENTACIÓN EMPRESARIAL</small><h2 id="vistaTitulo">Polaris México</h2><p id="vistaDescripcion">Aquí aparecerá la descripción de la empresa conforme completes la información.</p></div>
+   <section class="polaris-section"><h3>Quiénes somos</h3><p id="vistaTexto">La información institucional se mostrará aquí.</p></section>
+   <div class="polaris-contact"><strong>Contacto</strong><div id="vistaCorreo">Correo: pendiente de agregar</div><div id="vistaTelefono">Teléfono: pendiente de agregar</div></div>
   </section>
 
  </div>
@@ -74,7 +103,7 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
  const tipo=params.get('tipo')||'Empresa y corporativo';
  const nombres=['Empresa y corporativo','Tienda en línea','Servicios profesionales','Restaurantes y alimentos','Bienes raíces','Reservaciones y hospedaje','Educación y capacitación','Portafolios y creativos'];
  const idx=nombres.indexOf(tipo);
- document.getElementById('titulo').textContent='Personalizar empresa';
+ document.getElementById('titulo').textContent='Construye la página de Polaris México';
  let logoData='';let portadaData='';let portadaUrl='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
  const galeria=document.getElementById('galeriaPortadas'),rejilla=document.getElementById('rejillaPortadas'),imagenElegida=document.getElementById('portadaSeleccionada');
@@ -100,7 +129,7 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
   {id:19,tema:'Lounge corporativo',photo:'1774953037913-af0cf688491a'},
   {id:20,tema:'Equipo directivo',photo:'1758518727707-b023e285b709'}
 ].map(item=>({...item,url:'https://images.unsplash.com/photo-'+item.photo+'?auto=format&fit=crop&w=900&q=80'}));function cerrarGaleria(){galeria.classList.remove('open');}
- function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.getElementById('mensaje').textContent='Portada seleccionada. Puedes continuar con los datos de tu empresa.';}
+ function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.body.classList.add('polaris-mode');actualizarVista();document.getElementById('mensaje').textContent='Portada elegida. Ya puedes construir la página de Polaris México.';}
  portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';img.addEventListener('error',()=>card.remove(),{once:true});const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
  document.getElementById('abrirGaleria').addEventListener('click',()=>galeria.classList.add('open'));document.getElementById('cargarImagen').addEventListener('click',()=>document.getElementById('portada').click());document.getElementById('cerrarGaleria').addEventListener('click',cerrarGaleria);galeria.addEventListener('click',event=>{if(event.target===galeria)cerrarGaleria();});document.addEventListener('keydown',event=>{if(event.key==='Escape')cerrarGaleria();});
  document.getElementById('portada').addEventListener('change',event=>{
@@ -108,25 +137,46 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
   if(!file){return;}
   if(!file.type.startsWith('image/')){event.target.value='';document.getElementById('mensaje').textContent='Selecciona una imagen válida para la portada.';return;}
   const reader=new FileReader();
-  reader.onload=()=>{portadaData=String(reader.result||'');portadaUrl='';imagenElegida.src=portadaData;imagenElegida.style.display='block';document.getElementById('mensaje').textContent='Tu imagen se usará como portada.';};
+  reader.onload=()=>{portadaData=String(reader.result||'');portadaUrl='';imagenElegida.src=portadaData;imagenElegida.style.display='block';document.body.classList.add('polaris-mode');actualizarVista();document.getElementById('mensaje').textContent='Tu imagen se usará como portada.';};
   reader.readAsDataURL(file);
  });
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- const v=id=>document.getElementById(id).value.trim();
+ 
+const v=id=>document.getElementById(id).value.trim();
+const clavePolaris='polaris_mexico_pagina_v1';
+function actualizarVista(){
+ const nombre=v('nombre')||'Polaris México';
+ const actividad=v('actividad')||'Presentación empresarial';
+ const descripcion=v('descripcion')||'Aquí aparecerá la descripción de la empresa conforme completes la información.';
+ document.getElementById('vistaNombre').textContent=nombre.toUpperCase();
+ document.getElementById('vistaTitulo').textContent=nombre;
+ document.getElementById('vistaActividad').textContent=actividad;
+ document.getElementById('vistaDescripcion').textContent=descripcion;
+ document.getElementById('vistaTexto').textContent=descripcion;
+ document.getElementById('vistaCorreo').textContent=v('correo')?'Correo: '+v('correo'):'Correo: pendiente de agregar';
+ document.getElementById('vistaTelefono').textContent=v('telefono')?'Teléfono: '+v('telefono'):'Teléfono: pendiente de agregar';
+ const imagen=portadaData||portadaUrl;
+ document.getElementById('vistaHero').style.backgroundImage=imagen?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagen+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
+ const logo=document.getElementById('vistaLogo');
+ if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
+ try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
+}
+fields.forEach(id=>document.getElementById(id).addEventListener('input',actualizarVista));
+
 
  document.getElementById('logotipo').addEventListener('change',event=>{
   const file=event.target.files&&event.target.files[0];
   if(!file){logoData='';return;}
   if(!file.type.startsWith('image/')){event.target.value='';document.getElementById('mensaje').textContent='Selecciona un archivo de imagen válido.';return;}
   const reader=new FileReader();
-  reader.onload=()=>{logoData=String(reader.result||'');};
+  reader.onload=()=>{logoData=String(reader.result||'');actualizarVista();};
   reader.readAsDataURL(file);
  });
  document.getElementById('limpiar').addEventListener('click',()=>{
   fields.forEach(id=>document.getElementById(id).value='');
   document.getElementById('logotipo').value='';logoData='';
   document.getElementById('portada').value='';portadaData='';portadaUrl='';imagenElegida.removeAttribute('src');imagenElegida.style.display='none';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));
-  document.getElementById('mensaje').textContent='Formulario limpio.';
+  try{localStorage.removeItem(clavePolaris);}catch(e){}actualizarVista();document.getElementById('mensaje').textContent='Formulario limpio.';
  });
  document.getElementById('descargar').addEventListener('click',()=>{
   if(!v('nombre')){document.getElementById('nombre').focus();document.getElementById('mensaje').textContent='Escribe el nombre de la empresa para continuar.';return;}
@@ -135,6 +185,16 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
   const html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'+esc(v('nombre'))+'</title><style>body{margin:0;font-family:Arial,sans-serif;color:#17263b}header{padding:22px 8%;font-weight:bold;border-bottom:1px solid #eee;display:flex;align-items:center;gap:14px}header img{max-width:58px;max-height:48px;object-fit:contain}section{padding:65px 8%;background:linear-gradient(110deg,#0b2947,#1769b4);color:white;'+heroStyle+'}h1{font-size:40px}p{line-height:1.7;max-width:700px}.content{padding:35px 8%}footer{padding:25px 8%;background:#f5f8fc}</style></head><body><header>'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'')+esc(v('nombre'))+'</header><section><small>'+esc(tipo.toUpperCase())+'</small><h1>'+esc(v('actividad')||'Bienvenido')+'</h1><p>'+esc(v('descripcion'))+'</p></section><div class="content"><h2>Conoce nuestra empresa</h2><p>'+esc(v('descripcion'))+'</p></div><footer>Contacto: '+esc(v('correo'))+' · '+esc(v('telefono'))+'</footer></body></html>';
   const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=v('nombre').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);document.getElementById('mensaje').textContent='Se preparó la descarga de tu sitio HTML.';
  });
+
+try{
+ const saved=JSON.parse(localStorage.getItem(clavePolaris)||'null');
+ if(saved){
+  fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
+  portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';
+  if(portadaData||portadaUrl){imagenElegida.src=portadaData||portadaUrl;imagenElegida.style.display='block';document.body.classList.add('polaris-mode');}
+  actualizarVista();
+ }
+}catch(e){console.warn('No se pudo recuperar la configuración de Polaris México.',e);}
 })();
 </script>
 </body>
