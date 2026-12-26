@@ -484,6 +484,52 @@ if (campoPassword && botonMostrarPassword) {
     const mensajeLogin =
         document.getElementById("mensaje-login");
 
+    // Reenviar la confirmación sin crear otra cuenta ni solicitar la contraseña.
+    const botonReenviarConfirmacion = document.getElementById("boton-reenviar-confirmacion");
+
+    if (botonReenviarConfirmacion && loginEmail && mensajeLogin) {
+        botonReenviarConfirmacion.addEventListener("click", async function () {
+            const email = loginEmail.value.trim();
+
+            mensajeLogin.textContent = "";
+
+            if (!email || !loginEmail.checkValidity()) {
+                mensajeLogin.textContent = "Escribe primero el correo electrónico con el que te registraste.";
+                loginEmail.focus();
+                return;
+            }
+
+            botonReenviarConfirmacion.disabled = true;
+            botonReenviarConfirmacion.textContent = "ENVIANDO...";
+
+            try {
+                const { error } = await clienteSupabase.auth.resend({
+                    type: "signup",
+                    email: email,
+                    options: { emailRedirectTo: CODMAR_URL }
+                });
+
+                if (error) {
+                    console.error("No se pudo reenviar la confirmación:", error);
+                    mensajeLogin.textContent =
+                        error.message.toLowerCase().includes("rate limit")
+                            ? "Espera un minuto antes de solicitar otro correo de confirmación."
+                            : "No se pudo reenviar el correo. Verifica la dirección e inténtalo más tarde.";
+                    return;
+                }
+
+                mensajeLogin.textContent =
+                    "Solicitud enviada. Revisa la bandeja de entrada y el correo no deseado. Si solicitas otro, utiliza siempre el mensaje más reciente.";
+            } catch (error) {
+                console.error("Error inesperado al reenviar la confirmación:", error);
+                mensajeLogin.textContent = "Ocurrió un error al reenviar el correo. Inténtalo más tarde.";
+            } finally {
+                botonReenviarConfirmacion.disabled = false;
+                botonReenviarConfirmacion.textContent = "REENVIAR CORREO DE CONFIRMACIÓN";
+            }
+        });
+    }
+
     if (botonLogin) {
         botonLogin.addEventListener("click", async function () {
 
