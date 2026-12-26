@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071a33">
-<title>CODMAR | Elige cómo comenzar</title>
+<title>CODMAR | Elige el diseño de tu página</title>
 <style>
 :root{--navy:#071a33;--blue:#2679c9;--ink:#17263b;--muted:#718096;--line:#e5ebf2;--bg:#f5f8fc}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -27,6 +27,21 @@ footer strong{display:block;color:var(--navy);font-size:17px}footer small{displa
 #status{font-size:12px;color:var(--blue);font-weight:700;min-height:18px;margin-top:16px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.topbar{height:64px}.top-note{display:none}main{padding-top:42px;padding-bottom:45px}.grid{grid-template-columns:1fr}.art{height:180px}footer{align-items:stretch;flex-direction:column}footer .primary{width:100%}}
+
+/* CODMAR · Selector de plantillas con ventanas de cristal */
+:root{--navy:#10243d;--blue:#b9d8f4;--ink:#f7fbff;--muted:#e0e9f2;--line:rgba(255,255,255,.30)}
+body{min-height:100vh;color:#f7fbff;background:linear-gradient(125deg,rgba(5,18,35,.84),rgba(11,38,61,.64) 52%,rgba(8,22,39,.78)),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2200&q=90") center/cover fixed}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(10,27,46,.42);border-bottom:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%)}
+.brand{color:#fff}.brand-mark{background:linear-gradient(145deg,#dceeff,#6b9fc9);color:#102b49;box-shadow:0 5px 18px #0003}.top-note{color:#d8e8f7}
+.btn{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}.btn:hover{background:rgba(255,255,255,.22)}
+main{max-width:1320px;padding-top:54px}.kicker{color:#c4e2ff;letter-spacing:.22em}h1{color:#fff;text-shadow:0 4px 24px #0005}.sub{max-width:720px;color:#e0eaf4;font-size:15px;margin-bottom:34px}
+.grid{gap:22px}.template{background:rgba(235,245,255,.15);border:1px solid rgba(255,255,255,.34);border-radius:17px;color:#fff;box-shadow:0 16px 38px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.25);-webkit-backdrop-filter:blur(17px) saturate(140%);backdrop-filter:blur(17px) saturate(140%)}
+.template:hover,.template.selected{transform:translateY(-5px);border-color:rgba(255,255,255,.78);background:rgba(240,248,255,.23);box-shadow:0 22px 48px rgba(0,0,0,.30),0 0 0 1px rgba(255,255,255,.20)}
+.art{height:205px;background:rgba(255,255,255,.08)}.art::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(5,19,35,.38));pointer-events:none}.art img{filter:saturate(.88)}
+.tag{z-index:1;background:rgba(245,250,255,.86);color:#17324e;border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:7px 11px}
+.info{padding:19px 19px 21px}.info strong{color:#fff;font-size:16px}.info span{color:#e0eaf4;line-height:1.5}.arrow{color:#d7ebff;font-size:23px}#status{color:#e5f3ff}
+@media(max-width:560px){body{background-attachment:scroll}.topbar{background:rgba(8,25,43,.72)}main{padding-top:36px}.art{height:190px}.template{border-radius:15px}.info{padding:16px}}
+
 </style>
 </head>
 <body>
@@ -35,9 +50,9 @@ footer strong{display:block;color:var(--navy);font-size:17px}footer small{displa
  <div style="display:flex;align-items:center;gap:18px"><div class="top-note">CREADOR DE SITIOS</div><a class="btn" href="creador.html">← VOLVER</a></div>
 </header>
 <main>
- <div class="kicker">PUNTO DE PARTIDA</div>
- <h1>Elige cómo quieres comenzar</h1>
- <p class="sub">Selecciona una propuesta visual. Después podrás adaptar los textos, colores, imágenes y secciones a tu negocio.</p>
+ <div class="kicker">PASO 1 · DISEÑO DE TU PÁGINA</div>
+ <h1>Elige el diseño de tu página</h1>
+ <p class="sub">Selecciona la apariencia que mejor represente a tu empresa. Después podrás incorporar tu logotipo, bienvenida, menú y contenido.</p>
  <div class="grid">
   <button class="template" type="button" data-template="Empresa y corporativo"><div class="art"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=85" alt="Oficina moderna y profesional"><span class="tag">CORPORATIVO</span></div><div class="info"><div><strong>Empresa y corporativo</strong><br><span>Presentación institucional y empresarial</span></div><b class="arrow">→</b></div></button>
   <button class="template" type="button" data-template="Tienda en línea"><div class="art"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=85" alt="Interior de tienda contemporánea"><span class="tag">COMERCIO</span></div><div class="info"><div><strong>Tienda en línea</strong><br><span>Crea una tienda nueva con CODMAR</span></div><b class="arrow">→</b></div></button>
