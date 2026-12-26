@@ -56,10 +56,10 @@ footer strong{display:block;color:var(--navy);font-size:17px}footer small{displa
  const status=document.getElementById('status');
  let selected='';
  cards.forEach(card=>card.addEventListener('click',()=>{
-  cards.forEach(item=>item.classList.remove('selected'));
-  card.classList.add('selected');
   selected=card.dataset.template||'';
-  status.textContent='Seleccionaste: '+selected;
+  if(!selected) return;
+  status.textContent='Abriendo editor: '+selected;
+  window.location.href='editor-sitio.html?tipo='+encodeURIComponent(selected);
  }));
 })();
 </script>
