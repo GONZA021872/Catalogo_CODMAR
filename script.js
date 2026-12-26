@@ -257,7 +257,7 @@ if (campoPassword && botonMostrarPassword) {
                     console.error("No se pudo cerrar la sesión de confirmación:", errorCerrarSesion);
                 }
             }
-            window.location.replace(esCorrecto ? CODMAR_URL + "creador.html" : CODMAR_URL);
+            window.location.replace(esCorrecto ? CODMAR_URL + "creador.html" : CODMAR_URL + "index.html?registro=1");
         });
 
         tarjeta.append(marca, titulo, mensaje, boton);
@@ -526,7 +526,7 @@ if (campoPassword && botonMostrarPassword) {
                 const { error } = await clienteSupabase.auth.resend({
                     type: "signup",
                     email: email,
-                    options: { emailRedirectTo: CODMAR_URL }
+                    options: { emailRedirectTo: CODMAR_URL + "creador.html" }
                 });
 
                 if (error) {
@@ -959,7 +959,7 @@ if (
                         password: passwordNuevo,
                         options: {
                             // Regresar a la aplicación CODMAR después de confirmar el correo.
-                            emailRedirectTo: CODMAR_URL,
+                            emailRedirectTo: CODMAR_URL + "creador.html",
                             data: {
                                 nombre_comercial: nombreNegocio
                             }
