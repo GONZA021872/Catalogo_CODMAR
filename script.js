@@ -8,6 +8,10 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
     "sb_publishable_tfOFSgp4Rq8Q6WKSWhstaA_VsdxHk9D";
 
+// URL canónica del sitio publicado como proyecto de GitHub Pages.
+const CODMAR_URL =
+    new URL("/Catalogo_CODMAR/", window.location.origin).toString();
+
 const clienteSupabase =
     window.supabase.createClient(
         SUPABASE_URL,
@@ -167,6 +171,104 @@ if (campoPassword && botonMostrarPassword) {
 
     if (errorSesion) {
         console.error("Error al obtener la sesión:", errorSesion);
+    }
+
+    // Supabase devuelve al usuario aquí después de validar el enlace de registro.
+    // El tipo puede llegar en la consulta o en el fragmento de la URL.
+    const parametrosConfirmacion = new URLSearchParams(window.location.search);
+    const fragmentoConfirmacion = new URLSearchParams(
+        window.location.hash.startsWith("#")
+            ? window.location.hash.slice(1)
+            : window.location.hash
+    );
+    const tipoConfirmacion =
+        parametrosConfirmacion.get("type") ||
+        fragmentoConfirmacion.get("type");
+    const codigoConfirmacion = parametrosConfirmacion.get("code");
+    const errorConfirmacion =
+        parametrosConfirmacion.get("error_description") ||
+        fragmentoConfirmacion.get("error_description") ||
+        parametrosConfirmacion.get("error");
+
+    const correoConfirmadoEnEsteRetorno =
+        !errorConfirmacion && (
+            tipoConfirmacion === "signup" ||
+            (Boolean(codigoConfirmacion) &&
+                Boolean(session?.user?.email_confirmed_at))
+        );
+
+    function mostrarResultadoConfirmacionCorreo(esCorrecto, detalleError) {
+        const anterior = document.getElementById("resultado-confirmacion-codmar");
+        if (anterior) anterior.remove();
+
+        const panel = document.createElement("main");
+        panel.id = "resultado-confirmacion-codmar";
+        panel.setAttribute("role", "status");
+        panel.setAttribute("aria-live", "polite");
+        panel.style.cssText = [
+            "position:fixed", "inset:0", "z-index:99999",
+            "display:flex", "align-items:center", "justify-content:center",
+            "padding:24px", "box-sizing:border-box",
+            "background:#f3f6fa", "font-family:Arial,sans-serif"
+        ].join(";");
+
+        const tarjeta = document.createElement("section");
+        tarjeta.style.cssText = [
+            "width:min(100%,460px)", "padding:36px 28px",
+            "box-sizing:border-box", "background:#fff",
+            "border-radius:18px", "box-shadow:0 12px 40px rgba(15,35,65,.14)",
+            "text-align:center", "color:#172b4d"
+        ].join(";");
+
+        const marca = document.createElement("div");
+        marca.textContent = "CODMAR";
+        marca.style.cssText = "font-size:22px;font-weight:800;letter-spacing:3px;color:#17365d;margin-bottom:24px";
+
+        const titulo = document.createElement("h1");
+        titulo.textContent = esCorrecto
+            ? "¡Correo confirmado!"
+            : "No se pudo confirmar el correo";
+        titulo.style.cssText = "font-size:25px;line-height:1.25;margin:0 0 14px";
+
+        const mensaje = document.createElement("p");
+        mensaje.textContent = esCorrecto
+            ? "Tu dirección de correo electrónico fue verificada correctamente. Ya puedes continuar a CODMAR."
+            : (detalleError
+                ? "El enlace no pudo validarse o ya venció. Solicita un nuevo correo de confirmación e inténtalo otra vez."
+                : "No pudimos validar el enlace. Solicita un nuevo correo de confirmación.");
+        mensaje.style.cssText = "font-size:16px;line-height:1.6;color:#526176;margin:0 0 26px";
+
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.textContent = esCorrecto ? "IR A INICIAR SESIÓN" : "VOLVER A CODMAR";
+        boton.style.cssText = [
+            "width:100%", "min-height:48px", "border:0",
+            "border-radius:9px", "background:#17365d",
+            "color:#fff", "font-size:14px", "font-weight:700",
+            "letter-spacing:.4px", "cursor:pointer"
+        ].join(";");
+
+        boton.addEventListener("click", async function () {
+            boton.disabled = true;
+            if (esCorrecto) {
+                const { error: errorCerrarSesion } =
+                    await clienteSupabase.auth.signOut();
+                if (errorCerrarSesion) {
+                    console.error("No se pudo cerrar la sesión de confirmación:", errorCerrarSesion);
+                }
+            }
+            window.location.replace(CODMAR_URL + (esCorrecto ? "?login=1" : ""));
+        });
+
+        tarjeta.append(marca, titulo, mensaje, boton);
+        panel.appendChild(tarjeta);
+        document.body.appendChild(panel);
+    }
+
+    if (correoConfirmadoEnEsteRetorno) {
+        mostrarResultadoConfirmacionCorreo(true, "");
+    } else if (errorConfirmacion) {
+        mostrarResultadoConfirmacionCorreo(false, errorConfirmacion);
     }
 
     const parametrosAcceso = new URLSearchParams(window.location.search);
@@ -791,7 +893,7 @@ if (
                         password: passwordNuevo,
                         options: {
                             // Regresar a la aplicación CODMAR después de confirmar el correo.
-                            emailRedirectTo: "https://gonza021872.github.io/Catalogo_CODMAR/",
+                            emailRedirectTo: CODMAR_URL,
                             data: {
                                 nombre_comercial: nombreNegocio
                             }
