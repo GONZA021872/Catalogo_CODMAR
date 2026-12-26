@@ -257,7 +257,7 @@ if (campoPassword && botonMostrarPassword) {
                     console.error("No se pudo cerrar la sesión de confirmación:", errorCerrarSesion);
                 }
             }
-            window.location.replace(esCorrecto ? CODMAR_URL + "index.html" : CODMAR_URL + "index.html?registro=1");
+            window.location.replace(esCorrecto ? CODMAR_URL + "creador.html" : CODMAR_URL + "index.html?registro=1");
         });
 
         tarjeta.append(marca, titulo, mensaje, boton);
@@ -942,7 +942,7 @@ if (
                         password: passwordNuevo,
                         options: {
                             // Regresar a la aplicación CODMAR después de confirmar el correo.
-                            emailRedirectTo: CODMAR_URL + "creador.html",
+                            emailRedirectTo: CODMAR_URL + "index.html",
                             data: {
                                 nombre_comercial: nombreNegocio
                             }
