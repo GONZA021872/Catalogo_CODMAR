@@ -508,7 +508,7 @@ if (campoPassword && botonMostrarPassword) {
                 const { error } = await clienteSupabase.auth.resend({
                     type: "signup",
                     email: email,
-                    options: { emailRedirectTo: CODMAR_URL + "index.html" }
+                    options: { emailRedirectTo: CODMAR_URL + "plantillas.html" }
                 });
 
                 if (error) {
@@ -941,7 +941,7 @@ if (
                         password: passwordNuevo,
                         options: {
                             // Regresar a la aplicación CODMAR después de confirmar el correo.
-                            emailRedirectTo: CODMAR_URL + "index.html",
+                            emailRedirectTo: CODMAR_URL + "plantillas.html",
                             data: {
                                 nombre_comercial: nombreNegocio
                             }
