@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071a33">
+<title>CODMAR | Editor de sitio</title>
+<style>
+:root{--navy:#071a33;--blue:#2679c9;--ink:#17263b;--muted:#718096;--line:#e5ebf2;--bg:#f5f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif}
+header{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;gap:14px}
+.brand{font-weight:900;letter-spacing:.16em;color:var(--navy)}header a{color:var(--blue);font-size:13px;text-decoration:none;font-weight:700}
+main{max-width:1200px;margin:auto;padding:34px 22px 60px}h1{margin:0;color:var(--navy);font-size:clamp(27px,4vw,38px)}.intro{color:var(--muted);margin:8px 0 26px;line-height:1.5}
+.layout{display:grid;grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:24px;align-items:start}
+.panel,.preview-shell{background:#fff;border:1px solid var(--line);border-radius:13px;padding:22px;box-shadow:0 6px 22px #0d2b5008}
+.panel h2{font-size:17px;color:var(--navy);margin:0 0 18px}
+label{display:block;font-size:12px;font-weight:750;margin:14px 0 6px;color:#34465d}
+input,textarea{width:100%;border:1px solid #d8e1eb;border-radius:7px;padding:11px 12px;font:14px inherit;color:var(--ink);background:#fff}
+textarea{min-height:82px;resize:vertical}input:focus,textarea:focus{outline:2px solid #9bcaf0;border-color:var(--blue)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+button{border:0;border-radius:7px;padding:12px 16px;font-weight:750;cursor:pointer}
+.primary{background:linear-gradient(110deg,#36a0f0,#1769b4);color:#fff}.secondary{background:#edf3f9;color:#17365d}
+.preview-shell{padding:12px}.preview-label{font-size:11px;font-weight:800;letter-spacing:.12em;color:#64748b;padding:7px 9px 13px}
+#preview{min-height:540px;border:1px solid #e4eaf0;border-radius:8px;overflow:hidden;background:#fff}
+.site-head{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf1f5;gap:15px}.site-logo{font-size:18px;font-weight:900;letter-spacing:.08em;color:var(--navy)}.site-nav{font-size:11px;color:#718096}
+.hero{padding:64px 8%;background:linear-gradient(110deg,#0b2947,#1769b4);color:#fff}.hero small{letter-spacing:.16em;font-weight:800;opacity:.8}.hero h2{font-size:clamp(26px,4vw,42px);line-height:1.1;margin:14px 0}.hero p{line-height:1.65;max-width:620px;opacity:.9}
+.site-content{padding:35px 8%}.site-content h3{color:var(--navy);font-size:21px}.service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.service{padding:16px;border:1px solid #e5ebf2;border-radius:8px;font-size:13px}.contact{padding:22px 8%;background:#f5f8fc;font-size:13px;line-height:1.8}
+#mensaje{font-size:12px;color:#2679c9;min-height:18px;margin-top:12px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.panel{order:1}.preview-shell{order:2}header{padding:0 18px}main{padding:26px 14px 40px}}
+@media(max-width:480px){.panel{padding:17px}.site-head{align-items:flex-start;flex-direction:column}.hero{padding:42px 7%}.service-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">CODMAR</div><a href="plantillas.html">← VOLVER A PLANTILLAS</a></header>
+<main>
+<h1 id="titulo">Personaliza tu sitio</h1>
+<p class="intro">Completa la información de tu negocio. La vista previa se actualizará mientras escribes. Podrás descargar una primera versión de tu sitio en HTML.</p>
+<div class="layout">
+<section class="panel">
+<h2>Información del sitio</h2>
+<label for="nombre">Nombre de la empresa o negocio</label><input id="nombre" placeholder="Nombre de tu empresa">
+<label for="lema">Título principal</label><input id="lema" placeholder="Soluciones profesionales para tu empresa">
+<label for="descripcion">Descripción</label><textarea id="descripcion" placeholder="Describe brevemente tu empresa y lo que ofrece."></textarea>
+<label for="servicios">Servicios (uno por línea)</label><textarea id="servicios" placeholder="Consultoría\nAsesoría\nSoporte especializado"></textarea>
+<label for="correo">Correo de contacto</label><input id="correo" type="email" placeholder="contacto@empresa.com">
+<label for="telefono">Teléfono o WhatsApp</label><input id="telefono" placeholder="+1 000 000 0000">
+<label for="color">Color principal</label><input id="color" type="color" value="#1769b4">
+<div class="actions"><button class="primary" id="descargar" type="button">DESCARGAR SITIO HTML</button><button class="secondary" id="limpiar" type="button">LIMPIAR</button></div>
+<p id="mensaje" aria-live="polite"></p>
+</section>
+<section class="preview-shell"><div class="preview-label">VISTA PREVIA DEL SITIO</div><div id="preview">
+<div class="site-head"><div class="site-logo" id="pNombre">TU EMPRESA</div><div class="site-nav">INICIO &nbsp; SERVICIOS &nbsp; CONTACTO</div></div>
+<div class="hero" id="pHero"><small id="pTipo">EMPRESA Y CORPORATIVO</small><h2 id="pLema">Soluciones profesionales para tu empresa</h2><p id="pDescripcion">Aquí aparecerá la descripción de tu negocio y la propuesta de valor que quieres comunicar a tus clientes.</p></div>
+<div class="site-content"><h3>Nuestros servicios</h3><div class="service-list" id="pServicios"><div class="service">Tus servicios aparecerán aquí</div></div></div>
+<div class="contact" id="pContacto">Contacto: agrega tu correo y teléfono para mostrarlos aquí.</div>
+</div></section>
+</div>
+</main>
+<script>
+(function(){
+ const params=new URLSearchParams(location.search);
+ const tipo=params.get('tipo')||'Empresa y corporativo';
+ const nombres=['Empresa y corporativo','Tienda en línea','Servicios profesionales','Restaurantes y alimentos','Bienes raíces','Reservaciones y hospedaje','Educación y capacitación','Portafolios y creativos'];
+ const idx=nombres.indexOf(tipo);
+ const titulos=['Presenta tu empresa con profesionalismo','Muestra tus productos en línea','Destaca tus servicios profesionales','Comparte tu propuesta gastronómica','Presenta tus propiedades y proyectos','Promociona tus espacios y reservaciones','Comparte tus cursos y programas','Muestra tu trabajo creativo'];
+ const lemas=['Soluciones para empresas que buscan crecer','Descubre nuestros productos','Experiencia y soluciones a tu servicio','Una experiencia para disfrutar','Encuentra el espacio ideal','Tu próxima estancia comienza aquí','Aprende y desarrolla nuevas habilidades','Ideas, proyectos y creatividad'];
+ document.getElementById('titulo').textContent='Personaliza: '+tipo;
+ document.getElementById('pTipo').textContent=tipo.toUpperCase();
+ document.getElementById('lema').value=lemas[idx<0?0:idx];
+ document.getElementById('pLema').textContent=lemas[idx<0?0:idx];
+ const fields=['nombre','lema','descripcion','servicios','correo','telefono','color'];
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function update(){
+  const v=id=>document.getElementById(id).value.trim();
+  document.getElementById('pNombre').textContent=v('nombre')||'TU EMPRESA';
+  document.getElementById('pLema').textContent=v('lema')||'Tu propuesta principal';
+  document.getElementById('pDescripcion').textContent=v('descripcion')||'Aquí aparecerá la descripción de tu negocio y la propuesta de valor que quieres comunicar a tus clientes.';
+  document.getElementById('pHero').style.background='linear-gradient(110deg,#0b2947,'+v('color')+')';
+  const servicios=v('servicios').split('\n').map(x=>x.trim()).filter(Boolean);
+  document.getElementById('pServicios').innerHTML=servicios.length?servicios.map(x=>'<div class="service">'+esc(x)+'</div>').join(''):'<div class="service">Tus servicios aparecerán aquí</div>';
+  const contacto=[v('correo'),v('telefono')].filter(Boolean);
+  document.getElementById('pContacto').textContent=contacto.length?'Contacto: '+contacto.join(' · '):'Contacto: agrega tu correo y teléfono para mostrarlos aquí.';
+ }
+ fields.forEach(id=>document.getElementById(id).addEventListener('input',update));
+ document.getElementById('limpiar').addEventListener('click',()=>{fields.forEach(id=>{const el=document.getElementById(id);el.value=id==='color'?'#1769b4':'';});document.getElementById('lema').value=lemas[idx<0?0:idx];update();document.getElementById('mensaje').textContent='Formulario limpio.';});
+ document.getElementById('descargar').addEventListener('click',()=>{
+  const v=id=>document.getElementById(id).value.trim();
+  const services=v('servicios').split('\n').map(x=>x.trim()).filter(Boolean);
+  const color=v('color')||'#1769b4';
+  const html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'+esc(v('nombre')||tipo)+'</title><style>body{margin:0;font-family:Arial,sans-serif;color:#17263b}header{padding:22px 8%;font-weight:bold;border-bottom:1px solid #eee}section{padding:65px 8%;background:linear-gradient(110deg,#0b2947,'+color+');color:white}h1{font-size:40px}p{line-height:1.7;max-width:700px}.content{padding:35px 8%}.item{padding:15px;border:1px solid #ddd;border-radius:8px;margin:8px 0}footer{padding:25px 8%;background:#f5f8fc}</style></head><body><header>'+esc(v('nombre')||'Tu empresa')+'</header><section><small>'+esc(tipo.toUpperCase())+'</small><h1>'+esc(v('lema')||'Bienvenido')+'</h1><p>'+esc(v('descripcion'))+'</p></section><div class="content"><h2>Servicios</h2>'+services.map(s=>'<div class="item">'+esc(s)+'</div>').join('')+'</div><footer>Contacto: '+esc(v('correo'))+' · '+esc(v('telefono'))+'</footer></body></html>';
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(v('nombre')||'sitio-codmar').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.html';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);document.getElementById('mensaje').textContent='Se preparó la descarga de tu sitio HTML.';
+ });
+ update();
+})();
+</script>
+</body>
+</html>
