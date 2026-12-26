@@ -266,9 +266,8 @@ if (campoPassword && botonMostrarPassword) {
     }
 
     if (correoConfirmadoEnEsteRetorno) {
-        // Mostrar el resultado correcto y permitir que el usuario
-        // continúe a "Elige cómo quieres comenzar" al pulsar el botón.
-        mostrarResultadoConfirmacionCorreo(true);
+        // Después de confirmar el correo, llevar directamente a la selección de inicio.
+        window.location.replace(CODMAR_URL + "plantillas.html");
         return;
     } else if (errorConfirmacion) {
         mostrarResultadoConfirmacionCorreo(false, errorConfirmacion);
