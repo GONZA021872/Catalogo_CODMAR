@@ -78,19 +78,18 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
  let logoData='';let portadaData='';let portadaUrl='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
  const galeria=document.getElementById('galeriaPortadas'),rejilla=document.getElementById('rejillaPortadas'),imagenElegida=document.getElementById('portadaSeleccionada');
- const estilosPortada=[
-  {tema:'Oficinas corporativas',busqueda:'modern,corporate,office'},
-  {tema:'Salas de juntas',busqueda:'executive,boardroom,meeting'},
-  {tema:'Dirección ejecutiva',busqueda:'executive,office,interior'},
-  {tema:'Arquitectura empresarial',busqueda:'corporate,building,architecture'},
-  {tema:'Recepción corporativa',busqueda:'luxury,office,reception'},
-  {tema:'Equipos directivos',busqueda:'business,team,meeting'},
-  {tema:'Espacios administrativos',busqueda:'modern,workspace,office'},
-  {tema:'Corporativos de prestigio',busqueda:'luxury,corporate,interior'},
-  {tema:'Centros financieros',busqueda:'financial,district,skyscraper'}
+ const coleccionPortadas=[
+  {tema:'Oficinas corporativas',ids:['1497366216548-37526070297c','1497366811353-6870744d04b2','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366811353-6870744d04b2','1497366216548-37526070297c','1524758631624-e2822e304c36']},
+  {tema:'Salas de juntas',ids:['会议','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1497366216548-37526070297c','1524758631624-e2822e304c36','1497366811353-6870744d04b2','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366754035-f200968a6e72','1497366412874-3415097a27e7']},
+  {tema:'Dirección ejecutiva',ids:['1497366216548-37526070297c','1497366811353-6870744d04b2','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366216548-37526070297c','1497366811353-6870744d04b2','1497366754035-f200968a6e72']},
+  {tema:'Arquitectura empresarial',ids:['1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab']},
+  {tema:'Recepción corporativa',ids:['1497366811353-6870744d04b2','1497366216548-37526070297c','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366811353-6870744d04b2','1497366216548-37526070297c','1497366754035-f200968a6e72']},
+  {tema:'Equipos directivos',ids:['1521737711867-e3b97375f902','1522071820081-009f0129c71c','1521737711867-e3b97375f902','1522071820081-009f0129c71c','1521737711867-e3b97375f902','1522071820081-009f0129c71c','1521737711867-e3b97375f902','1522071820081-009f0129c71c','1521737711867-e3b97375f902','1522071820081-009f0129c71c']},
+  {tema:'Espacios administrativos',ids:['1497366412874-3415097a27e7','1497366216548-37526070297c','1497366811353-6870744d04b2','1497366754035-f200968a6e72','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366412874-3415097a27e7','1497366216548-37526070297c','1497366811353-6870744d04b2']},
+  {tema:'Corporativos de prestigio',ids:['1486406146926-c627a92ad1ab','1497366216548-37526070297c','1497366811353-6870744d04b2','1486406146926-c627a92ad1ab','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1486406146926-c627a92ad1ab','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa']},
+  {tema:'Centros financieros',ids:['1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab']}
 ];
-const portadas=Array.from({length:90},(_,i)=>{const estilo=estilosPortada[Math.floor(i/10)];return{id:i+1,tema:estilo.tema,url:'https://loremflickr.com/900/520/'+estilo.busqueda+'?lock='+(7300+i)};});
- function cerrarGaleria(){galeria.classList.remove('open');}
+const portadas=coleccionPortadas.flatMap((grupo,g)=>grupo.ids.map((photo,i)=>({id:g*10+i+1,tema:grupo.tema,url:'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=900&q=80'})));function cerrarGaleria(){galeria.classList.remove('open');}
  function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.getElementById('mensaje').textContent='Portada seleccionada. Puedes continuar con los datos de tu empresa.';}
  portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
  document.getElementById('abrirGaleria').addEventListener('click',()=>galeria.classList.add('open'));document.getElementById('cargarImagen').addEventListener('click',()=>document.getElementById('portada').click());document.getElementById('cerrarGaleria').addEventListener('click',cerrarGaleria);galeria.addEventListener('click',event=>{if(event.target===galeria)cerrarGaleria();});document.addEventListener('keydown',event=>{if(event.key==='Escape')cerrarGaleria();});
