@@ -53,7 +53,7 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
   <section class="panel">
    <h2>Personalizar empresa</h2>
    <p class="panel-note">Información básica para presentar tu empresa de manera profesional.</p>
-   <label>1. Elige la imagen de tu portada</label><div class="cover-picker"><button class="cover-choice" id="abrirGaleria" type="button">ELIGE UNA PORTADA</button><button class="cover-upload" id="cargarImagen" type="button">CARGAR IMAGEN</button><input id="portada" type="file" accept="image/*" hidden></div><img id="portadaSeleccionada" class="cover-selected" alt="Vista previa de la portada elegida"><div class="field-help">Explora 90 imágenes y selecciona la que aparecerá como portada de tu página.</div>
+   <label>1. Elige la imagen de tu portada</label><div class="cover-picker"><button class="cover-choice" id="abrirGaleria" type="button">ELIGE UNA PORTADA</button><button class="cover-upload" id="cargarImagen" type="button">CARGAR IMAGEN</button><input id="portada" type="file" accept="image/*" hidden></div><img id="portadaSeleccionada" class="cover-selected" alt="Vista previa de la portada elegida"><div class="field-help">Explora imágenes ejecutivas distintas y selecciona la que aparecerá como portada de tu página.</div>
    <label for="nombre">2. Nombre de la empresa</label><input id="nombre" placeholder="Ej. Polaris México" autocomplete="organization" required>
    <label for="actividad">3. Actividad o giro empresarial</label><input id="actividad" placeholder="Ej. Soluciones y servicios empresariales">
    <label for="descripcion">4. Descripción breve</label><textarea id="descripcion" placeholder="Describe brevemente qué hace tu empresa y qué ofrece a sus clientes."></textarea>
@@ -67,7 +67,7 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
 
  </div>
 </main>
-<div class="gallery-backdrop" id="galeriaPortadas" role="dialog" aria-modal="true" aria-labelledby="tituloGaleria"><div class="gallery-dialog"><div class="gallery-top"><h2 id="tituloGaleria">Galería de portadas</h2><button class="gallery-close" id="cerrarGaleria" type="button">CERRAR ✕</button></div><p class="gallery-sub">Portadas de estilo ejecutivo: oficinas, salas de juntas, dirección, arquitectura corporativa y espacios administrativos. Son fotografías, no diseños completos.</p><div class="cover-grid" id="rejillaPortadas"></div></div></div>
+<div class="gallery-backdrop" id="galeriaPortadas" role="dialog" aria-modal="true" aria-labelledby="tituloGaleria"><div class="gallery-dialog"><div class="gallery-top"><h2 id="tituloGaleria">Galería de portadas</h2><button class="gallery-close" id="cerrarGaleria" type="button">CERRAR ✕</button></div><p class="gallery-sub">Portadas ejecutivas y corporativas. Cada opción utiliza una fotografía diferente; las imágenes que no carguen se retirarán de la galería.</p><div class="cover-grid" id="rejillaPortadas"></div></div></div>
 <script>
 (function(){
  const params=new URLSearchParams(location.search);
@@ -78,20 +78,20 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
  let logoData='';let portadaData='';let portadaUrl='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
  const galeria=document.getElementById('galeriaPortadas'),rejilla=document.getElementById('rejillaPortadas'),imagenElegida=document.getElementById('portadaSeleccionada');
- const coleccionPortadas=[
-  {tema:'Oficinas corporativas',ids:['1497366216548-37526070297c','1497366811353-6870744d04b2','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366811353-6870744d04b2','1497366216548-37526070297c','1524758631624-e2822e304c36']},
-  {tema:'Salas de juntas',ids:['1497366754035-f200968a6e72','1497366412874-3415097a27e7','1497366216548-37526070297c','1524758631624-e2822e304c36','1497366811353-6870744d04b2','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366754035-f200968a6e72','1497366412874-3415097a27e7']},
-  {tema:'Dirección ejecutiva',ids:['1497366216548-37526070297c','1497366811353-6870744d04b2','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366216548-37526070297c','1497366811353-6870744d04b2','1497366754035-f200968a6e72']},
-  {tema:'Arquitectura empresarial',ids:['1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab']},
-  {tema:'Recepción corporativa',ids:['1497366811353-6870744d04b2','1497366216548-37526070297c','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366811353-6870744d04b2','1497366216548-37526070297c','1497366754035-f200968a6e72']},
-  {tema:'Equipos directivos',ids:['1521737711867-e3b97375f902','1522071820081-009f0129c71c','1521737711867-e3b97375f902','1522071820081-009f0129c71c','1521737711867-e3b97375f902','1522071820081-009f0129c71c','1521737711867-e3b97375f902','1522071820081-009f0129c71c','1521737711867-e3b97375f902','1522071820081-009f0129c71c']},
-  {tema:'Espacios administrativos',ids:['1497366412874-3415097a27e7','1497366216548-37526070297c','1497366811353-6870744d04b2','1497366754035-f200968a6e72','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa','1497366412874-3415097a27e7','1497366216548-37526070297c','1497366811353-6870744d04b2']},
-  {tema:'Corporativos de prestigio',ids:['1486406146926-c627a92ad1ab','1497366216548-37526070297c','1497366811353-6870744d04b2','1486406146926-c627a92ad1ab','1497366754035-f200968a6e72','1497366412874-3415097a27e7','1486406146926-c627a92ad1ab','1524758631624-e2822e304c36','1497366448386-713ccd210a','1497366858526-0766cadbe8fa']},
-  {tema:'Centros financieros',ids:['1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab','1486406146926-c627a92ad1ab']}
-];
-const portadas=coleccionPortadas.flatMap((grupo,g)=>grupo.ids.map((photo,i)=>({id:g*10+i+1,tema:grupo.tema,url:'https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=900&q=80'})));function cerrarGaleria(){galeria.classList.remove('open');}
+ const portadas=[
+  {id:1,tema:'Oficina corporativa',photo:'1497366216548-37526070297c'},
+  {id:2,tema:'Espacio ejecutivo',photo:'1497366811353-6870744d04b2'},
+  {id:3,tema:'Sala de juntas',photo:'1497366754035-f200968a6e72'},
+  {id:4,tema:'Área administrativa',photo:'1497366412874-3415097a27e7'},
+  {id:5,tema:'Oficina contemporánea',photo:'1524758631624-e2822e304c36'},
+  {id:6,tema:'Recepción empresarial',photo:'1497366448386-713ccd210a'},
+  {id:7,tema:'Interior corporativo',photo:'1497366858526-0766cadbe8fa'},
+  {id:8,tema:'Edificio empresarial',photo:'1486406146926-c627a92ad1ab'},
+  {id:9,tema:'Equipo directivo',photo:'1521737711867-e3b97375f902'},
+  {id:10,tema:'Colaboración ejecutiva',photo:'1522071820081-009f0129c71c'}
+].map(item=>({...item,url:'https://images.unsplash.com/photo-'+item.photo+'?auto=format&fit=crop&w=900&q=80'}));function cerrarGaleria(){galeria.classList.remove('open');}
  function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.getElementById('mensaje').textContent='Portada seleccionada. Puedes continuar con los datos de tu empresa.';}
- portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
+ portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';img.addEventListener('error',()=>card.remove(),{once:true});const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
  document.getElementById('abrirGaleria').addEventListener('click',()=>galeria.classList.add('open'));document.getElementById('cargarImagen').addEventListener('click',()=>document.getElementById('portada').click());document.getElementById('cerrarGaleria').addEventListener('click',cerrarGaleria);galeria.addEventListener('click',event=>{if(event.target===galeria)cerrarGaleria();});document.addEventListener('keydown',event=>{if(event.key==='Escape')cerrarGaleria();});
  document.getElementById('portada').addEventListener('change',event=>{
   const file=event.target.files&&event.target.files[0];
