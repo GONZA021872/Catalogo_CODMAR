@@ -240,7 +240,7 @@ if (campoPassword && botonMostrarPassword) {
 
         const boton = document.createElement("button");
         boton.type = "button";
-        boton.textContent = esCorrecto ? "IR A INICIAR SESIÓN" : "VOLVER A CODMAR";
+        boton.textContent = esCorrecto ? "ELEGIR CÓMO QUIERO COMENZAR" : "VOLVER A CODMAR";
         boton.style.cssText = [
             "width:100%", "min-height:48px", "border:0",
             "border-radius:9px", "background:#17365d",
@@ -257,7 +257,7 @@ if (campoPassword && botonMostrarPassword) {
                     console.error("No se pudo cerrar la sesión de confirmación:", errorCerrarSesion);
                 }
             }
-            window.location.replace(CODMAR_URL + (esCorrecto ? "?login=1" : ""));
+            window.location.replace(esCorrecto ? CODMAR_URL + "creador.html" : CODMAR_URL);
         });
 
         tarjeta.append(marca, titulo, mensaje, boton);
