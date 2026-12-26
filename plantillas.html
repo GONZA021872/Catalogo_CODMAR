@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071a33">
+<title>CODMAR | Elige cómo comenzar</title>
+<style>
+:root{--navy:#071a33;--blue:#2679c9;--ink:#17263b;--muted:#718096;--line:#e5ebf2;--bg:#f5f8fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,76px)}
+.brand{display:flex;align-items:center;gap:13px;color:var(--navy);font-size:22px;font-weight:850;letter-spacing:.19em}.brand-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#2d8cde,#0b3d70);display:grid;place-items:center;color:white;font-size:17px;letter-spacing:0}
+.top-note{font-size:12px;color:#64748b;font-weight:750;letter-spacing:.12em}.btn{min-height:43px;padding:0 18px;border-radius:7px;border:1px solid #a9c5b4;background:#fff;color:#173b2c;font-weight:750;font-size:11px;letter-spacing:.06em;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+main{max-width:1220px;margin:0 auto;padding:58px clamp(20px,4vw,42px) 70px}
+.kicker{font-size:10px;letter-spacing:.2em;font-weight:850;color:var(--blue);margin-bottom:10px}
+h1{font-size:clamp(29px,3.5vw,42px);letter-spacing:-.04em;color:var(--navy);margin:0}
+.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 30px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.template{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.22s;cursor:pointer;text-align:left;padding:0;color:inherit;box-shadow:0 5px 18px #0d2b5008}
+.template:hover,.template.selected{transform:translateY(-4px);border-color:#398bd0;box-shadow:0 14px 30px #0d2b5018}.template.selected{outline:2px solid #398bd0;outline-offset:2px}
+.art{height:190px;position:relative;overflow:hidden;background:#dce8f4}.art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.template:hover img{transform:scale(1.04)}
+.tag{position:absolute;left:13px;top:13px;background:#fffF;color:#173451;padding:6px 9px;border-radius:4px;font-size:9px;font-weight:850;letter-spacing:.09em}
+.info{padding:17px 18px 19px;display:flex;justify-content:space-between;align-items:center;gap:12px}.info strong{font-size:15px;color:var(--navy)}.info span{font-size:11px;color:#7a899b}.arrow{font-size:20px;color:var(--blue)}
+footer{background:#fff;border-top:1px solid var(--line);padding:25px clamp(20px,5vw,76px);display:flex;justify-content:space-between;align-items:center;gap:20px}
+footer strong{display:block;color:var(--navy);font-size:17px}footer small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
+.primary{background:linear-gradient(110deg,#36a0f0,#1769b4);color:white;border:0;min-height:49px;padding:0 22px;border-radius:7px;font-weight:750;font-size:13px;cursor:pointer}
+#status{font-size:12px;color:var(--blue);font-weight:700;min-height:18px;margin-top:16px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{height:64px}.top-note{display:none}main{padding-top:42px;padding-bottom:45px}.grid{grid-template-columns:1fr}.art{height:180px}footer{align-items:stretch;flex-direction:column}footer .primary{width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><span class="brand-mark">C</span> CODMAR</div>
+ <div style="display:flex;align-items:center;gap:18px"><div class="top-note">CREADOR DE SITIOS</div><a class="btn" href="creador.html">← VOLVER</a></div>
+</header>
+<main>
+ <div class="kicker">PUNTO DE PARTIDA</div>
+ <h1>Elige cómo quieres comenzar</h1>
+ <p class="sub">Selecciona una propuesta visual. Después podrás adaptar los textos, colores, imágenes y secciones a tu negocio.</p>
+ <div class="grid">
+  <button class="template" type="button" data-template="Empresa y corporativo"><div class="art"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=85" alt="Oficina moderna y profesional"><span class="tag">CORPORATIVO</span></div><div class="info"><div><strong>Empresa y corporativo</strong><br><span>Presentación institucional y empresarial</span></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Tienda en línea"><div class="art"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=85" alt="Interior de tienda contemporánea"><span class="tag">COMERCIO</span></div><div class="info"><div><strong>Tienda en línea</strong><br><span>Crea una tienda nueva con CODMAR</span></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Servicios profesionales"><div class="art"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85" alt="Espacio creativo de trabajo"><span class="tag">SERVICIOS</span></div><div class="info"><div><strong>Servicios profesionales</strong><br><span>Consultorías, despachos y especialistas</span></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Restaurantes y alimentos"><div class="art"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85" alt="Restaurante contemporáneo"><span class="tag">GASTRONOMÍA</span></div><div class="info"><div><strong>Restaurantes y alimentos</strong><br><span>Menús, pedidos y presentación del establecimiento</span></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Bienes raíces"><div class="art"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85" alt="Casa moderna"><span class="tag">INMOBILIARIO</span></div><div class="info"><div><strong>Bienes raíces</strong><br><span>Propiedades, proyectos y contacto comercial</span></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Reservaciones y hospedaje"><div class="art"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=85" alt="Hotel y hospedaje"><span class="tag">HOSPEDAJE</span></div><div class="info"><div><strong>Reservaciones y hospedaje</strong><br><span>Hoteles, alojamientos y servicios con reserva</span></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Educación y capacitación"><div class="art"><img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=85" alt="Aula de capacitación"><span class="tag">EDUCACIÓN</span></div><div class="info"><div><strong>Educación y capacitación</strong><br><span>Escuelas, academias, cursos y formación</span></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Portafolios y creativos"><div class="art"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85" alt="Espacio creativo y diseño"><span class="tag">CREATIVIDAD</span></div><div class="info"><div><strong>Portafolios y creativos</strong><br><span>Fotografía, diseño, arte y proyectos</span></div><b class="arrow">→</b></div></button>
+ </div>
+ <p id="status" aria-live="polite"></p>
+</main>
+<footer>
+ <div><strong>Construye una presencia digital a tu manera.</strong><small>Una nueva capacidad de CODMAR, diseñada para crecer contigo.</small></div>
+ <button class="primary" id="continue" type="button">CONTINUAR →</button>
+</footer>
+<script>
+(() => {
+ const cards=[...document.querySelectorAll('.template')];
+ const button=document.getElementById('continue');
+ const status=document.getElementById('status');
+ let selected='';
+ cards.forEach(card=>card.addEventListener('click',()=>{
+  cards.forEach(item=>item.classList.remove('selected'));
+  card.classList.add('selected');
+  selected=card.dataset.template||'';
+  status.textContent='Seleccionaste: '+selected;
+ }));
+ button.addEventListener('click',()=>{
+  if(!selected){status.textContent='Primero selecciona una opción para continuar.';return;}
+  status.textContent='Has seleccionado: '+selected+'. El siguiente paso se habilitará al completar el flujo del creador.';
+ });
+})();
+</script>
+</body>
+</html>
