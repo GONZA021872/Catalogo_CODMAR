@@ -923,19 +923,19 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
   const imagenPortada=portadaData||portadaUrl;
   const fondoCss=imagenPortada?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagenPortada+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
   const nombre=v('nombre');
-  const html=\`<!DOCTYPE html>
+  const html=`<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>\${esc(nombre)}</title>
+<title>${esc(nombre)}</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}
 body{color:#fff;background:#071a33}
 .brand{min-height:126px;padding:12px 6%;display:flex;align-items:center;gap:18px;background:#fff;color:#102d4d;font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:.04em}
 .brand img{width:100px;height:100px;object-fit:contain}
-.hero{min-height:calc(100vh - 126px);width:100%;padding:clamp(28px,6vw,76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;background-color:#0b2947;background-image:\${fondoCss};background-size:cover;background-position:center;background-repeat:no-repeat}
+.hero{min-height:calc(100vh - 126px);width:100%;padding:clamp(28px,6vw,76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;background-color:#0b2947;background-image:${fondoCss};background-size:cover;background-position:center;background-repeat:no-repeat}
 .hero,.hero *,.contact,.contact *{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.65)}
 .hero small{font-size:12px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}
 .hero h1{font-size:clamp(36px,6vw,68px);line-height:1.05;max-width:900px;margin:18px 0}
@@ -951,16 +951,16 @@ body{color:#fff;background:#071a33}
 </style>
 </head>
 <body>
-<header class="brand">\${logoData?'<img src="'+logoData+'" alt="Logotipo">':''}<span>\${esc(nombre)}</span></header>
+<header class="brand">${logoData?'<img src="'+logoData+'" alt="Logotipo">':''}<span>${esc(nombre)}</span></header>
 <main class="hero">
-<small>\${esc(tipo.toUpperCase())}</small>
-<h1>\${esc(v('actividad')||nombre)}</h1>
-<p>\${esc(v('descripcion'))}</p>
-\${renderGeneratedHtml()}
-<div class="contact"><span>\${esc(v('correo'))}</span><span>\${esc(v('telefono'))}</span></div>
+<small>${esc(tipo.toUpperCase())}</small>
+<h1>${esc(v('actividad')||nombre)}</h1>
+<p>${esc(v('descripcion'))}</p>
+${renderGeneratedHtml()}
+<div class="contact"><span>${esc(v('correo'))}</span><span>${esc(v('telefono'))}</span></div>
 </main>
 </body>
-</html>\`;
+</html>`;
   const blob=new Blob([html],{type:'text/html;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const nombreArchivo=(nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pagina-empresa')+'.html';
