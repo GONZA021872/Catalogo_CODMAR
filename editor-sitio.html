@@ -197,6 +197,27 @@ body.polaris-mode .layout{grid-template-columns:minmax(280px,390px) minmax(0,1fr
  body:not(.polaris-mode) .form-footer .actions{margin-top:12px}
 }
 
+
+/* Formulario abierto: sin una tarjeta exterior que encierre todo el contenido */
+@media (min-width:761px){
+ body:not(.polaris-mode) main{max-width:none;width:100%;padding-left:clamp(24px,3vw,56px);padding-right:clamp(24px,3vw,56px)}
+ body:not(.polaris-mode) .layout{display:grid;width:100%;max-width:none;grid-template-columns:minmax(0,1fr);gap:22px}
+ body:not(.polaris-mode) .editor-intro{width:100%;padding:0 2px;margin:0 0 2px}
+ body:not(.polaris-mode) .editor-intro h2{margin:0 0 5px;color:#fff;font-size:22px;letter-spacing:-.02em}
+ body:not(.polaris-mode) .editor-intro p{margin:0;color:#c4d3e1;font-size:13px}
+ body:not(.polaris-mode) .assistant-card{margin:0;padding:24px 28px}
+ body:not(.polaris-mode) .editor-grid{grid-template-columns:minmax(0,1.7fr) minmax(320px,.8fr);gap:24px;margin-top:0}
+ body:not(.polaris-mode) .editor-section,
+ body:not(.polaris-mode) .cover-panel,
+ body:not(.polaris-mode) .logo-section{padding:26px 30px;border-radius:15px}
+ body:not(.polaris-mode) .form-footer{margin-top:0}
+}
+@media (max-width:760px){
+ body:not(.polaris-mode) .editor-intro h2{color:#fff;font-size:20px;margin:0 0 5px}
+ body:not(.polaris-mode) .editor-intro p{color:#c4d3e1;font-size:12px;margin:0}
+ body:not(.polaris-mode) .editor-grid{margin-top:0}
+}
+
 </style>
 </head>
 <body>
@@ -208,9 +229,10 @@ body.polaris-mode .layout{grid-template-columns:minmax(280px,390px) minmax(0,1fr
   <p class="intro">Elige una portada y comienza a construir la página de Polaris México.</p>
  </div>
  <div class="layout">
-  <section class="panel">
+  <div class="editor-intro">
    <h2>Editar página de Polaris México</h2>
-   <p class="panel-note">Completa los seis apartados. Los cambios aparecerán directamente en la página.</p>
+   <p>Completa los apartados. Los cambios aparecerán directamente en la página.</p>
+  </div>
    <section id="polarisAiAssistant" class="assistant-card">
     <div class="assistant-heading"><span class="assistant-icon">AI</span><div><h3>Asistente inteligente de Polaris</h3><p>Impulsado por Gemini · CODMAR</p></div></div>
     <div class="assistant-body">
@@ -248,7 +270,6 @@ body.polaris-mode .layout{grid-template-columns:minmax(280px,390px) minmax(0,1fr
    </div>
    <div class="form-footer"><div><h3>¿Todo listo?</h3><p>Descarga tu página HTML cuando hayas terminado de personalizarla.</p></div><div class="actions"><button class="primary" id="descargar" type="button">DESCARGAR SITIO HTML</button><button class="secondary" id="limpiar" type="button">LIMPIAR</button></div></div>
    <p id="mensaje" aria-live="polite"></p>
-  </section>
 
   <section id="vistaPolaris" aria-label="Vista previa de Polaris México">
    <div class="polaris-top"><img id="vistaLogo" alt="Logotipo de Polaris México"><strong id="vistaNombre">POLARIS MÉXICO</strong></div>
