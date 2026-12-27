@@ -304,6 +304,32 @@ body:not(.polaris-mode) #mensaje{color:#dce8f3}
  body:not(.polaris-mode) .form-footer{align-items:flex-start;flex-direction:column}
 }
 
+
+/* Campos transparentes integrados al fondo azul */
+body:not(.polaris-mode) .field-item input,
+body:not(.polaris-mode) .field-item textarea,
+body:not(.polaris-mode) #polarisAiPrompt,
+body:not(.polaris-mode) #logotipo,
+body:not(.polaris-mode) input[type="file"]{
+ background:transparent!important;
+ color:#fff!important;
+ border:1px solid #a9bfd3!important;
+ border-radius:8px;
+}
+body:not(.polaris-mode) .field-item input::placeholder,
+body:not(.polaris-mode) .field-item textarea::placeholder,
+body:not(.polaris-mode) #polarisAiPrompt::placeholder{color:#c0d0df!important;opacity:1}
+body:not(.polaris-mode) .field-item input:focus,
+body:not(.polaris-mode) .field-item textarea:focus,
+body:not(.polaris-mode) #polarisAiPrompt:focus,
+body:not(.polaris-mode) #logotipo:focus{
+ outline:none;border-color:#e0c99b!important;box-shadow:0 0 0 3px #e0c99b30;background:#ffffff0b!important
+}
+body:not(.polaris-mode) input[type="file"]::file-selector-button{
+ background:#ffffff16;color:#fff;border:1px solid #a9bfd3;border-radius:6px;padding:8px 11px;margin-right:10px;cursor:pointer
+}
+body:not(.polaris-mode) #polarisAiAnswer{background:#ffffff12!important;color:#fff!important;border-color:#a9bfd3!important}
+
 </style>
 </head>
 <body>
