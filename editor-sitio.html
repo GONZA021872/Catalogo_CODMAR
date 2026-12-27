@@ -26,6 +26,7 @@ input,textarea{width:100%;border:1px solid #d5dee8;border-radius:8px;padding:12p
 textarea{min-height:78px;resize:vertical}input:focus,textarea:focus{outline:2px solid #b5d3ec;border-color:#5488b5;background:#fff}
 input[type=file]{padding:9px;background:#f7f9fc;font-size:12px}
 .cover-picker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.cover-choice{background:linear-gradient(110deg,#173e63,#0b2947);color:#fff;padding:13px 18px}.cover-upload{font-size:12px;color:#245b88;font-weight:750;text-decoration:underline;cursor:pointer}.cover-selected{display:none;width:100%;max-width:440px;height:150px;object-fit:cover;border-radius:10px;border:2px solid #d8e3ed;margin-top:10px}
+.ai-cover-proposal{display:none;margin-top:14px;padding:14px;border:1px solid #cbd9e7;border-radius:12px;background:#f4f8fc;color:#20364d}.ai-cover-proposal:not([hidden]){display:block}.ai-cover-proposal img{display:block;width:100%;max-width:520px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;margin:10px 0}.ai-cover-proposal strong{display:block;color:#102d4d;font-size:14px}.ai-cover-proposal p{font-size:12px;line-height:1.55;color:#53677d;margin:7px 0}.ai-cover-actions{display:flex;gap:8px;flex-wrap:wrap}.ai-cover-actions button{flex:1;min-width:130px}
 .gallery-backdrop{display:none;position:fixed;inset:0;z-index:1000;background:#061426d9;backdrop-filter:blur(8px);padding:18px;overflow-y:auto}.gallery-backdrop.open{display:block}.gallery-dialog{max-width:1120px;margin:22px auto;background:#f8fafc;border-radius:16px;padding:22px;box-shadow:0 25px 80px #0008}.gallery-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.gallery-top h2{margin:0;color:#102d4d;font-size:21px}.gallery-sub{font-size:12px;color:#718096;margin:0 0 16px}.gallery-close{background:#e8eef5;color:#17365d;padding:9px 13px}.cover-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.cover-card{border:2px solid transparent;background:#fff;border-radius:10px;padding:5px;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 3px 12px #0b294710}.cover-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#e5ebf2}.cover-card span{display:block;padding:7px 4px 4px;font-size:11px;font-weight:750;color:#34465d}.cover-card.selected{border-color:#2679c9;background:#eaf4fc}.cover-card.selected span:after{content:" · SELECCIONADA";color:#1769b4}@media(max-width:760px){.cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-dialog{padding:15px;margin:5px auto}.gallery-backdrop{padding:8px}}
 .field-help{font-size:11px;color:#7c8b9a;margin-top:5px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
@@ -455,6 +456,7 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
     </div>
     <p id="polarisAiStatus" role="status" aria-live="polite" style="font-size:12px;color:#52657a;line-height:1.5;margin:10px 0 0"></p>
     <div id="polarisAiAnswer" style="display:none;white-space:pre-wrap;margin-top:12px;padding:13px;border-radius:9px;background:white;border:1px solid #dce5ee;color:#23364b;font-size:13px;line-height:1.65"></div>
+    <div id="polarisAiCoverProposal" class="ai-cover-proposal" hidden aria-live="polite"></div>
     <div class="actions" style="margin-top:10px"><button class="primary" id="polarisAiApply" type="button" hidden>APLICAR CONTENIDO A LA PÁGINA</button></div>
     </div>
    </section>
@@ -517,8 +519,11 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
  const aiStatus=document.getElementById('polarisAiStatus');
 
  const aiAnswer=document.getElementById('polarisAiAnswer');
+ const aiCoverProposal=document.getElementById('polarisAiCoverProposal');
  const aiApply=document.getElementById('polarisAiApply');
  let aiPageDraft=null;
+ let lastAiPrompt='';
+ let aiRejectedCoverIds=[];
  let contenidoIA=null;
  const aiMic=document.getElementById('polarisAiMic');
  const aiSpeak=document.getElementById('polarisAiSpeak');
@@ -622,9 +627,39 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
   aiStatus.textContent='La escritura y la lectura en voz alta están disponibles; el dictado requiere un navegador compatible.';
  }
 
+ function mostrarPropuestaPortada(page){
+  const id=Number(page&&page.coverId);
+  const item=portadas.find(cover=>cover.id===id);
+  aiCoverProposal.replaceChildren();
+  if(!item){aiCoverProposal.hidden=true;return;}
+  const heading=document.createElement('strong');heading.textContent='Portada recomendada por la IA: '+item.tema;
+  const img=document.createElement('img');img.src=item.url;img.alt='Portada recomendada: '+item.tema;
+  img.onerror=()=>{aiCoverProposal.hidden=true;aiStatus.textContent='La imagen recomendada no está disponible. Puedes abrir la galería y elegir otra portada.';};
+  const reason=document.createElement('p');reason.textContent=page.coverReason||'La IA seleccionó esta imagen para la presentación empresarial.';
+  const actions=document.createElement('div');actions.className='ai-cover-actions';
+  const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.textContent='ACEPTAR PORTADA';
+  accept.addEventListener('click',()=>{
+   const card=rejilla.querySelector('[data-cover-id="'+item.id+'"]');
+   if(card)elegirPortada(item,card);
+   aiCoverProposal.hidden=true;
+   document.getElementById('vistaPolaris').scrollIntoView({behavior:'smooth',block:'start'});
+   aiStatus.textContent='Portada aceptada y aplicada. Revisa la vista previa de Polaris México.';
+  });
+  const gallery=document.createElement('button');gallery.type='button';gallery.className='secondary';gallery.textContent='VER GALERÍA';
+  gallery.addEventListener('click',()=>{galeria.classList.add('open');});
+  const another=document.createElement('button');another.type='button';another.className='secondary';another.textContent='OTRA PROPUESTA';
+  another.addEventListener('click',()=>{
+   aiRejectedCoverIds.push(item.id);
+   aiPrompt.value=lastAiPrompt+'\n\nSugiere una portada distinta a la anterior. No repitas los identificadores '+aiRejectedCoverIds.join(', ')+'. Conserva la información de la empresa.';
+   aiCoverProposal.hidden=true;
+   aiSend.click();
+  });
+  actions.append(accept,gallery,another);aiCoverProposal.append(heading,img,reason,actions);aiCoverProposal.hidden=false;
+ }
  aiSend.addEventListener('click',async()=>{
   const prompt=aiPrompt.value.trim();
   if(!prompt){aiStatus.textContent='Escribe primero qué necesitas para tu página.';aiPrompt.focus();return;}
+  lastAiPrompt=prompt;
   aiSend.disabled=true;aiSend.textContent='CONSULTANDO…';aiStatus.textContent='Conectando con el asistente de Polaris…';aiAnswer.style.display='none';
   try{
    if(!polarisSupabase){throw new Error('El editor está disponible, pero no se pudo conectar con el servicio del asistente. Recarga la página e inténtalo nuevamente.');}
@@ -641,13 +676,14 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
    const response=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-gemini-assistant',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},
-    body:JSON.stringify({prompt:'Actúa como diseñador web y estratega de contenido empresarial de CODMAR. Genera contenido listo para una página empresarial completa, con lenguaje profesional, claro y comercial. Respeta los datos proporcionados. No inventes domicilios, clientes, certificaciones, cifras, resultados garantizados ni servicios específicos que no estén respaldados por la información. Si el usuario no especifica servicios, formula opciones prudentes y generales relacionadas con su giro, sin presentarlas como hechos confirmados. Devuelve una propuesta coherente para: actividad, descripción breve, quiénes somos, servicios, beneficios y llamado a la acción.\n\nDatos actuales de la empresa: '+JSON.stringify(contexto)+'\n\nSolicitud del usuario: '+prompt})
+    body:JSON.stringify({prompt:'Actúa como diseñador web y estratega de contenido empresarial de CODMAR. Genera contenido listo para una página empresarial completa, con lenguaje profesional, claro y comercial. Respeta los datos proporcionados. No inventes domicilios, clientes, certificaciones, cifras, resultados garantizados ni servicios específicos que no estén respaldados por la información. Si el usuario no especifica servicios, formula opciones prudentes y generales relacionadas con su giro, sin presentarlas como hechos confirmados. Devuelve una propuesta coherente para: actividad, descripción breve, quiénes somos, servicios, beneficios y llamado a la acción. Además, recomienda una sola portada de la galería CODMAR mediante coverId, eligiendo exclusivamente un identificador entre 1 y 20; explica brevemente la razón en coverReason. No inventes otra imagen ni uses URLs. Galería disponible: 1 Oficina corporativa; 2 Espacio ejecutivo; 3 Sala de juntas; 4 Área administrativa; 5 Oficina contemporánea; 6 Recepción empresarial; 7 Interior corporativo; 8 Edificio empresarial; 9 Equipo directivo; 10 Colaboración ejecutiva; 11 Reunión de negocios; 12 Oficina de dirección; 13 Recepción corporativa; 14 Espacio profesional; 15 Recepción ejecutiva; 16 Trabajo administrativo; 17 Oficina de cristal; 18 Sala de juntas elegante; 19 Lounge corporativo; 20 Equipo directivo. Si la solicitud indica que no repitas ciertos identificadores, elige otro.\n\nDatos actuales de la empresa: '+JSON.stringify(contexto)+'\n\nSolicitud del usuario: '+prompt})
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
    if(!result.answer||!result.page) throw new Error('El asistente no devolvió una propuesta de página completa.');
    aiPageDraft=result.page;
-   aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye descripción, sección institucional, servicios, beneficios y llamado a la acción. Revisa el contenido y pulsa “Aplicar contenido a la página” cuando estés conforme.';
+   mostrarPropuestaPortada(aiPageDraft);
+   aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
    aiAnswer.style.display='block';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent='Propuesta generada. Todavía no se ha aplicado ningún cambio.';
   }catch(error){aiStatus.textContent=error.message||'Ocurrió un error al consultar el asistente.';}
   finally{aiSend.disabled=false;aiSend.textContent='CONSULTAR AL ASISTENTE';}
@@ -684,7 +720,7 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
   {id:20,tema:'Equipo directivo',photo:'1758518727707-b023e285b709'}
 ].map(item=>({...item,url:'https://images.unsplash.com/photo-'+item.photo+'?auto=format&fit=crop&w=900&q=80'}));function cerrarGaleria(){galeria.classList.remove('open');}
  function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.body.classList.add('polaris-mode');actualizarVista();document.getElementById('mensaje').textContent='Portada elegida. Ya puedes construir la página de Polaris México.';}
- portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';img.addEventListener('error',()=>card.remove(),{once:true});const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
+ portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';card.dataset.coverId=String(item.id);const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';img.addEventListener('error',()=>card.remove(),{once:true});const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
  document.getElementById('abrirGaleria').addEventListener('click',()=>galeria.classList.add('open'));document.getElementById('cargarImagen').addEventListener('click',()=>document.getElementById('portada').click());document.getElementById('cerrarGaleria').addEventListener('click',cerrarGaleria);galeria.addEventListener('click',event=>{if(event.target===galeria)cerrarGaleria();});document.addEventListener('keydown',event=>{if(event.key==='Escape')cerrarGaleria();});
  document.getElementById('portada').addEventListener('change',event=>{
   const file=event.target.files&&event.target.files[0];
