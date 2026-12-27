@@ -47,7 +47,7 @@ main{max-width:1320px;padding-top:54px}.kicker{color:#c4e2ff;letter-spacing:.22e
 <body>
 <header class="topbar">
  <div class="brand"><span class="brand-mark">C</span> CODMAR</div>
- <div style="display:flex;align-items:center;gap:18px"><div class="top-note">CREADOR DE SITIOS</div><a class="btn" href="creador.html">← VOLVER</a></div>
+ <div style="display:flex;align-items:center;gap:18px"><div class="top-note">CREADOR DE SITIOS</div><a class="btn" href="editor-sitio.html">← VOLVER</a></div>
 </header>
 <main>
  <div class="kicker">PASO 1 · DISEÑO DE TU PÁGINA</div>
@@ -73,7 +73,7 @@ main{max-width:1320px;padding-top:54px}.kicker{color:#c4e2ff;letter-spacing:.22e
  cards.forEach(card=>card.addEventListener('click',()=>{
   selected=card.dataset.template||'';
   if(!selected) return;
-  status.textContent='Abriendo editor: '+selected;
+  status.textContent='Abriendo el editor de Polaris México: '+selected;
   window.location.href='editor-sitio.html?tipo='+encodeURIComponent(selected);
  }));
 })();
