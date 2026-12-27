@@ -445,6 +445,38 @@ body{
 
 /* No mostrar una vista previa vacía: aparece cuando la IA aplica contenido real */
 body.ai-mode:not(.ai-preview-ready) #vistaPolaris{display:none!important}
+
+/* Fondo global: la fotografía pertenece a html; body debe quedar transparente
+   para que ningún modo de edición la tape con un color sólido. */
+html{
+ min-height:100%;
+ background-color:#061426;
+ background-image:linear-gradient(120deg,rgba(4,18,34,.48),rgba(7,30,52,.28)),url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');
+ background-size:cover;
+ background-position:center center;
+ background-repeat:no-repeat;
+ background-attachment:fixed;
+}
+body,
+body.polaris-mode,
+body.editor-active,
+body.editor-active.polaris-mode{
+ min-height:100vh;
+ min-height:100svh;
+ background:transparent!important;
+}
+@media(max-width:760px){
+ html{background-attachment:scroll}
+ body,
+ body.polaris-mode,
+ body.editor-active,
+ body.editor-active.polaris-mode{
+  min-height:100vh;
+  min-height:100svh;
+  background:transparent!important;
+ }
+}
+
 </style>
 </head>
 <body class="editor-active ai-mode" style="min-height:100vh;background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.48),rgba(7,30,52,.28)),url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');background-size:cover;background-position:center;background-repeat:no-repeat">
