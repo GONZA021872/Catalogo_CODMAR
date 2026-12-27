@@ -8,7 +8,7 @@
 <style>
 :root{--navy:#071a33;--navy2:#102d4d;--blue:#2679c9;--ink:#17263b;--muted:#718096;--line:#e5ebf2}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 18% 12%,rgba(78,145,194,.38) 0,transparent 34%),radial-gradient(ellipse at 82% 28%,rgba(43,104,157,.30) 0,transparent 38%),radial-gradient(ellipse at 52% 100%,rgba(37,91,139,.34) 0,transparent 42%),linear-gradient(135deg,#07172b 0%,#0b2541 48%,#102f50 100%);background-attachment:fixed}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;}
 header{height:72px;background:#071a33eF;border-bottom:1px solid #ffffff20;display:flex;align-items:center;justify-content:space-between;padding:0 5%;gap:14px;color:#fff}
 .brand{font-weight:900;letter-spacing:.18em;color:#fff;display:flex;align-items:center;gap:11px}.brand-mark{width:34px;height:34px;border:1px solid #b8c9d9;border-radius:9px;display:grid;place-items:center;color:#dce7f1;font-size:16px}
 header a{color:#d5e4f2;font-size:12px;text-decoration:none;font-weight:750;letter-spacing:.06em}
@@ -260,7 +260,7 @@ body:not(.polaris-mode) #polarisAiAnswer{background:#fff}
 
 
 /* Diseño confirmado: fondo azul de página y formulario integrado, sin tarjetas */
-body{background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.88),rgba(7,30,52,.72)),url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed}
+body{background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.88),rgba(7,30,52,.72)),url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');background-size:cover;background-position:center;background-repeat:no-repeat;}
 /* Fondo fotográfico adaptado también a móviles */
 @media(max-width:760px){body:not(.polaris-mode){min-height:100vh;min-height:100svh;background-size:cover;background-position:center center;background-repeat:no-repeat;background-attachment:scroll;background-color:#061426}}
 
@@ -373,8 +373,8 @@ body.editor-active .back-to-modes{display:inline-flex}
 
 /* Flujo unificado: una sola pantalla de edición y vista previa legible */
 body.polaris-mode{
- background:radial-gradient(ellipse at 15% 15%,#244d70 0,transparent 38%),radial-gradient(ellipse at 85% 80%,#183b5b 0,transparent 34%),linear-gradient(135deg,#061426,#0b2038 55%,#102d49);
- background-attachment:fixed;
+ 
+ 
  color:#f0f5fa;
 }
 body.polaris-mode main{width:100%;max-width:none;margin:0;padding:30px clamp(18px,4vw,56px) 56px}
