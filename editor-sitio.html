@@ -680,7 +680,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
 try{
  const saved=JSON.parse(localStorage.getItem(clavePolaris)||'null');
  const modalidadGuardada=localStorage.getItem(claveModalidad);
- if(saved||modalidadGuardada){
+ if(modalidadGuardada){
   selectorModalidad.style.display='none';
   editorWorkspace.hidden=false;
   if(modalidadGuardada==='desde-cero')document.body.classList.add('polaris-mode');
