@@ -79,5 +79,14 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:13px 0;color:#fff;lett
  </div>
 </main>
 
+<script>
+(function(){
+ const root=document.documentElement, body=document.body;
+ function hideLeavingPage(){root.style.backgroundColor='#061426';body.style.visibility='hidden';}
+ document.querySelectorAll('a.choice[href]').forEach(link=>link.addEventListener('click',hideLeavingPage));
+ window.addEventListener('pagehide',hideLeavingPage);
+ window.addEventListener('pageshow',()=>{body.style.visibility='visible';root.style.backgroundColor='';});
+})();
+</script>
 </body>
 </html>
