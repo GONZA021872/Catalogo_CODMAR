@@ -343,6 +343,10 @@ input[type="file"]::file-selector-button{
 @media(max-width:520px){#polarisAiAssistant .actions button{width:100%}#polarisAiVoice{width:100%;max-width:none!important}}
 
 
+/* Encabezado limpio del editor manual: una sola flecha para regresar */
+.back-arrow-only{width:40px;height:40px;padding:0;margin:0;display:none;align-items:center;justify-content:center;border-radius:50%;font-size:25px;line-height:1;text-decoration:none;letter-spacing:0}
+body.editor-active .back-arrow-only{display:flex}
+
 /* Navegación entre modalidades y editor */
 .back-to-modes{display:none;align-items:center;gap:8px;padding:9px 13px;border:1px solid #a9bfd3;border-radius:8px;background:#ffffff12;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
 body.editor-active .back-to-modes{display:inline-flex}
@@ -419,7 +423,7 @@ body.manual-mode #polarisAiAssistant{display:none!important} body.manual-mode #m
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO · EDICIÓN MANUAL</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="back-to-modes" href="plantillas.html">← MODOS DE CREACIÓN</a><a class="back-to-modes" href="editor-ia.html">ASISTENTE IA</a></div></header>
+<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO · EDICIÓN MANUAL</div><a class="back-to-modes back-arrow-only" href="plantillas.html" aria-label="Regresar al creador de páginas" title="Regresar">←</a></header>
 <main>
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
