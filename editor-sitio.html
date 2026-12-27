@@ -494,7 +494,16 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
 (function(){
  const POLARIS_SUPABASE_URL="https://lkajqjiiqatleydroibw.supabase.co";
  const POLARIS_SUPABASE_KEY="sb_publishable_tfOFSgp4Rq8Q6WKSWhstaA_VsdxHk9D";
- const polarisSupabase=window.supabase.createClient(POLARIS_SUPABASE_URL,POLARIS_SUPABASE_KEY);
+ let polarisSupabase=null;
+ try{
+  if(window.supabase&&typeof window.supabase.createClient==='function'){
+   polarisSupabase=window.supabase.createClient(POLARIS_SUPABASE_URL,POLARIS_SUPABASE_KEY);
+  }else{
+   console.warn('Supabase no está disponible. El editor seguirá funcionando; el asistente requiere conexión.');
+  }
+ }catch(error){
+  console.error('No se pudo inicializar la conexión de CODMAR:',error);
+ }
  const aiSend=document.getElementById('polarisAiSend');
  const aiPrompt=document.getElementById('polarisAiPrompt');
  const aiStatus=document.getElementById('polarisAiStatus');
@@ -607,6 +616,7 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
   if(!prompt){aiStatus.textContent='Escribe primero qué necesitas para tu página.';aiPrompt.focus();return;}
   aiSend.disabled=true;aiSend.textContent='CONSULTANDO…';aiStatus.textContent='Conectando con el asistente de Polaris…';aiAnswer.style.display='none';
   try{
+   if(!polarisSupabase){throw new Error('El editor está disponible, pero no se pudo conectar con el servicio del asistente. Recarga la página e inténtalo nuevamente.');}
    const {data:{session},error:sessionError}=await polarisSupabase.auth.getSession();
    if(sessionError) throw sessionError;
    if(!session?.access_token){aiStatus.textContent='Inicia sesión en CODMAR para utilizar el asistente.';return;}
