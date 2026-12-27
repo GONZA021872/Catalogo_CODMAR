@@ -341,7 +341,7 @@ input[type="file"]::file-selector-button{
 .back-to-modes{display:none;align-items:center;gap:8px;padding:9px 13px;border:1px solid #a9bfd3;border-radius:8px;background:#ffffff12;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
 body.editor-active .back-to-modes{display:inline-flex}
 .back-to-modes:hover{background:#ffffff25;border-color:#fff}
-.back-to-modes:hover{background:#edf4fa;border-color:#173e63}
+.back-to-modes:hover{background:#ffffff25;border-color:#fff}
 .editor-intro{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .editor-intro p{margin:0 0 10px}
 
@@ -699,6 +699,7 @@ try{
  const modalidadGuardada=localStorage.getItem(claveModalidad);
  if(modalidadGuardada){
   selectorModalidad.style.display='none';
+  document.body.classList.add('editor-active');
   editorWorkspace.hidden=false;
   if(modalidadGuardada==='desde-cero')document.body.classList.add('polaris-mode');
  }
