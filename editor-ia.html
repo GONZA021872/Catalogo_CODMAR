@@ -443,6 +443,8 @@ body.polaris-mode{
  }
 }
 
+/* No mostrar una vista previa vacía: aparece cuando la IA aplica contenido real */
+body.ai-mode:not(.ai-preview-ready) #vistaPolaris{display:none!important}
 </style>
 </head>
 <body>
@@ -664,8 +666,7 @@ body.polaris-mode{
    const card=rejilla.querySelector('[data-cover-id="'+item.id+'"]');
    if(card)elegirPortada(item,card);
    aiCoverProposal.hidden=true;
-   document.getElementById('vistaPolaris').scrollIntoView({behavior:'smooth',block:'start'});
-   aiStatus.textContent='Portada aceptada y aplicada. Revisa la vista previa de Polaris México.';
+   aiStatus.textContent='Portada aceptada. Seguiremos construyendo la página paso a paso con la IA.';
   });
   const gallery=document.createElement('button');gallery.type='button';gallery.className='secondary';gallery.textContent='VER GALERÍA';
   gallery.addEventListener('click',()=>{galeria.classList.add('open');});
@@ -791,6 +792,7 @@ aiApply.addEventListener('click',()=>{
  if(aiPageDraft.activity)document.getElementById('actividad').value=aiPageDraft.activity;
  if(aiPageDraft.description)document.getElementById('descripcion').value=aiPageDraft.description;
  contenidoIA=aiPageDraft;
+ document.body.classList.add('ai-preview-ready');
  renderGeneratedPreview(contenidoIA);
  actualizarVista();
  aiApply.hidden=true;
@@ -829,7 +831,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
  document.getElementById('limpiar').addEventListener('click',()=>{
   fields.forEach(id=>document.getElementById(id).value='');
   document.getElementById('logotipo').value='';logoData='';
-  contenidoIA=null;aiPageDraft=null;aiApply.hidden=true;renderGeneratedPreview(null);
+  contenidoIA=null;aiPageDraft=null;aiApply.hidden=true;document.body.classList.remove('ai-preview-ready');renderGeneratedPreview(null);
   document.getElementById('portada').value='';portadaData='';portadaUrl='';imagenElegida.removeAttribute('src');imagenElegida.style.display='none';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));
   try{localStorage.removeItem(clavePolaris);}catch(e){}actualizarVista();document.getElementById('mensaje').textContent='Formulario limpio.';
  });
