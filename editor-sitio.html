@@ -426,15 +426,7 @@ body.manual-mode #polarisAiAssistant{display:none!important} body.manual-mode #m
   <h1 id="titulo">Edición manual de Polaris México</h1>
   <p class="intro">Personaliza los datos, portada, logotipo y contenido de tu página directamente.</p>
  </div>
- <section id="modalidadCreacion" aria-labelledby="tituloModalidad">
-  <h2 id="tituloModalidad">¿Cómo deseas crear la página de Polaris México?</h2>
-  <p>Puedes comenzar con una página en blanco o elegir una portada prediseñada. En ambos casos podrás editar el contenido y personalizar el resultado.</p>
-  <div class="creation-options">
-   <button class="creation-option" id="crearDesdeCero" type="button"><strong>CREAR DESDE CERO</strong><span>Comienza sin una portada prediseñada y construye la página paso a paso.</span></button>
-   <button class="creation-option" id="usarPlantilla" type="button"><strong>USAR UNA PLANTILLA</strong><span>Elige una de las portadas disponibles y personaliza la página con tus propios contenidos.</span></button>
-  </div>
- </section>
- <div class="layout" id="editorWorkspace" hidden>
+ <div class="layout" id="editorWorkspace">
   <div class="editor-intro">
    <h2>Editar página de Polaris México</h2>
    <p>Completa los apartados. Los cambios aparecerán directamente en la página.</p>
@@ -737,9 +729,7 @@ body.manual-mode #polarisAiAssistant{display:none!important} body.manual-mode #m
  
 const v=id=>document.getElementById(id).value.trim();
 const clavePolaris='polaris_mexico_pagina_v1';
-const selectorModalidad=document.getElementById('modalidadCreacion');
 const editorWorkspace=document.getElementById('editorWorkspace');
-selectorModalidad.style.display='none';
 editorWorkspace.hidden=false;
 document.body.classList.add('editor-active','manual-mode');
 function renderGeneratedPreview(data){
