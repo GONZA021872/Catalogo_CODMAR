@@ -12,6 +12,9 @@ body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,"Segoe UI",Ari
 header{height:72px;background:#071a33eF;border-bottom:1px solid #ffffff20;display:flex;align-items:center;justify-content:space-between;padding:0 5%;gap:14px;color:#fff}
 .brand{font-weight:900;letter-spacing:.18em;color:#fff;display:flex;align-items:center;gap:11px}.brand-mark{width:34px;height:34px;border:1px solid #b8c9d9;border-radius:9px;display:grid;place-items:center;color:#dce7f1;font-size:16px}
 header a{color:#d5e4f2;font-size:12px;text-decoration:none;font-weight:750;letter-spacing:.06em}
+/* Encabezado limpio del asistente IA: una sola flecha para regresar */
+.back-arrow-only{width:40px;height:40px;padding:0;margin:0;display:none;align-items:center;justify-content:center;border-radius:50%;font-size:25px;line-height:1;text-decoration:none;letter-spacing:0}
+body.editor-active .back-arrow-only{display:flex}
 main{max-width:1240px;margin:auto;padding:42px 22px 64px}
 .heading{text-align:center;margin:0 auto 30px;max-width:760px}
 .kicker{font-size:10px;letter-spacing:.24em;font-weight:850;color:#a9c9e5;margin-bottom:12px}
@@ -419,7 +422,7 @@ body.ai-mode #modalidadCreacion,body.ai-mode .editor-intro,body.ai-mode .editor-
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO · ASISTENTE IA</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="back-to-modes" href="plantillas.html">← MODOS DE CREACIÓN</a><a class="back-to-modes" href="editor-sitio.html">EDICIÓN MANUAL</a></div></header>
+<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO · ASISTENTE IA</div><a class="back-to-modes back-arrow-only" href="plantillas.html" aria-label="Regresar al creador de páginas" title="Regresar">←</a></header>
 <main>
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
