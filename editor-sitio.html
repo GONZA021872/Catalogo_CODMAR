@@ -690,7 +690,7 @@ body.editor-active.polaris-mode{
   aiStatus.textContent='La escritura y la lectura en voz alta están disponibles; el dictado requiere un navegador compatible.';
  }
 
- function mostrarPropuestaPortada(page){
+ function mostrarPropuestaPortada(page, generatedImage, imageError){
   const id=Number(page&&page.coverId);
   const item=portadas.find(cover=>cover.id===id);
   aiCoverProposal.replaceChildren();
@@ -717,7 +717,40 @@ body.editor-active.polaris-mode{
    aiCoverProposal.hidden=true;
    aiSend.click();
   });
-  actions.append(accept,gallery,another);aiCoverProposal.append(heading,img,reason,actions);aiCoverProposal.hidden=false;
+  actions.append(accept,gallery,another);aiCoverProposal.append(heading,img,reason,actions);
+  aiGeneratedImageData='';
+  if(generatedImage&&generatedImage.data&&generatedImage.mimeType){
+   aiGeneratedImageData='data:'+generatedImage.mimeType+';base64,'+generatedImage.data;
+   const generatedHeading=document.createElement('strong');
+   generatedHeading.textContent='Imagen creada por la IA para tu página:';
+   const generatedPreview=document.createElement('img');
+   generatedPreview.src=aiGeneratedImageData;
+   generatedPreview.alt='Imagen original generada por la IA para la portada';
+   generatedPreview.loading='eager';
+   const generatedNote=document.createElement('p');
+   generatedNote.textContent='Esta es una imagen nueva creada a partir de tu instrucción. Puedes aplicarla a la vista previa de tu página.';
+   const generatedActions=document.createElement('div');
+   generatedActions.className='ai-cover-actions';
+   const useGenerated=document.createElement('button');
+   useGenerated.type='button';useGenerated.className='primary';
+   useGenerated.textContent='USAR ESTA IMAGEN EN LA VISTA PREVIA';
+   useGenerated.addEventListener('click',()=>{
+    portadaData=aiGeneratedImageData;portadaUrl='';
+    imagenElegida.src=aiGeneratedImageData;imagenElegida.style.display='block';
+    document.body.classList.add('polaris-mode');
+    actualizarVista();
+    document.getElementById('vistaPolaris').scrollIntoView({behavior:'smooth',block:'start'});
+    document.getElementById('mensaje').textContent='Imagen generada aplicada a la vista previa. Puedes continuar editando tu página.';
+    aiStatus.textContent='La imagen creada por la IA ya está aplicada en la vista previa.';
+   });
+   generatedActions.appendChild(useGenerated);
+   aiCoverProposal.append(generatedHeading,generatedPreview,generatedNote,generatedActions);
+  }else if(imageError){
+   const imageWarning=document.createElement('p');
+   imageWarning.textContent=imageError;
+   aiCoverProposal.appendChild(imageWarning);
+  }
+  aiCoverProposal.hidden=false;
  }
  aiSend.addEventListener('click',async()=>{
   const prompt=aiPrompt.value.trim();
@@ -745,9 +778,9 @@ body.editor-active.polaris-mode{
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
    if(!result.answer||!result.page) throw new Error('El asistente no devolvió una propuesta de página completa.');
    aiPageDraft=result.page;
-   mostrarPropuestaPortada(aiPageDraft);
+   mostrarPropuestaPortada(aiPageDraft,result.image,result.imageError);
    aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
-   aiAnswer.style.display='block';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent='Propuesta generada. Todavía no se ha aplicado ningún cambio.';
+   aiAnswer.style.display='block';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent=result.imageError?result.imageError:(result.image?'Propuesta generada y nueva imagen creada. Revisa la imagen debajo de la respuesta y aplícala a la vista previa.':'Propuesta generada. Todavía no se ha aplicado ningún cambio.');
   }catch(error){aiStatus.textContent=error.message||'Ocurrió un error al consultar el asistente.';}
   finally{aiSend.disabled=false;aiSend.textContent='CONSULTAR AL ASISTENTE';}
  });
