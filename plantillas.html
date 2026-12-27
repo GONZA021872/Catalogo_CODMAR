@@ -54,9 +54,20 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:13px 0;color:#fff;lett
  .choice span{font-size:11px;line-height:1.4}
  .go{padding-top:10px;font-size:10px}
 }
+
+/* Transición limpia: cubrir el selector antes de abrir cualquiera de los editores */
+#codmar-page-transition{
+ position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+ background:#061426;color:#fff;opacity:0;visibility:hidden;pointer-events:none;
+ transition:opacity .08s ease,visibility .08s ease;
+}
+#codmar-page-transition span{font-weight:850;letter-spacing:.22em;font-size:14px}
+body.leaving-editor #codmar-page-transition{opacity:1;visibility:visible;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){#codmar-page-transition{transition:none}}
 </style>
 </head>
 <body>
+<div id="codmar-page-transition" aria-hidden="true"><span>CODMAR</span></div>
 <header class="topbar"><div class="brand"><span class="brand-mark">C</span> CODMAR</div><div class="top-note">CREADOR DE PÁGINAS EMPRESARIALES</div></header>
 <main>
  <div class="kicker">CREADOR DE PÁGINAS EMPRESARIALES</div>
@@ -77,5 +88,20 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:13px 0;color:#fff;lett
   </a>
  </div>
 </main>
+<script>
+(function(){
+ const cover=document.getElementById('codmar-page-transition');
+ document.querySelectorAll('.choice[href]').forEach(link=>{
+  link.addEventListener('click',function(event){
+   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   document.body.classList.add('leaving-editor');
+   cover.setAttribute('aria-hidden','false');
+   const destination=this.href;
+   window.setTimeout(()=>{window.location.assign(destination);},90);
+  });
+ });
+})();
+</script>
 </body>
 </html>
