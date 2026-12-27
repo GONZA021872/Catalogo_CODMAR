@@ -404,7 +404,14 @@ if (campoPassword && botonMostrarPassword) {
     } else if (session && sesionValidaParaNegocio) {
         console.log("Usuario autenticado:", session.user.id);
 
-        // Las cuentas existentes regresan a la plataforma y su panel de administración.
+        // La cuenta de Polaris México continúa directamente en su formulario de diseño.
+        const correoSesion = (session.user.email || "").trim().toLowerCase();
+        if (correoSesion === "mario.gm@polarisb2bsolutions.com") {
+            window.location.replace(CODMAR_URL + "editor-sitio.html");
+            return;
+        }
+
+        // Las demás cuentas existentes regresan a la plataforma y su panel de administración.
         pantallaBienvenidaLogin.style.setProperty("display", "none", "important");
         pantallaLogin.style.setProperty("display", "none", "important");
         paginaInicio.style.setProperty("display", "block", "important");
