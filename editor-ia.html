@@ -544,7 +544,7 @@ body.editor-active.polaris-mode{
      </section>
     </div>
    </div>
-   <div class="form-footer"><div><h3>¿Todo listo?</h3><p>Descarga tu página HTML cuando hayas terminado de personalizarla.</p></div><div class="actions"><button class="primary" id="descargar" type="button">DESCARGAR SITIO HTML</button><button class="secondary" id="limpiar" type="button">LIMPIAR</button></div></div>
+   <div class="form-footer"><div><h3>¿Todo listo?</h3><p>Descarga por separado la imagen de portada o el sitio HTML completo.</p></div><div class="actions"><button class="secondary" id="descargarImagen" type="button" hidden>DESCARGAR IMAGEN DE PORTADA</button><button class="primary" id="descargar" type="button">DESCARGAR SITIO HTML</button><button class="secondary" id="limpiar" type="button">LIMPIAR</button></div></div>
    <p id="mensaje" aria-live="polite"></p>
 
   <section id="vistaPolaris" aria-label="Vista previa de Polaris México">
@@ -861,6 +861,7 @@ function actualizarVista(){
  document.getElementById('vistaCorreo').textContent=v('correo')?'Correo: '+v('correo'):'Correo: pendiente de agregar';
  document.getElementById('vistaTelefono').textContent=v('telefono')?'Teléfono: '+v('telefono'):'Teléfono: pendiente de agregar';
  const imagen=portadaData||portadaUrl;
+ document.getElementById('descargarImagen').hidden=!imagen;
  document.getElementById('vistaHero').style.backgroundImage=imagen?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagen+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
  const logo=document.getElementById('vistaLogo');
  if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
@@ -885,31 +886,92 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
   document.getElementById('portada').value='';portadaData='';portadaUrl='';imagenElegida.removeAttribute('src');imagenElegida.style.display='none';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));
   try{localStorage.removeItem(clavePolaris);}catch(e){}actualizarVista();document.getElementById('mensaje').textContent='Formulario limpio.';
  });
+ document.getElementById('descargarImagen').addEventListener('click',async()=>{
+  const imagenActual=portadaData||portadaUrl;
+  if(!imagenActual){document.getElementById('mensaje').textContent='Primero genera o selecciona una imagen de portada.';return;}
+  const boton=document.getElementById('descargarImagen');
+  boton.disabled=true;boton.textContent='PREPARANDO IMAGEN…';
+  try{
+   let blob;
+   const match=imagenActual.match(/^data:([^;,]+);base64,([\s\S]+)$/);
+   if(match){
+    const binario=atob(match[2]);
+    const bytes=new Uint8Array(binario.length);
+    for(let i=0;i<binario.length;i++)bytes[i]=binario.charCodeAt(i);
+    blob=new Blob([bytes],{type:match[1]});
+   }else{
+    const respuesta=await fetch(imagenActual,{mode:'cors'});
+    if(!respuesta.ok)throw new Error('No se pudo obtener el archivo de imagen.');
+    blob=await respuesta.blob();
+   }
+   const mime=blob.type||'image/png';
+   const extension=mime.includes('jpeg')||mime.includes('jpg')?'jpg':mime.includes('webp')?'webp':mime.includes('png')?'png':'img';
+   const url=URL.createObjectURL(blob);
+   const enlace=document.createElement('a');
+   enlace.href=url;enlace.download='polaris-mexico-portada.'+extension;
+   document.body.appendChild(enlace);enlace.click();enlace.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   document.getElementById('mensaje').textContent='Se está descargando la misma imagen que aparece en la vista previa: Polaris México.';
+  }catch(error){
+   document.getElementById('mensaje').textContent='No se pudo descargar la imagen: '+(error&&error.message?error.message:'intenta nuevamente.');
+  }finally{
+   boton.disabled=false;boton.textContent='DESCARGAR IMAGEN DE PORTADA';
+  }
+ });
  document.getElementById('descargar').addEventListener('click',()=>{
   if(!v('nombre')){document.getElementById('nombre').focus();document.getElementById('mensaje').textContent='Escribe el nombre de la empresa para continuar.';return;}
   const imagenPortada=portadaData||portadaUrl;
-  const heroStyle=imagenPortada?'background-image:linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.28)),url("'+imagenPortada+'");background-size:cover;background-position:center;':'';
-   const html=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'+esc(v('nombre'))+'</title><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}body{color:#fff}.hero{min-height:calc(100vh - 126px);width:100%;padding:clamp(28px,6vw,76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;isolation:isolate;background-color:#0b2947;background-image:'+ (imagenPortada ? 'linear-gradient(90deg,rgba(4,19,38,.82),rgba(4,19,38,.28)),url("'+imagenPortada+'")' : 'linear-gradient(110deg,#0b2947,#1769b4)') + ';background-size:cover;background-position:center;background-repeat:no-repeat}.brand{min-height:126px;padding:12px 6%;display:flex;align-items:center;gap:18px;background:#fff;color:#102d4d;font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:.04em}.brand img{width:100px;height:100px;object-fit:contain}.hero,.hero *,.contact,.contact *{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.65)}.hero small{font-size:12px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,68px);line-height:1.05;max-width:900px;margin:18px 0}.hero p{font-size:clamp(16px,2vw,21px);line-height:1.7;max-width:760px;margin:0}.generated-section{width:min(100%,900px);margin-top:42px;color:#fff}.generated-section h2{font-size:clamp(21px,3vw,30px);margin:0 0 14px}.generated-section p{font-size:16px;line-height:1.7}.generated-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.generated-item{padding:15px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;font-size:14px;line-height:1.6}.generated-cta{padding:22px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff12}.contact{margin-top:clamp(35px,7vh,70px);font-size:14px;line-height:1.8;color:#fff}.contact span{display:block}
-/* El fondo se pinta una sola vez en html. El body transparente evita
-   que aparezca un bloque azul mientras el navegador carga la fotografía. */
-body,
-body.editor-active,
-body.editor-active.polaris-mode{
- background:transparent!important;
-}
-@media(max-width:760px){
- body,
- body.editor-active,
- body.editor-active.polaris-mode{
-  min-height:100vh!important;
-  min-height:100svh!important;
-  background:transparent!important;
- }
-}
-</style></head><body><header class="brand">'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'')+'<span>'+esc(v('nombre'))+'</span></header><main class="hero"><small>'+esc(tipo.toUpperCase())+'</small><h1>'+esc(v('actividad')||'Bienvenido')+'</h1><p>'+esc(v('descripcion'))+'</p>'+renderGeneratedHtml()+'<div class="contact"><span>'+esc(v('correo'))+'</span><span>'+esc(v('telefono'))+'</span></div></main>
-</body></html>`;
-  const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const nombreArchivo=(v('nombre').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g)||'pagina-empresa')+'.html';const mensaje=document.getElementById('mensaje');mensaje.textContent='';const aviso=document.createElement('span');aviso.textContent='Tu página está lista. Si la descarga no inicia automáticamente, toca este enlace: ';const enlace=document.createElement('a');enlace.href=url;enlace.download=nombreArchivo;enlace.textContent='DESCARGAR '+nombreArchivo.toUpperCase();enlace.style.cssText='display:inline-block;margin:10px 0;padding:12px 16px;background:#102d4d;color:#fff!important;border-radius:8px;font-weight:700;text-decoration:none;';mensaje.append(aviso,enlace);setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
- });
+  const fondoCss=imagenPortada?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagenPortada+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
+  const nombre=v('nombre');
+  const html=\`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>\${esc(nombre)}</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}
+body{color:#fff;background:#071a33}
+.brand{min-height:126px;padding:12px 6%;display:flex;align-items:center;gap:18px;background:#fff;color:#102d4d;font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:.04em}
+.brand img{width:100px;height:100px;object-fit:contain}
+.hero{min-height:calc(100vh - 126px);width:100%;padding:clamp(28px,6vw,76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;background-color:#0b2947;background-image:\${fondoCss};background-size:cover;background-position:center;background-repeat:no-repeat}
+.hero,.hero *,.contact,.contact *{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+.hero small{font-size:12px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}
+.hero h1{font-size:clamp(36px,6vw,68px);line-height:1.05;max-width:900px;margin:18px 0}
+.hero p{font-size:clamp(16px,2vw,21px);line-height:1.7;max-width:760px;margin:0}
+.generated-section{width:min(100%,900px);margin-top:42px;color:#fff}
+.generated-section h2{font-size:clamp(21px,3vw,30px);margin:0 0 14px}
+.generated-section p{font-size:16px;line-height:1.7}
+.generated-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.generated-item{padding:15px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;font-size:14px;line-height:1.6}
+.generated-cta{padding:22px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff12}
+.contact{margin-top:clamp(35px,7vh,70px);font-size:14px;line-height:1.8;color:#fff}
+.contact span{display:block}
+</style>
+</head>
+<body>
+<header class="brand">\${logoData?'<img src="'+logoData+'" alt="Logotipo">':''}<span>\${esc(nombre)}</span></header>
+<main class="hero">
+<small>\${esc(tipo.toUpperCase())}</small>
+<h1>\${esc(v('actividad')||nombre)}</h1>
+<p>\${esc(v('descripcion'))}</p>
+\${renderGeneratedHtml()}
+<div class="contact"><span>\${esc(v('correo'))}</span><span>\${esc(v('telefono'))}</span></div>
+</main>
+</body>
+</html>\`;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const nombreArchivo=(nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'pagina-empresa')+'.html';
+  const mensaje=document.getElementById('mensaje');mensaje.textContent='';
+  const aviso=document.createElement('span');aviso.textContent='Tu página está lista. Si la descarga no inicia automáticamente, toca este enlace: ';
+  const enlace=document.createElement('a');enlace.href=url;enlace.download=nombreArchivo;enlace.textContent='DESCARGAR '+nombreArchivo.toUpperCase();
+  enlace.style.cssText='display:inline-block;margin:10px 0;padding:12px 16px;background:#102d4d;color:#fff!important;border-radius:8px;font-weight:700;text-decoration:none;';
+  mensaje.append(aviso,enlace);
+  enlace.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
+ });;
 
 try{
  const saved=JSON.parse(localStorage.getItem(clavePolaris)||'null');
