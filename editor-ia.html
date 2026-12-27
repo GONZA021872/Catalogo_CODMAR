@@ -426,15 +426,7 @@ body.ai-mode #modalidadCreacion,body.ai-mode .editor-intro,body.ai-mode .editor-
   <h1 id="titulo">Crea tu página con IA</h1>
   <p class="intro">Describe lo que necesitas. La IA preparará una propuesta, te mostrará una portada y podrás revisar la vista previa antes de aplicar o descargar.</p>
  </div>
- <section id="modalidadCreacion" aria-labelledby="tituloModalidad">
-  <h2 id="tituloModalidad">¿Cómo deseas crear la página de Polaris México?</h2>
-  <p>Puedes comenzar con una página en blanco o elegir una portada prediseñada. En ambos casos podrás editar el contenido y personalizar el resultado.</p>
-  <div class="creation-options">
-   <button class="creation-option" id="crearDesdeCero" type="button"><strong>CREAR DESDE CERO</strong><span>Comienza sin una portada prediseñada y construye la página paso a paso.</span></button>
-   <button class="creation-option" id="usarPlantilla" type="button"><strong>USAR UNA PLANTILLA</strong><span>Elige una de las portadas disponibles y personaliza la página con tus propios contenidos.</span></button>
-  </div>
- </section>
- <div class="layout" id="editorWorkspace" hidden>
+ <div class="layout" id="editorWorkspace">
   <div class="editor-intro">
    <h2>Editar página de Polaris México</h2>
    <p>Completa los apartados. Los cambios aparecerán directamente en la página.</p>
@@ -737,9 +729,7 @@ body.ai-mode #modalidadCreacion,body.ai-mode .editor-intro,body.ai-mode .editor-
  
 const v=id=>document.getElementById(id).value.trim();
 const clavePolaris='polaris_mexico_pagina_v1';
-const selectorModalidad=document.getElementById('modalidadCreacion');
 const editorWorkspace=document.getElementById('editorWorkspace');
-selectorModalidad.style.display='none';
 editorWorkspace.hidden=false;
 document.body.classList.add('editor-active','ai-mode');
 function renderGeneratedPreview(data){
