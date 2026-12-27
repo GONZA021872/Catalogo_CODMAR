@@ -795,6 +795,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
  document.getElementById('limpiar').addEventListener('click',()=>{
   fields.forEach(id=>document.getElementById(id).value='');
   document.getElementById('logotipo').value='';logoData='';
+  contenidoIA=null;aiPageDraft=null;aiApply.hidden=true;renderGeneratedPreview(null);
   document.getElementById('portada').value='';portadaData='';portadaUrl='';imagenElegida.removeAttribute('src');imagenElegida.style.display='none';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));
   try{localStorage.removeItem(clavePolaris);}catch(e){}actualizarVista();document.getElementById('mensaje').textContent='Formulario limpio.';
  });
