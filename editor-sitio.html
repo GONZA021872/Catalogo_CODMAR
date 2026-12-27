@@ -424,17 +424,25 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
 /* Separación de los dos modos de creación */
 body.manual-mode #polarisAiAssistant{display:none!important} body.manual-mode #modalidadCreacion{display:none!important} body.manual-mode #editorWorkspace[hidden]{display:block!important}
 
-/* Fondo premium para el editor manual: azul profundo, luz y trama arquitectónica */
+/* Fondo fotográfico real del editor manual */
 body:not(.polaris-mode){
  background-color:#061426;
  background-image:
-  radial-gradient(ellipse at 12% 8%,rgba(35,151,190,.28) 0,transparent 30%),
-  radial-gradient(ellipse at 88% 16%,rgba(194,157,91,.18) 0,transparent 27%),
-  radial-gradient(ellipse at 52% 88%,rgba(34,103,157,.30) 0,transparent 38%),
-  repeating-linear-gradient(90deg,rgba(202,224,242,.025) 0,rgba(202,224,242,.025) 1px,transparent 1px,transparent 54px),
-  repeating-linear-gradient(0deg,rgba(202,224,242,.02) 0,rgba(202,224,242,.02) 1px,transparent 1px,transparent 54px),
-  linear-gradient(135deg,#061426 0%,#0a2038 48%,#102c48 100%);
+  linear-gradient(120deg,rgba(4,18,34,.84),rgba(7,30,52,.68)),
+  url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');
+ background-size:cover;
+ background-position:center;
+ background-repeat:no-repeat;
  background-attachment:fixed;
+}
+@media(max-width:760px){
+ body:not(.polaris-mode){
+  min-height:100vh;
+  min-height:100svh;
+  background-size:cover;
+  background-position:center center;
+  background-attachment:scroll;
+ }
 }
 body:not(.polaris-mode) header{
  background:rgba(4,17,32,.88);
