@@ -41,17 +41,17 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
 @media(max-width:480px){.panel{padding:19px}.site-head{align-items:flex-start;flex-direction:column}.hero{padding:42px 7%}.service-list{grid-template-columns:1fr}.preview-shell{padding:9px}}
 
 .layout{grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:20px}
-#vistaPolaris{display:none;position:relative;background:#fff;border:1px solid #dce5ee;border-radius:16px;overflow:hidden;box-shadow:0 22px 65px #020b1840;min-width:0}
+#vistaPolaris{display:none;position:relative;display:none;flex-direction:column;width:100%;min-height:100vh;background:#fff;border:1px solid #dce5ee;border-radius:16px;overflow:hidden;box-shadow:0 22px 65px #020b1840;min-width:0}
 .polaris-mode{background:#eef2f6}
 .polaris-mode header{background:#071a33}
 .polaris-mode header a,.polaris-mode .heading{display:none}
-.polaris-mode main{max-width:1500px;padding-top:18px}
+.polaris-mode main{max-width:none;width:100%;padding:0}
 .polaris-mode #vistaPolaris{display:block}
 .polaris-mode .panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .polaris-top{position:relative;z-index:2;padding:12px 6%;display:flex;align-items:center;gap:18px;border-bottom:1px solid #e7edf3;min-height:126px;background:#fff}
 .polaris-top img{width:100px;height:100px;max-width:100px;max-height:100px;object-fit:contain;display:none;flex:0 0 100px}
 .polaris-top strong{font-size:19px;letter-spacing:.04em;color:#102d4d}
-.polaris-hero{min-height:calc(100vh - 126px);padding:60px 8%;display:flex;flex-direction:column;justify-content:center;color:white;background-color:#0b2947;background-position:center;background-size:cover;background-repeat:no-repeat}
+.polaris-hero{flex:1 0 auto;width:100%;min-height:calc(100vh - 126px);padding:60px 8%;display:flex;flex-direction:column;justify-content:center;color:white;background-color:#0b2947;background-position:center;background-size:cover;background-repeat:no-repeat}
 .polaris-hero small{font-size:11px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}
 .polaris-hero h2{font-size:clamp(30px,4vw,52px);line-height:1.08;margin:14px 0}
 .polaris-hero p{font-size:15px;line-height:1.7;max-width:680px}
