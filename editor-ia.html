@@ -511,7 +511,7 @@ body.editor-active.polaris-mode{
      </select>
      <button class="secondary" id="polarisAiStop" type="button">DETENER AUDIO</button>
     </div>
-    <p id="polarisAiStatus" role="status" aria-live="polite" style="font-size:12px;color:#52657a;line-height:1.5;margin:10px 0 0"></p>
+    <p id="polarisAiStatus" role="status" aria-live="polite" style="display:block;min-height:20px;font-size:14px;font-weight:600;color:#ffffff;line-height:1.55;margin:12px 0 0;padding:8px 10px;border-left:3px solid #d8bd82;background:#ffffff12;border-radius:5px"></p>
     <div id="polarisAiAnswer" style="display:none;white-space:pre-wrap;margin-top:12px;padding:13px;border-radius:9px;background:white;border:1px solid #dce5ee;color:#23364b;font-size:13px;line-height:1.65"></div>
     <div id="polarisAiCoverProposal" class="ai-cover-proposal" hidden aria-live="polite"></div>
     <div class="actions" style="margin-top:10px"><button class="primary" id="polarisAiApply" type="button" hidden>APLICAR CONTENIDO A LA PÁGINA</button></div>
@@ -752,9 +752,14 @@ body.editor-active.polaris-mode{
   aiSend.disabled=true;aiSend.textContent='CONSULTANDO…';aiStatus.textContent='Conectando con el asistente de Polaris…';aiAnswer.style.display='none';
   try{
    if(!polarisSupabase){throw new Error('El editor está disponible, pero no se pudo conectar con el servicio del asistente. Recarga la página e inténtalo nuevamente.');}
-   const {data:{session},error:sessionError}=await polarisSupabase.auth.getSession();
+   let {data:{session},error:sessionError}=await polarisSupabase.auth.getSession();
    if(sessionError) throw sessionError;
-   if(!session?.access_token){aiStatus.textContent='Inicia sesión en CODMAR para utilizar el asistente.';return;}
+   if(!session?.access_token){
+    const refreshed=await polarisSupabase.auth.refreshSession();
+    if(refreshed.error) throw refreshed.error;
+    session=refreshed.data.session;
+   }
+   if(!session?.access_token) throw new Error('No se encontró una sesión activa de CODMAR. Cierra sesión, vuelve a entrar y prueba nuevamente.');
    const contexto={
     empresa:document.getElementById('nombre').value.trim()||'Polaris México',
     actividad:document.getElementById('actividad').value.trim(),
@@ -774,7 +779,12 @@ body.editor-active.polaris-mode{
    mostrarPropuestaPortada(aiPageDraft,result.image,result.imageError);
    aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
    aiAnswer.style.display='block';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent=result.imageError?result.imageError:(result.image?'Propuesta generada y nueva imagen creada. Revisa la imagen debajo de la respuesta y aplícala a la vista previa.':'Propuesta generada. Todavía no se ha aplicado ningún cambio.');
-  }catch(error){aiStatus.textContent=error.message||'Ocurrió un error al consultar el asistente.';}
+  }catch(error){
+   const detail=error&&error.message?error.message:'Ocurrió un error inesperado al consultar el asistente.';
+   aiStatus.textContent='No se pudo completar la consulta: '+detail;
+   aiAnswer.textContent='El asistente no pudo responder esta vez. Revisa el mensaje anterior y vuelve a intentarlo. Tus datos y los demás controles del editor no se han modificado.';
+   aiAnswer.style.display='block';
+  }
   finally{aiSend.disabled=false;aiSend.textContent='CONSULTAR AL ASISTENTE';}
  });
 
