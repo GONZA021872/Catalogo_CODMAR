@@ -335,6 +335,20 @@ input[type="file"]::file-selector-button{
 #polarisAiVoice option{color:#17263b;background:#fff}
 #polarisAiMic:disabled,#polarisAiSpeak:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:520px){#polarisAiAssistant .actions button{width:100%}#polarisAiVoice{width:100%;max-width:none!important}}
+
+
+/* Selector inicial: modalidades de creación de páginas */
+#modalidadCreacion{max-width:980px;margin:28px auto 36px;padding:28px;border:1px solid #ffffff35;border-radius:18px;background:#ffffff0b;backdrop-filter:blur(8px);color:#fff}
+#modalidadCreacion h2{margin:0 0 8px;color:#fff;font-size:22px}
+#modalidadCreacion>p{margin:0 0 20px;color:#c4d3e1;font-size:13px;line-height:1.6}
+.creation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.creation-option{min-height:150px;padding:22px;text-align:left;border:1px solid #ffffff45;border-radius:13px;background:linear-gradient(145deg,#173e63,#0b2947);color:#fff;transition:transform .18s,border-color .18s}
+.creation-option:hover{transform:translateY(-2px);border-color:#d9c49a}
+.creation-option strong{display:block;font-size:16px;margin-bottom:8px}
+.creation-option span{display:block;color:#d4e0eb;font-size:12px;line-height:1.55;font-weight:500}
+#editorWorkspace[hidden]{display:none!important}
+@media(max-width:650px){#modalidadCreacion{margin:18px 0;padding:19px}.creation-options{grid-template-columns:1fr}.creation-option{min-height:120px}}
+
 </style>
 </head>
 <body>
@@ -345,7 +359,15 @@ input[type="file"]::file-selector-button{
   <h1 id="titulo">Personalizar empresa</h1>
   <p class="intro">Elige una portada y comienza a construir la página de Polaris México.</p>
  </div>
- <div class="layout">
+ <section id="modalidadCreacion" aria-labelledby="tituloModalidad">
+  <h2 id="tituloModalidad">¿Cómo deseas crear la página de Polaris México?</h2>
+  <p>Puedes comenzar con una página en blanco o elegir una portada prediseñada. En ambos casos podrás editar el contenido y personalizar el resultado.</p>
+  <div class="creation-options">
+   <button class="creation-option" id="crearDesdeCero" type="button"><strong>CREAR DESDE CERO</strong><span>Comienza sin una portada prediseñada y construye la página paso a paso.</span></button>
+   <button class="creation-option" id="usarPlantilla" type="button"><strong>USAR UNA PLANTILLA</strong><span>Elige una de las portadas disponibles y personaliza la página con tus propios contenidos.</span></button>
+  </div>
+ </section>
+ <div class="layout" id="editorWorkspace" hidden>
   <div class="editor-intro">
    <h2>Editar página de Polaris México</h2>
    <p>Completa los apartados. Los cambios aparecerán directamente en la página.</p>
@@ -595,6 +617,24 @@ input[type="file"]::file-selector-button{
  
 const v=id=>document.getElementById(id).value.trim();
 const clavePolaris='polaris_mexico_pagina_v1';
+const claveModalidad='polaris_creation_mode_v1';
+const selectorModalidad=document.getElementById('modalidadCreacion');
+const editorWorkspace=document.getElementById('editorWorkspace');
+function iniciarCreacion(modalidad){
+ try{localStorage.setItem(claveModalidad,modalidad);}catch(e){}
+ selectorModalidad.style.display='none';
+ editorWorkspace.hidden=false;
+ if(modalidad==='desde-cero'){
+  document.body.classList.add('polaris-mode');
+  actualizarVista();
+  document.getElementById('mensaje').textContent='Comenzaste una página desde cero. Puedes completar la información y personalizarla.';
+ }else{
+  document.getElementById('mensaje').textContent='Elige una portada para comenzar con una plantilla.';
+  galeria.classList.add('open');
+ }
+}
+document.getElementById('crearDesdeCero').addEventListener('click',()=>iniciarCreacion('desde-cero'));
+document.getElementById('usarPlantilla').addEventListener('click',()=>iniciarCreacion('plantilla'));
 function actualizarVista(){
  const nombre=v('nombre')||'Polaris México';
  const actividad=v('actividad')||'Presentación empresarial';
@@ -639,6 +679,12 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
 
 try{
  const saved=JSON.parse(localStorage.getItem(clavePolaris)||'null');
+ const modalidadGuardada=localStorage.getItem(claveModalidad);
+ if(saved||modalidadGuardada){
+  selectorModalidad.style.display='none';
+  editorWorkspace.hidden=false;
+  if(modalidadGuardada==='desde-cero')document.body.classList.add('polaris-mode');
+ }
  if(saved){
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
   portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';
