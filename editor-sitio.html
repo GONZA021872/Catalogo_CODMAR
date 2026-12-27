@@ -252,6 +252,58 @@ body:not(.polaris-mode) .form-footer h3{color:#fff}
 body:not(.polaris-mode) .form-footer p{color:#c4d3e1}
 body:not(.polaris-mode) #polarisAiAnswer{background:#fff}
 
+
+/* Diseño confirmado: fondo azul de página y formulario integrado, sin tarjetas */
+body:not(.polaris-mode){background:radial-gradient(ellipse at 15% 15%,#244d70 0,transparent 38%),radial-gradient(ellipse at 85% 80%,#183b5b 0,transparent 34%),linear-gradient(135deg,#061426,#0b2038 55%,#102d49);background-attachment:fixed}
+body:not(.polaris-mode) main{width:100%;max-width:none;margin:0;padding:34px clamp(22px,4vw,64px) 56px}
+body:not(.polaris-mode) .layout{display:block;width:100%;max-width:none;margin:0}
+body:not(.polaris-mode) .editor-intro{margin:0 0 12px;padding:0}
+body:not(.polaris-mode) .editor-intro h2{color:#fff;font-size:22px;margin:0 0 5px}
+body:not(.polaris-mode) .editor-intro p{color:#c4d3e1;margin:0;font-size:13px}
+body:not(.polaris-mode) #polarisAiAssistant,
+body:not(.polaris-mode) .editor-section,
+body:not(.polaris-mode) .cover-panel,
+body:not(.polaris-mode) .logo-section{
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:22px 0!important;margin:0!important;
+}
+body:not(.polaris-mode) #polarisAiAssistant{border-bottom:1px solid #ffffff35!important}
+body:not(.polaris-mode) .editor-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.8fr);gap:clamp(28px,4vw,64px);align-items:start;margin-top:10px}
+body:not(.polaris-mode) .editor-side{display:grid;gap:18px}
+body:not(.polaris-mode) .business-fields{border-bottom:1px solid #ffffff35!important}
+body:not(.polaris-mode) .section-heading,
+body:not(.polaris-mode) .assistant-heading{margin-bottom:16px}
+body:not(.polaris-mode) .section-heading h3,
+body:not(.polaris-mode) .assistant-heading h3{color:#fff;font-size:16px}
+body:not(.polaris-mode) .section-heading p,
+body:not(.polaris-mode) .assistant-heading p,
+body:not(.polaris-mode) .assistant-body>p,
+body:not(.polaris-mode) .field-help{color:#c4d3e1}
+body:not(.polaris-mode) .assistant-icon{background:#dce8f3;color:#102d4d;box-shadow:none}
+body:not(.polaris-mode) .section-number{background:#dce8f3;color:#102d4d}
+body:not(.polaris-mode) .assistant-card label,
+body:not(.polaris-mode) .field-item label{color:#f0f5fa;font-size:12px}
+body:not(.polaris-mode) .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}
+body:not(.polaris-mode) .field-wide{grid-column:1/-1}
+body:not(.polaris-mode) .field-item input,
+body:not(.polaris-mode) .field-item textarea,
+body:not(.polaris-mode) #polarisAiPrompt{width:100%;background:#fff;color:#17263b;border:1px solid #d5dee8;border-radius:8px}
+body:not(.polaris-mode) .cover-picker{display:flex;align-items:flex-start;flex-direction:column;gap:12px}
+body:not(.polaris-mode) .cover-picker button{width:auto;min-width:210px}
+body:not(.polaris-mode) .cover-selected{width:100%;height:190px;object-fit:cover}
+body:not(.polaris-mode) #logotipo{max-width:100%;background:#fff;color:#17263b}
+body:not(.polaris-mode) .form-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:4px;padding:22px 0;background:transparent;border:0;border-top:1px solid #ffffff35;border-radius:0}
+body:not(.polaris-mode) .form-footer h3{color:#fff}
+body:not(.polaris-mode) .form-footer p{color:#c4d3e1}
+body:not(.polaris-mode) #mensaje{color:#dce8f3}
+@media(max-width:760px){
+ body:not(.polaris-mode) main{padding:24px 16px 38px}
+ body:not(.polaris-mode) .editor-grid{grid-template-columns:1fr;gap:10px}
+ body:not(.polaris-mode) .field-grid{grid-template-columns:1fr}
+ body:not(.polaris-mode) .field-wide{grid-column:auto}
+ body:not(.polaris-mode) .form-footer{align-items:flex-start;flex-direction:column}
+}
+
 </style>
 </head>
 <body>
