@@ -330,6 +330,11 @@ input[type="file"]::file-selector-button{
 }
 #polarisAiAnswer{background:#ffffff12!important;color:#fff!important;border-color:#a9bfd3!important}
 
+
+#polarisAiVoice{color:#fff!important}
+#polarisAiVoice option{color:#17263b;background:#fff}
+#polarisAiMic:disabled,#polarisAiSpeak:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:520px){#polarisAiAssistant .actions button{width:100%}#polarisAiVoice{width:100%;max-width:none!important}}
 </style>
 </head>
 <body>
@@ -351,7 +356,18 @@ input[type="file"]::file-selector-button{
     <p style="font-size:12px;line-height:1.5;color:#52657a;margin:8px 0 12px">Cuéntame qué deseas comunicar y te ayudaré a definir el contenido, las secciones y la presentación de tu página. Tú decides qué cambios aplicar.</p>
     <label for="polarisAiPrompt">¿Qué te gustaría preparar para tu página?</label>
     <textarea id="polarisAiPrompt" rows="3" placeholder="Ej. Ayúdame a redactar una presentación profesional de Polaris México y explicar nuestros servicios."></textarea>
-    <div class="actions" style="margin-top:10px"><button class="primary" id="polarisAiSend" type="button">CONSULTAR AL ASISTENTE</button></div>
+    <div class="actions" style="margin-top:10px;align-items:center">
+     <button class="primary" id="polarisAiSend" type="button">CONSULTAR AL ASISTENTE</button>
+     <button class="secondary" id="polarisAiMic" type="button" aria-label="Hablar con el asistente">🎙️ HABLAR</button>
+     <button class="secondary" id="polarisAiSpeak" type="button" disabled>🔊 ESCUCHAR RESPUESTA</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+     <label for="polarisAiVoice" style="margin:0;color:#e6edf5">Voz del asistente:</label>
+     <select id="polarisAiVoice" style="max-width:320px;min-width:220px;padding:9px;border:1px solid #a9bfd3;border-radius:8px;background:#ffffff12;color:#fff">
+      <option value="">Voz predeterminada en español</option>
+     </select>
+     <button class="secondary" id="polarisAiStop" type="button">DETENER AUDIO</button>
+    </div>
     <p id="polarisAiStatus" role="status" aria-live="polite" style="font-size:12px;color:#52657a;line-height:1.5;margin:10px 0 0"></p>
     <div id="polarisAiAnswer" style="display:none;white-space:pre-wrap;margin-top:12px;padding:13px;border-radius:9px;background:white;border:1px solid #dce5ee;color:#23364b;font-size:13px;line-height:1.65"></div>
     </div>
@@ -402,7 +418,71 @@ input[type="file"]::file-selector-button{
  const aiSend=document.getElementById('polarisAiSend');
  const aiPrompt=document.getElementById('polarisAiPrompt');
  const aiStatus=document.getElementById('polarisAiStatus');
+
  const aiAnswer=document.getElementById('polarisAiAnswer');
+ const aiMic=document.getElementById('polarisAiMic');
+ const aiSpeak=document.getElementById('polarisAiSpeak');
+ const aiStop=document.getElementById('polarisAiStop');
+ const aiVoice=document.getElementById('polarisAiVoice');
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null;
+ let voices=[];
+ function loadPolarisVoices(){
+  if(!('speechSynthesis' in window))return;
+  voices=window.speechSynthesis.getVoices();
+  const previous=aiVoice.value;
+  aiVoice.innerHTML='<option value="">Voz predeterminada en español</option>';
+  voices.forEach((voice,index)=>{
+   const option=document.createElement('option');
+   option.value=String(index);
+   option.textContent=voice.name+' ('+voice.lang+')'+(voice.default?' · predeterminada':'');
+   aiVoice.appendChild(option);
+  });
+  if(previous&&voices[Number(previous)])aiVoice.value=previous;
+ }
+ if('speechSynthesis' in window){
+  loadPolarisVoices();
+  window.speechSynthesis.onvoiceschanged=loadPolarisVoices;
+ }else{
+  aiSpeak.disabled=true;
+  aiStop.disabled=true;
+ }
+ function speakPolarisAnswer(){
+  const text=aiAnswer.textContent.trim();
+  if(!text){aiStatus.textContent='Primero consulta al asistente para obtener una respuesta.';return;}
+  if(!('speechSynthesis' in window)){aiStatus.textContent='Este navegador no permite reproducir voz.';return;}
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang='es-MX';
+  const selected=aiVoice.value!==''?voices[Number(aiVoice.value)]:null;
+  if(selected){utterance.voice=selected;utterance.lang=selected.lang;}
+  utterance.rate=1;
+  utterance.onstart=()=>{aiStatus.textContent='Reproduciendo la respuesta…';};
+  utterance.onend=()=>{aiStatus.textContent='Terminó la lectura de la respuesta.';};
+  utterance.onerror=()=>{aiStatus.textContent='No se pudo reproducir el audio en este navegador.';};
+  window.speechSynthesis.speak(utterance);
+ }
+ aiSpeak.addEventListener('click',speakPolarisAnswer);
+ aiStop.addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();if(recognition)recognition.stop();aiMic.textContent='🎙️ HABLAR';aiStatus.textContent='Audio detenido.';});
+ if(SpeechRecognition){
+  recognition=new SpeechRecognition();
+  recognition.lang='es-MX';
+  recognition.continuous=false;
+  recognition.interimResults=false;
+  recognition.onstart=()=>{aiMic.textContent='⏹️ DETENER DICTADO';aiStatus.textContent='Te escucho. Habla ahora…';};
+  recognition.onresult=event=>{
+   const spoken=Array.from(event.results).map(item=>item[0].transcript).join(' ').trim();
+   if(spoken){aiPrompt.value=(aiPrompt.value.trim()?aiPrompt.value.trim()+' ':'')+spoken;aiPrompt.focus();aiStatus.textContent='Texto reconocido. Puedes revisarlo y consultar al asistente.';}
+  };
+  recognition.onerror=event=>{aiStatus.textContent=event.error==='not-allowed'?'Permite el acceso al micrófono en tu navegador.':'No se pudo reconocer la voz. Intenta nuevamente.';};
+  recognition.onend=()=>{aiMic.textContent='🎙️ HABLAR';};
+  aiMic.addEventListener('click',()=>{try{if(aiMic.textContent.includes('DETENER'))recognition.stop();else recognition.start();}catch(e){aiStatus.textContent='El micrófono ya está activo o no está disponible.';}});
+ }else{
+  aiMic.disabled=true;
+  aiMic.title='El reconocimiento de voz no está disponible en este navegador.';
+  aiStatus.textContent='La escritura y la lectura en voz alta están disponibles; el dictado requiere un navegador compatible.';
+ }
+
  aiSend.addEventListener('click',async()=>{
   const prompt=aiPrompt.value.trim();
   if(!prompt){aiStatus.textContent='Escribe primero qué necesitas para tu página.';aiPrompt.focus();return;}
@@ -426,7 +506,7 @@ input[type="file"]::file-selector-button{
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
    if(!result.answer) throw new Error('El asistente no devolvió una respuesta.');
-   aiAnswer.textContent=result.answer;aiAnswer.style.display='block';aiStatus.textContent='Respuesta recibida. Revisa la propuesta y decide qué deseas incorporar.';
+   aiAnswer.textContent=result.answer;aiAnswer.style.display='block';aiSpeak.disabled=false;aiStatus.textContent='Respuesta recibida. Puedes escucharla con el botón correspondiente.';
   }catch(error){aiStatus.textContent=error.message||'Ocurrió un error al consultar el asistente.';}
   finally{aiSend.disabled=false;aiSend.textContent='CONSULTAR AL ASISTENTE';}
  });
