@@ -511,9 +511,12 @@ body.editor-active.polaris-mode{
      </select>
      <button class="secondary" id="polarisAiStop" type="button">DETENER AUDIO</button>
     </div>
-    <p id="polarisAiStatus" role="status" aria-live="polite" style="display:block;min-height:20px;font-size:14px;font-weight:600;color:#ffffff;line-height:1.55;margin:12px 0 0;padding:8px 10px;border-left:3px solid #d8bd82;background:#ffffff12;border-radius:5px"></p>
-    <div id="polarisAiAnswer" style="display:none;white-space:pre-wrap;margin-top:12px;padding:13px;border-radius:9px;background:white;border:1px solid #dce5ee;color:#23364b;font-size:13px;line-height:1.65"></div>
-    <div id="polarisAiCoverProposal" class="ai-cover-proposal" hidden aria-live="polite"></div>
+    <div id="polarisAiResultBox" style="display:none;margin-top:16px;padding:16px;border:1px solid #d8bd82;border-radius:12px;background:#102b48;box-shadow:0 10px 28px #0003">
+     <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#e5c994;margin-bottom:10px">RESPUESTA DEL ASISTENTE CODMAR</div>
+     <p id="polarisAiStatus" role="status" aria-live="polite" style="display:block;min-height:20px;font-size:14px;font-weight:600;color:#ffffff;line-height:1.55;margin:0 0 12px;padding:8px 10px;border-left:3px solid #d8bd82;background:#ffffff12;border-radius:5px">Aquí aparecerá el resultado de tu consulta.</p>
+     <div id="polarisAiAnswer" style="display:none;white-space:pre-wrap;margin-top:12px;padding:13px;border-radius:9px;background:#fff;color:#23364b;font-size:13px;line-height:1.65"></div>
+     <div id="polarisAiCoverProposal" class="ai-cover-proposal" hidden aria-live="polite"></div>
+    </div>
     <div class="actions" style="margin-top:10px"><button class="primary" id="polarisAiApply" type="button" hidden>APLICAR CONTENIDO A LA PÁGINA</button></div>
     </div>
    </section>
@@ -573,7 +576,8 @@ body.editor-active.polaris-mode{
  }
  const aiSend=document.getElementById('polarisAiSend');
  const aiPrompt=document.getElementById('polarisAiPrompt');
- const aiStatus=document.getElementById('polarisAiStatus');
+ const aiResultBox=document.getElementById('polarisAiResultBox');
+  const aiStatus=document.getElementById('polarisAiStatus');
 
  const aiAnswer=document.getElementById('polarisAiAnswer');
  const aiCoverProposal=document.getElementById('polarisAiCoverProposal');
@@ -685,71 +689,35 @@ body.editor-active.polaris-mode{
  }
 
  function mostrarPropuestaPortada(page, generatedImage, imageError){
-  const id=Number(page&&page.coverId);
-  const item=portadas.find(cover=>cover.id===id);
-  aiCoverProposal.replaceChildren();
-  if(!item){aiCoverProposal.hidden=true;return;}
-  const heading=document.createElement('strong');heading.textContent='Portada recomendada por la IA: '+item.tema;
-  const img=document.createElement('img');img.src=item.url;img.alt='Portada recomendada: '+item.tema;
-  img.onerror=()=>{aiCoverProposal.hidden=true;aiStatus.textContent='La imagen recomendada no está disponible. Puedes abrir la galería y elegir otra portada.';};
-  const reason=document.createElement('p');reason.textContent=page.coverReason||'La IA seleccionó esta imagen para la presentación empresarial.';
-  const actions=document.createElement('div');actions.className='ai-cover-actions';
-  const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.textContent='ACEPTAR PORTADA';
-  accept.addEventListener('click',()=>{
-   const card=rejilla.querySelector('[data-cover-id="'+item.id+'"]');
-   if(card)elegirPortada(item,card);
-   aiCoverProposal.hidden=true;
-   aiStatus.textContent='Portada aceptada. Seguiremos construyendo la página paso a paso con la IA.';
-  });
-  const gallery=document.createElement('button');gallery.type='button';gallery.className='secondary';gallery.textContent='VER GALERÍA';
-  gallery.addEventListener('click',()=>{galeria.classList.add('open');});
-  const another=document.createElement('button');another.type='button';another.className='secondary';another.textContent='OTRA PROPUESTA';
-  another.addEventListener('click',()=>{
-   aiRejectedCoverIds.push(item.id);
-   aiPrompt.value=lastAiPrompt+'\n\nSugiere una portada distinta a la anterior. No repitas los identificadores '+aiRejectedCoverIds.join(', ')+'. Conserva la información de la empresa.';
-   aiCoverProposal.hidden=true;
-   aiSend.click();
-  });
-  actions.append(accept,gallery,another);aiCoverProposal.append(heading,img,reason,actions);
-  aiGeneratedImageData='';
-  if(generatedImage&&generatedImage.data&&generatedImage.mimeType){
-   aiGeneratedImageData='data:'+generatedImage.mimeType+';base64,'+generatedImage.data;
-   const generatedHeading=document.createElement('strong');
-   generatedHeading.textContent='Imagen creada por la IA para tu página:';
-   const generatedPreview=document.createElement('img');
-   generatedPreview.src=aiGeneratedImageData;
-   generatedPreview.alt='Imagen original generada por la IA para la portada';
-   generatedPreview.loading='eager';
-   const generatedNote=document.createElement('p');
-   generatedNote.textContent='Esta es una imagen nueva creada a partir de tu instrucción. Puedes aplicarla a la vista previa de tu página.';
-   const generatedActions=document.createElement('div');
-   generatedActions.className='ai-cover-actions';
-   const useGenerated=document.createElement('button');
-   useGenerated.type='button';useGenerated.className='primary';
-   useGenerated.textContent='USAR ESTA IMAGEN EN LA VISTA PREVIA';
-   useGenerated.addEventListener('click',()=>{
-    portadaData=aiGeneratedImageData;portadaUrl='';
-    imagenElegida.src=aiGeneratedImageData;imagenElegida.style.display='block';
-    document.body.classList.add('polaris-mode');
-    actualizarVista();
-    document.getElementById('vistaPolaris').scrollIntoView({behavior:'smooth',block:'start'});
-    document.getElementById('mensaje').textContent='Imagen generada aplicada a la vista previa. Puedes continuar editando tu página.';
-    aiStatus.textContent='La imagen creada por la IA ya está aplicada en la vista previa.';
-   });
-   generatedActions.appendChild(useGenerated);
-   aiCoverProposal.append(generatedHeading,generatedPreview,generatedNote,generatedActions);
-  }else if(imageError){
-   const imageWarning=document.createElement('p');
-   imageWarning.textContent=imageError;
-   aiCoverProposal.appendChild(imageWarning);
+   aiCoverProposal.replaceChildren();aiCoverProposal.hidden=true;aiGeneratedImageData='';
+   const id=Number(page&&page.coverId);const item=portadas.find(cover=>cover.id===id);
+   if(item){
+    const heading=document.createElement('strong');heading.textContent='Portada recomendada de la galería CODMAR: '+item.tema;
+    const img=document.createElement('img');img.src=item.url;img.alt='Portada recomendada: '+item.tema;img.onerror=()=>img.remove();
+    const reason=document.createElement('p');reason.textContent=page.coverReason||'La IA seleccionó esta imagen para tu página.';
+    const actions=document.createElement('div');actions.className='ai-cover-actions';
+    const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.textContent='ACEPTAR PORTADA';
+    accept.addEventListener('click',()=>{const card=rejilla.querySelector('[data-cover-id="'+item.id+'"]');if(card)elegirPortada(item,card);aiStatus.textContent='Portada aceptada.';});
+    const gallery=document.createElement('button');gallery.type='button';gallery.className='secondary';gallery.textContent='VER GALERÍA';gallery.addEventListener('click',()=>galeria.classList.add('open'));
+    actions.append(accept,gallery);aiCoverProposal.append(heading,img,reason,actions);
+   }
+   if(generatedImage&&generatedImage.data&&generatedImage.mimeType){
+    aiGeneratedImageData='data:'+generatedImage.mimeType+';base64,'+generatedImage.data;
+    const h=document.createElement('strong');h.textContent='IMAGEN GENERADA POR LA IA';
+    const preview=document.createElement('img');preview.src=aiGeneratedImageData;preview.alt='Imagen generada por la IA';preview.loading='eager';preview.style.cssText='display:block;width:100%;max-height:420px;object-fit:contain;margin:12px 0;border-radius:10px;background:#071a2b';
+    const note=document.createElement('p');note.textContent='Revisa la imagen y, si te gusta, aplícala a la vista previa de Polaris México.';
+    const actions=document.createElement('div');actions.className='ai-cover-actions';
+    const use=document.createElement('button');use.type='button';use.className='primary';use.textContent='USAR ESTA IMAGEN EN LA VISTA PREVIA';
+    use.addEventListener('click',()=>{portadaData=aiGeneratedImageData;portadaUrl='';imagenElegida.src=aiGeneratedImageData;imagenElegida.style.display='block';document.body.classList.add('polaris-mode');actualizarVista();document.getElementById('vistaPolaris').scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('mensaje').textContent='Imagen generada aplicada a la vista previa.';aiStatus.textContent='La imagen ya está aplicada en la vista previa.';});
+    actions.appendChild(use);aiCoverProposal.append(h,preview,note,actions);
+   }else if(imageError){const warning=document.createElement('p');warning.textContent='No se pudo generar la imagen: '+imageError;aiCoverProposal.appendChild(warning);}
+   if(aiCoverProposal.childElementCount)aiCoverProposal.hidden=false;
   }
-  aiCoverProposal.hidden=false;
- }
- aiSend.addEventListener('click',async()=>{
+  aiSend.addEventListener('click',async()=>{
   const prompt=aiPrompt.value.trim();
   if(!prompt){aiStatus.textContent='Escribe primero qué necesitas para tu página.';aiPrompt.focus();return;}
   lastAiPrompt=prompt;
-  aiSend.disabled=true;aiSend.textContent='CONSULTANDO…';aiStatus.textContent='Conectando con el asistente de Polaris…';aiAnswer.style.display='none';
+  aiResultBox.style.display='block';aiSend.disabled=true;aiSend.textContent='CONSULTANDO…';aiStatus.textContent='Conectando con el asistente CODMAR…';aiAnswer.style.display='none';aiCoverProposal.hidden=true;
   try{
    if(!polarisSupabase){throw new Error('El editor está disponible, pero no se pudo conectar con el servicio del asistente. Recarga la página e inténtalo nuevamente.');}
    let {data:{session},error:sessionError}=await polarisSupabase.auth.getSession();
@@ -785,7 +753,7 @@ body.editor-active.polaris-mode{
    aiAnswer.textContent='El asistente no pudo responder esta vez. Revisa el mensaje anterior y vuelve a intentarlo. Tus datos y los demás controles del editor no se han modificado.';
    aiAnswer.style.display='block';
   }
-  finally{aiSend.disabled=false;aiSend.textContent='CONSULTAR AL ASISTENTE';}
+  finally{aiResultBox.style.display='block';aiSend.disabled=false;aiSend.textContent='CONSULTAR AL ASISTENTE';}
  });
 
  const params=new URLSearchParams(location.search);
