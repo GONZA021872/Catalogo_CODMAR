@@ -583,6 +583,7 @@ body.editor-active.polaris-mode{
  const aiCoverProposal=document.getElementById('polarisAiCoverProposal');
  const aiApply=document.getElementById('polarisAiApply');
  let aiPageDraft=null;
+ let aiGeneratedImageData='';
  let lastAiPrompt='';
  let aiRejectedCoverIds=[];
  let contenidoIA=null;
@@ -714,8 +715,12 @@ body.editor-active.polaris-mode{
    if(aiCoverProposal.childElementCount)aiCoverProposal.hidden=false;
   }
   aiSend.addEventListener('click',async()=>{
+  aiResultBox.style.display='block';
+  aiStatus.textContent='Preparando tu consulta con el asistente CODMAR…';
+  aiAnswer.style.display='none';
+  aiCoverProposal.hidden=true;
   const prompt=aiPrompt.value.trim();
-  if(!prompt){aiStatus.textContent='Escribe primero qué necesitas para tu página.';aiPrompt.focus();return;}
+  if(!prompt){aiStatus.textContent='Escribe primero qué necesitas para tu página.';aiAnswer.textContent='Cuando escribas tu solicitud y vuelvas a consultar, la respuesta y la imagen aparecerán en este recuadro.';aiAnswer.style.display='block';aiPrompt.focus();return;}
   lastAiPrompt=prompt;
   aiResultBox.style.display='block';aiSend.disabled=true;aiSend.textContent='CONSULTANDO…';aiStatus.textContent='Conectando con el asistente CODMAR…';aiAnswer.style.display='none';aiCoverProposal.hidden=true;
   try{
