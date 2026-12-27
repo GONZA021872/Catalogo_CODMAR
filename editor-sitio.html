@@ -634,7 +634,7 @@ function iniciarCreacion(modalidad){
  document.body.classList.add('editor-active');
  editorWorkspace.hidden=false;
  if(modalidad==='desde-cero'){
-  document.body.classList.add('polaris-mode');
+  document.body.classList.remove('polaris-mode');
   actualizarVista();
   document.getElementById('mensaje').textContent='Comenzaste una página desde cero. Puedes completar la información y personalizarla.';
  }else{
@@ -701,7 +701,7 @@ try{
   selectorModalidad.style.display='none';
   document.body.classList.add('editor-active');
   editorWorkspace.hidden=false;
-  if(modalidadGuardada==='desde-cero')document.body.classList.add('polaris-mode');
+  if(modalidadGuardada==='desde-cero')document.body.classList.remove('polaris-mode');
  }
  if(saved){
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
