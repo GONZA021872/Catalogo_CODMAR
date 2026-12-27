@@ -75,15 +75,21 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
   <section class="panel">
    <h2>Editar página de Polaris México</h2>
    <p class="panel-note">Completa los seis apartados. Los cambios aparecerán directamente en la página.</p>
-   <section id="polarisAiAssistant" style="margin:18px 0 22px;padding:17px;border:1px solid #cbd9e7;border-radius:12px;background:linear-gradient(145deg,#f7fbff,#edf4fa)">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:7px"><span style="width:34px;height:34px;border-radius:9px;background:#102d4d;color:white;display:grid;place-items:center;font-weight:900">AI</span><div><h3 style="margin:0;color:#102d4d;font-size:16px">Asistente inteligente de Polaris</h3><div style="font-size:11px;color:#718096">Impulsado por Gemini · CODMAR</div></div></div>
+   <details id="polarisAiAssistant" style="margin:18px 0 22px;border:1px solid #cbd9e7;border-radius:12px;background:linear-gradient(145deg,#f7fbff,#edf4fa);overflow:hidden">
+    <summary style="display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none;color:#102d4d;font-weight:800">
+     <span style="width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:#102d4d;color:white;display:grid;place-items:center;font-weight:900">AI</span>
+     <span style="flex:1"><span style="display:block;font-size:14px">Asistente inteligente de Polaris</span><span style="display:block;font-size:11px;font-weight:500;color:#718096;margin-top:3px">Impulsado por Gemini · CODMAR</span></span>
+     <span aria-hidden="true" style="font-size:18px;color:#52657a">⌄</span>
+    </summary>
+    <div style="padding:0 16px 16px">
     <p style="font-size:12px;line-height:1.5;color:#52657a;margin:8px 0 12px">Cuéntame qué deseas comunicar y te ayudaré a definir el contenido, las secciones y la presentación de tu página. Tú decides qué cambios aplicar.</p>
     <label for="polarisAiPrompt">¿Qué te gustaría preparar para tu página?</label>
     <textarea id="polarisAiPrompt" rows="3" placeholder="Ej. Ayúdame a redactar una presentación profesional de Polaris México y explicar nuestros servicios."></textarea>
     <div class="actions" style="margin-top:10px"><button class="primary" id="polarisAiSend" type="button">CONSULTAR AL ASISTENTE</button></div>
     <p id="polarisAiStatus" role="status" aria-live="polite" style="font-size:12px;color:#52657a;line-height:1.5;margin:10px 0 0"></p>
     <div id="polarisAiAnswer" style="display:none;white-space:pre-wrap;margin-top:12px;padding:13px;border-radius:9px;background:white;border:1px solid #dce5ee;color:#23364b;font-size:13px;line-height:1.65"></div>
-   </section>
+    </div>
+   </details>
 
    <label>1. Elige la imagen de tu portada</label><div class="cover-picker"><button class="cover-choice" id="abrirGaleria" type="button">ELIGE UNA PORTADA</button><button class="cover-upload" id="cargarImagen" type="button">CARGAR IMAGEN</button><input id="portada" type="file" accept="image/*" hidden></div><img id="portadaSeleccionada" class="cover-selected" alt="Vista previa de la portada elegida"><div class="field-help">Explora imágenes ejecutivas distintas y selecciona la que aparecerá como portada de tu página.</div>
    <label for="nombre">1. Nombre de la empresa</label><input id="nombre" value="Polaris México" placeholder="Polaris México" autocomplete="organization" required>
