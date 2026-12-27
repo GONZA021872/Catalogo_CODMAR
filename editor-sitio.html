@@ -413,15 +413,18 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
  body.polaris-mode .field-wide{grid-column:auto}
 }
 
+
+/* Separación de los dos modos de creación */
+body.manual-mode #polarisAiAssistant{display:none!important} body.manual-mode #modalidadCreacion{display:none!important} body.manual-mode #editorWorkspace[hidden]{display:block!important}
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO</div><div style="display:flex;align-items:center;gap:14px"><button class="back-to-modes" id="volverModalidades" type="button">← Volver a las opciones</button></div></header>
+<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO · EDICIÓN MANUAL</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="back-to-modes" href="plantillas.html">← MODOS DE CREACIÓN</a><a class="back-to-modes" href="editor-ia.html">ASISTENTE IA</a></div></header>
 <main>
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
-  <h1 id="titulo">Personalizar empresa</h1>
-  <p class="intro">Elige una portada y comienza a construir la página de Polaris México.</p>
+  <h1 id="titulo">Edición manual de Polaris México</h1>
+  <p class="intro">Personaliza los datos, portada, logotipo y contenido de tu página directamente.</p>
  </div>
  <section id="modalidadCreacion" aria-labelledby="tituloModalidad">
   <h2 id="tituloModalidad">¿Cómo deseas crear la página de Polaris México?</h2>
@@ -734,33 +737,11 @@ body.polaris-mode .form-footer p{color:#c4d3e1}
  
 const v=id=>document.getElementById(id).value.trim();
 const clavePolaris='polaris_mexico_pagina_v1';
-const claveModalidad='polaris_creation_mode_v1';
 const selectorModalidad=document.getElementById('modalidadCreacion');
 const editorWorkspace=document.getElementById('editorWorkspace');
-function iniciarCreacion(modalidad){
- try{localStorage.setItem(claveModalidad,modalidad);}catch(e){}
- selectorModalidad.style.display='none';
- document.body.classList.add('editor-active');
- editorWorkspace.hidden=false;
- if(modalidad==='desde-cero'){
-  document.body.classList.remove('polaris-mode');
-  actualizarVista();
-  document.getElementById('mensaje').textContent='Comenzaste una página desde cero. Puedes completar la información y personalizarla.';
- }else{
-  document.getElementById('mensaje').textContent='Elige una portada para comenzar con una plantilla.';
-  galeria.classList.add('open');
- }
-}
-document.getElementById('crearDesdeCero').addEventListener('click',()=>iniciarCreacion('desde-cero'));
-document.getElementById('usarPlantilla').addEventListener('click',()=>iniciarCreacion('plantilla'));
-document.getElementById('volverModalidades').addEventListener('click',()=>{
- try{localStorage.removeItem(claveModalidad);}catch(e){}
- galeria.classList.remove('open');
- document.body.classList.remove('polaris-mode','editor-active');
- editorWorkspace.hidden=true;
- selectorModalidad.style.display='';
- window.scrollTo({top:0,behavior:'smooth'});
-});
+selectorModalidad.style.display='none';
+editorWorkspace.hidden=false;
+document.body.classList.add('editor-active','manual-mode');
 function renderGeneratedPreview(data){
  const host=document.getElementById('vistaSeccionesIA');
  host.replaceChildren();
@@ -845,17 +826,10 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
 
 try{
  const saved=JSON.parse(localStorage.getItem(clavePolaris)||'null');
- const modalidadGuardada=localStorage.getItem(claveModalidad);
- if(modalidadGuardada){
-  selectorModalidad.style.display='none';
-  document.body.classList.add('editor-active');
-  editorWorkspace.hidden=false;
-  if(modalidadGuardada==='desde-cero')document.body.classList.remove('polaris-mode');
- }
  if(saved){
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
   portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;
-  if(portadaData||portadaUrl){imagenElegida.src=portadaData||portadaUrl;imagenElegida.style.display='block';document.body.classList.add('polaris-mode');}
+  if(portadaData||portadaUrl){imagenElegida.src=portadaData||portadaUrl;imagenElegida.style.display='block';}
   actualizarVista();
  }
 }catch(e){console.warn('No se pudo recuperar la configuración de Polaris México.',e);}
