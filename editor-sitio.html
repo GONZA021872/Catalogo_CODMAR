@@ -338,7 +338,9 @@ input[type="file"]::file-selector-button{
 
 
 /* Navegación entre modalidades y editor */
-.back-to-modes{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 15px;border:1px solid #a9bfd3;border-radius:9px;background:#fff;color:#173e63;font-weight:700;cursor:pointer}
+.back-to-modes{display:none;align-items:center;gap:8px;padding:9px 13px;border:1px solid #a9bfd3;border-radius:8px;background:#ffffff12;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+body.editor-active .back-to-modes{display:inline-flex}
+.back-to-modes:hover{background:#ffffff25;border-color:#fff}
 .back-to-modes:hover{background:#edf4fa;border-color:#173e63}
 .editor-intro{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .editor-intro p{margin:0 0 10px}
@@ -358,7 +360,7 @@ input[type="file"]::file-selector-button{
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO</div><a href="plantillas.html">← VOLVER</a></header>
+<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO</div><div style="display:flex;align-items:center;gap:14px"><button class="back-to-modes" id="volverModalidades" type="button">← Volver a las opciones</button><a href="plantillas.html">← VOLVER</a></div></header>
 <main>
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
@@ -375,7 +377,6 @@ input[type="file"]::file-selector-button{
  </section>
  <div class="layout" id="editorWorkspace" hidden>
   <div class="editor-intro">
-   <button class="back-to-modes" id="volverModalidades" type="button">← Volver a las opciones</button>
    <h2>Editar página de Polaris México</h2>
    <p>Completa los apartados. Los cambios aparecerán directamente en la página.</p>
   </div>
@@ -630,6 +631,7 @@ const editorWorkspace=document.getElementById('editorWorkspace');
 function iniciarCreacion(modalidad){
  try{localStorage.setItem(claveModalidad,modalidad);}catch(e){}
  selectorModalidad.style.display='none';
+ document.body.classList.add('editor-active');
  editorWorkspace.hidden=false;
  if(modalidad==='desde-cero'){
   document.body.classList.add('polaris-mode');
@@ -645,7 +647,7 @@ document.getElementById('usarPlantilla').addEventListener('click',()=>iniciarCre
 document.getElementById('volverModalidades').addEventListener('click',()=>{
  try{localStorage.removeItem(claveModalidad);}catch(e){}
  galeria.classList.remove('open');
- document.body.classList.remove('polaris-mode');
+ document.body.classList.remove('polaris-mode','editor-active');
  editorWorkspace.hidden=true;
  selectorModalidad.style.display='';
  window.scrollTo({top:0,behavior:'smooth'});
