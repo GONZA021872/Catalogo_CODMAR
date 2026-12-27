@@ -8,8 +8,9 @@
 <style>
 :root{--navy:#071a33;--blue:#2679c9;--ink:#f7fbff;--muted:#dce8f5;--line:#ffffff35}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(125deg,rgba(5,18,35,.88),rgba(11,38,61,.76) 52%,rgba(8,22,39,.86)),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2200&q=90") center/cover fixed}
-.topbar{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);background:#0a1b2e88;border-bottom:1px solid #ffffff2b;backdrop-filter:blur(16px)}
+html{min-height:100%;background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.84),rgba(7,30,52,.68)),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85");background-size:cover;background-position:center;background-repeat:no-repeat}
+body{margin:0;min-height:100vh;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.84),rgba(7,30,52,.68)),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85");background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed}
+.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);background:rgba(4,17,32,.88);border-bottom:1px solid #ffffff20;backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.14em}.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(145deg,#dceeff,#6b9fc9);color:#102b49}
 .top-note{font-size:11px;letter-spacing:.13em;color:#d8e8f7;font-weight:750}
 main{width:min(100% - 36px,1050px);margin:0 auto;padding:70px 0 60px}
@@ -78,15 +79,5 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:13px 0;color:#fff;lett
   </a>
  </div>
 </main>
-
-<script>
-(function(){
- const root=document.documentElement, body=document.body;
- function hideLeavingPage(){root.style.backgroundColor='#061426';body.style.visibility='hidden';}
- document.querySelectorAll('a.choice[href]').forEach(link=>link.addEventListener('click',hideLeavingPage));
- window.addEventListener('pagehide',hideLeavingPage);
- window.addEventListener('pageshow',()=>{body.style.visibility='visible';root.style.backgroundColor='';});
-})();
-</script>
 </body>
 </html>
