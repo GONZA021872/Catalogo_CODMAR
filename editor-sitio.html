@@ -357,10 +357,60 @@ body.editor-active .back-to-modes{display:inline-flex}
 #editorWorkspace[hidden]{display:none!important}
 @media(max-width:650px){#modalidadCreacion{margin:18px 0;padding:19px}.creation-options{grid-template-columns:1fr}.creation-option{min-height:120px}}
 
+
+/* Flujo unificado: una sola pantalla de edición y vista previa legible */
+body.polaris-mode{
+ background:radial-gradient(ellipse at 15% 15%,#244d70 0,transparent 38%),radial-gradient(ellipse at 85% 80%,#183b5b 0,transparent 34%),linear-gradient(135deg,#061426,#0b2038 55%,#102d49);
+ background-attachment:fixed;
+ color:#f0f5fa;
+}
+body.polaris-mode main{width:100%;max-width:none;margin:0;padding:30px clamp(18px,4vw,56px) 56px}
+body.polaris-mode .layout{display:block;width:100%;max-width:none;margin:0}
+body.polaris-mode .editor-intro{display:flex;margin:0 0 12px}
+body.polaris-mode .editor-intro h2{color:#fff}
+body.polaris-mode .editor-intro p{color:#c4d3e1}
+body.polaris-mode #polarisAiAssistant,
+body.polaris-mode .editor-section,
+body.polaris-mode .cover-panel,
+body.polaris-mode .logo-section{background:transparent!important;border:0!important;border-bottom:1px solid #ffffff35!important;border-radius:0!important;box-shadow:none!important;padding:20px 0!important}
+body.polaris-mode .assistant-heading h3,
+body.polaris-mode .section-heading h3,
+body.polaris-mode .field-item label,
+body.polaris-mode #polarisAiAssistant label{color:#f0f5fa}
+body.polaris-mode .assistant-heading p,
+body.polaris-mode .section-heading p,
+body.polaris-mode .assistant-body>p,
+body.polaris-mode .field-help{color:#c4d3e1}
+body.polaris-mode .editor-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:12px}
+body.polaris-mode .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+body.polaris-mode .field-wide{grid-column:1/-1}
+body.polaris-mode .field-item input,
+body.polaris-mode .field-item textarea,
+body.polaris-mode #polarisAiPrompt,
+body.polaris-mode #logotipo{background:#fff!important;color:#17263b!important;border:1px solid #d5dee8!important}
+body.polaris-mode .field-item input::placeholder,
+body.polaris-mode .field-item textarea::placeholder,
+body.polaris-mode #polarisAiPrompt::placeholder{color:#718096!important}
+body.polaris-mode #vistaPolaris{display:block;width:100%;margin-top:26px;background:#fff;color:#23364b}
+body.polaris-mode .polaris-top strong,
+body.polaris-mode .polaris-section h3,
+body.polaris-mode .polaris-contact,
+body.polaris-mode .polaris-contact strong{color:#102d4d}
+body.polaris-mode .polaris-section p{color:#34465d}
+body.polaris-mode .form-footer{background:transparent;border:0;border-top:1px solid #ffffff35;border-radius:0}
+body.polaris-mode .form-footer h3{color:#fff}
+body.polaris-mode .form-footer p{color:#c4d3e1}
+@media(max-width:760px){
+ body.polaris-mode main{padding:22px 14px 38px}
+ body.polaris-mode .editor-grid,
+ body.polaris-mode .field-grid{grid-template-columns:1fr}
+ body.polaris-mode .field-wide{grid-column:auto}
+}
+
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO</div><div style="display:flex;align-items:center;gap:14px"><button class="back-to-modes" id="volverModalidades" type="button">← Volver a las opciones</button><a href="plantillas.html">← VOLVER</a></div></header>
+<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO</div><div style="display:flex;align-items:center;gap:14px"><button class="back-to-modes" id="volverModalidades" type="button">← Volver a las opciones</button></div></header>
 <main>
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
