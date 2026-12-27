@@ -337,6 +337,12 @@ input[type="file"]::file-selector-button{
 @media(max-width:520px){#polarisAiAssistant .actions button{width:100%}#polarisAiVoice{width:100%;max-width:none!important}}
 
 
+/* Navegación entre modalidades y editor */
+.back-to-modes{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 15px;border:1px solid #a9bfd3;border-radius:9px;background:#fff;color:#173e63;font-weight:700;cursor:pointer}
+.back-to-modes:hover{background:#edf4fa;border-color:#173e63}
+.editor-intro{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.editor-intro p{margin:0 0 10px}
+
 /* Selector inicial: modalidades de creación de páginas */
 #modalidadCreacion{max-width:980px;margin:28px auto 36px;padding:28px;border:1px solid #ffffff35;border-radius:18px;background:#ffffff0b;backdrop-filter:blur(8px);color:#fff}
 #modalidadCreacion h2{margin:0 0 8px;color:#fff;font-size:22px}
@@ -369,6 +375,7 @@ input[type="file"]::file-selector-button{
  </section>
  <div class="layout" id="editorWorkspace" hidden>
   <div class="editor-intro">
+   <button class="back-to-modes" id="volverModalidades" type="button">← Volver a las opciones</button>
    <h2>Editar página de Polaris México</h2>
    <p>Completa los apartados. Los cambios aparecerán directamente en la página.</p>
   </div>
@@ -635,6 +642,14 @@ function iniciarCreacion(modalidad){
 }
 document.getElementById('crearDesdeCero').addEventListener('click',()=>iniciarCreacion('desde-cero'));
 document.getElementById('usarPlantilla').addEventListener('click',()=>iniciarCreacion('plantilla'));
+document.getElementById('volverModalidades').addEventListener('click',()=>{
+ try{localStorage.removeItem(claveModalidad);}catch(e){}
+ galeria.classList.remove('open');
+ document.body.classList.remove('polaris-mode');
+ editorWorkspace.hidden=true;
+ selectorModalidad.style.display='';
+ window.scrollTo({top:0,behavior:'smooth'});
+});
 function actualizarVista(){
  const nombre=v('nombre')||'Polaris México';
  const actividad=v('actividad')||'Presentación empresarial';
