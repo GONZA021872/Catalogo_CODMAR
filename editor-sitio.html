@@ -218,6 +218,40 @@ body.polaris-mode .layout{grid-template-columns:minmax(280px,390px) minmax(0,1fr
  body:not(.polaris-mode) .editor-grid{margin-top:0}
 }
 
+
+/* Campos distribuidos directamente sobre la página, sin tarjetas blancas contenedoras */
+body:not(.polaris-mode) .editor-intro{margin:0 0 18px}
+body:not(.polaris-mode) .assistant-card,
+body:not(.polaris-mode) .editor-section,
+body:not(.polaris-mode) .cover-panel,
+body:not(.polaris-mode) .logo-section{
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ padding:18px 0!important;
+}
+body:not(.polaris-mode) .assistant-card{border-bottom:1px solid #ffffff30!important}
+body:not(.polaris-mode) .editor-section,
+body:not(.polaris-mode) .cover-panel,
+body:not(.polaris-mode) .logo-section{border-bottom:1px solid #ffffff30!important}
+body:not(.polaris-mode) .assistant-heading h3,
+body:not(.polaris-mode) .section-heading h3,
+body:not(.polaris-mode) .editor-intro h2{color:#fff}
+body:not(.polaris-mode) .assistant-heading p,
+body:not(.polaris-mode) .section-heading p,
+body:not(.polaris-mode) .assistant-body>p,
+body:not(.polaris-mode) .editor-intro p,
+body:not(.polaris-mode) .field-help{color:#c4d3e1}
+body:not(.polaris-mode) .assistant-card label,
+body:not(.polaris-mode) .panel>label,
+body:not(.polaris-mode) .field-item label{color:#e6edf5}
+body:not(.polaris-mode) .editor-grid{margin-top:14px}
+body:not(.polaris-mode) .form-footer{background:transparent;border:0;border-top:1px solid #ffffff30;border-radius:0;padding:22px 0}
+body:not(.polaris-mode) .form-footer h3{color:#fff}
+body:not(.polaris-mode) .form-footer p{color:#c4d3e1}
+body:not(.polaris-mode) #polarisAiAnswer{background:#fff}
+
 </style>
 </head>
 <body>
