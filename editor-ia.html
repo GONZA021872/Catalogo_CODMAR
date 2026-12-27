@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071a33">
+<title>Polaris México | Constructor de página</title>
+<style>
+:root{--navy:#071a33;--navy2:#102d4d;--blue:#2679c9;--ink:#17263b;--muted:#718096;--line:#e5ebf2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 18% 12%,rgba(78,145,194,.38) 0,transparent 34%),radial-gradient(ellipse at 82% 28%,rgba(43,104,157,.30) 0,transparent 38%),radial-gradient(ellipse at 52% 100%,rgba(37,91,139,.34) 0,transparent 42%),linear-gradient(135deg,#07172b 0%,#0b2541 48%,#102f50 100%);background-attachment:fixed}
+header{height:72px;background:#071a33eF;border-bottom:1px solid #ffffff20;display:flex;align-items:center;justify-content:space-between;padding:0 5%;gap:14px;color:#fff}
+.brand{font-weight:900;letter-spacing:.18em;color:#fff;display:flex;align-items:center;gap:11px}.brand-mark{width:34px;height:34px;border:1px solid #b8c9d9;border-radius:9px;display:grid;place-items:center;color:#dce7f1;font-size:16px}
+header a{color:#d5e4f2;font-size:12px;text-decoration:none;font-weight:750;letter-spacing:.06em}
+main{max-width:1240px;margin:auto;padding:42px 22px 64px}
+.heading{text-align:center;margin:0 auto 30px;max-width:760px}
+.kicker{font-size:10px;letter-spacing:.24em;font-weight:850;color:#a9c9e5;margin-bottom:12px}
+h1{margin:0;color:#fff;font-size:clamp(28px,4vw,40px);letter-spacing:-.035em}
+.intro{color:#c4d3e1;margin:10px auto 0;line-height:1.6;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,760px);justify-content:center;gap:22px;align-items:start}
+.panel,.preview-shell{background:#fff;border:1px solid #dce5ee;border-radius:16px;padding:25px;box-shadow:0 22px 65px #020b1880}
+.panel{position:relative;overflow:hidden}.panel:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#7897b4,#dce5ed,#7897b4)}
+.panel h2{font-size:18px;color:var(--navy);margin:0 0 5px}.panel-note{font-size:12px;color:#78899b;margin:0 0 18px;line-height:1.5}
+label{display:block;font-size:12px;font-weight:750;margin:13px 0 6px;color:#34465d}
+input,textarea{width:100%;border:1px solid #d5dee8;border-radius:8px;padding:12px 13px;font:14px "Segoe UI",Arial,sans-serif;color:var(--ink);background:#fbfcfe}
+textarea{min-height:78px;resize:vertical}input:focus,textarea:focus{outline:2px solid #b5d3ec;border-color:#5488b5;background:#fff}
+input[type=file]{padding:9px;background:#f7f9fc;font-size:12px}
+.cover-picker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.cover-choice{background:linear-gradient(110deg,#173e63,#0b2947);color:#fff;padding:13px 18px}.cover-upload{font-size:12px;color:#245b88;font-weight:750;text-decoration:underline;cursor:pointer}.cover-selected{display:none;width:100%;max-width:440px;height:150px;object-fit:cover;border-radius:10px;border:2px solid #d8e3ed;margin-top:10px}
+.ai-cover-proposal{display:none;margin-top:14px;padding:14px;border:1px solid #cbd9e7;border-radius:12px;background:#f4f8fc;color:#20364d}.ai-cover-proposal:not([hidden]){display:block}.ai-cover-proposal img{display:block;width:100%;max-width:520px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;margin:10px 0}.ai-cover-proposal strong{display:block;color:#102d4d;font-size:14px}.ai-cover-proposal p{font-size:12px;line-height:1.55;color:#53677d;margin:7px 0}.ai-cover-actions{display:flex;gap:8px;flex-wrap:wrap}.ai-cover-actions button{flex:1;min-width:130px}
+.gallery-backdrop{display:none;position:fixed;inset:0;z-index:1000;background:#061426d9;backdrop-filter:blur(8px);padding:18px;overflow-y:auto}.gallery-backdrop.open{display:block}.gallery-dialog{max-width:1120px;margin:22px auto;background:#f8fafc;border-radius:16px;padding:22px;box-shadow:0 25px 80px #0008}.gallery-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.gallery-top h2{margin:0;color:#102d4d;font-size:21px}.gallery-sub{font-size:12px;color:#718096;margin:0 0 16px}.gallery-close{background:#e8eef5;color:#17365d;padding:9px 13px}.cover-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.cover-card{border:2px solid transparent;background:#fff;border-radius:10px;padding:5px;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 3px 12px #0b294710}.cover-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#e5ebf2}.cover-card span{display:block;padding:7px 4px 4px;font-size:11px;font-weight:750;color:#34465d}.cover-card.selected{border-color:#2679c9;background:#eaf4fc}.cover-card.selected span:after{content:" · SELECCIONADA";color:#1769b4}@media(max-width:760px){.cover-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery-dialog{padding:15px;margin:5px auto}.gallery-backdrop{padding:8px}}
+.field-help{font-size:11px;color:#7c8b9a;margin-top:5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:pointer}
+.primary{background:linear-gradient(110deg,#173e63,#0b2947);color:#fff;box-shadow:0 7px 16px #0b294733}.secondary{background:#edf2f7;color:#17365d}
+.preview-shell{padding:13px}.preview-label{font-size:10px;font-weight:850;letter-spacing:.16em;color:#64748b;padding:8px 10px 13px}
+#preview{min-height:540px;border:1px solid #e4eaf0;border-radius:10px;overflow:hidden;background:#fff}
+.site-head{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #edf1f5;gap:15px}.site-brand{display:flex;align-items:center;gap:11px}.site-logo-image{width:42px;height:42px;object-fit:contain;border-radius:6px;display:none}.site-logo{font-size:18px;font-weight:900;letter-spacing:.08em;color:var(--navy)}.site-nav{font-size:10px;color:#718096;letter-spacing:.06em}
+.hero{padding:64px 8%;background:linear-gradient(110deg,#0b2947,#1769b4);color:#fff}.hero small{letter-spacing:.16em;font-weight:800;opacity:.8}.hero h2{font-size:clamp(26px,4vw,42px);line-height:1.1;margin:14px 0}.hero p{line-height:1.65;max-width:620px;opacity:.9}
+.site-content{padding:35px 8%}.site-content h3{color:var(--navy);font-size:21px}.service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.service{padding:16px;border:1px solid #e5ebf2;border-radius:8px;font-size:13px}.contact{padding:22px 8%;background:#f5f8fc;font-size:13px;line-height:1.8}
+#mensaje{font-size:12px;color:#2679c9;min-height:18px;margin-top:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}header{padding:0 18px}main{padding:30px 14px 42px}}
+@media(max-width:480px){.panel{padding:19px}.site-head{align-items:flex-start;flex-direction:column}.hero{padding:42px 7%}.service-list{grid-template-columns:1fr}.preview-shell{padding:9px}}
+
+.layout{grid-template-columns:minmax(280px,390px) minmax(0,1fr);gap:20px}
+#vistaPolaris{display:none;position:relative;display:none;flex-direction:column;width:100%;min-height:100vh;background:#fff;border:1px solid #dce5ee;border-radius:16px;overflow:hidden;box-shadow:0 22px 65px #020b1840;min-width:0}
+.polaris-mode{background:#eef2f6}
+.polaris-mode header{background:#071a33}
+.polaris-mode header a,.polaris-mode .heading{display:none}
+.polaris-mode main{max-width:none;width:100%;padding:0}
+.polaris-mode #vistaPolaris{display:flex}
+.polaris-mode .panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.polaris-top{position:relative;z-index:2;padding:12px 6%;display:flex;align-items:center;gap:18px;border-bottom:1px solid #e7edf3;min-height:126px;background:#fff}
+.polaris-top img{width:100px;height:100px;max-width:100px;max-height:100px;object-fit:contain;display:none;flex:0 0 100px}
+.polaris-top strong{font-size:19px;letter-spacing:.04em;color:#102d4d}
+.polaris-hero{flex:1 0 auto;width:100%;min-height:calc(100vh - 126px);padding:60px 8%;display:flex;flex-direction:column;justify-content:center;color:white;background-color:#0b2947;background-position:center;background-size:cover;background-repeat:no-repeat}
+.polaris-hero,.polaris-hero *{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.65)}
+.polaris-hero small{font-size:11px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}
+.polaris-hero h2{font-size:clamp(30px,4vw,52px);line-height:1.08;margin:14px 0}
+.polaris-hero p{font-size:15px;line-height:1.7;max-width:680px}
+.polaris-section{padding:24px 0 0;color:#fff;background:transparent}
+.polaris-section h3{font-size:22px;color:#fff;margin:0 0 12px}
+.polaris-section p{color:#fff;line-height:1.7}
+.polaris-generated-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.polaris-generated-item{padding:15px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;color:#fff;line-height:1.6;font-size:13px}
+.polaris-cta{padding:18px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff12;margin-top:24px}
+.polaris-contact{padding:20px 0 0;background:transparent;line-height:1.9;color:#fff;font-size:13px}
+.polaris-contact strong{display:block;color:#fff;margin-bottom:7px}
+@media(max-width:900px){.layout,.polaris-mode .layout{grid-template-columns:1fr}.polaris-mode .panel{position:relative;top:auto;max-height:none;order:2}#vistaPolaris{order:1}.polaris-mode main{padding:12px 10px 28px}}
+
+
+/* Presentación profesional del constructor Polaris */
+.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px}
+.layout:not(:has(#vistaPolaris[style*="display: block"])) .panel{max-width:760px;width:100%;margin:0 auto}
+.panel{padding:30px;background:linear-gradient(180deg,#fff 0%,#fbfcfe 100%);border:1px solid #d9e2ec;border-radius:18px;box-shadow:0 24px 70px #020b1845}
+.panel:before{height:4px;background:linear-gradient(90deg,#9b7b45,#d9c49a,#9b7b45)}
+.panel>h2{font-size:21px;letter-spacing:-.02em;margin:0 0 7px;color:#0b2340}
+.panel-note{font-size:13px;color:#728196;margin-bottom:23px}
+.assistant-card,.cover-panel{border:1px solid #dbe4ee;border-radius:14px;background:#fff;box-shadow:0 7px 22px #102d4d0b}
+.assistant-card{margin:0 0 18px;padding:18px;background:linear-gradient(145deg,#f8fbff,#eef4fa)}
+.assistant-heading,.section-heading{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.assistant-icon{width:40px;height:40px;flex:0 0 40px;border-radius:11px;background:linear-gradient(145deg,#183e63,#071a33);color:#e4d1a7;display:grid;place-items:center;font-size:13px;font-weight:900;letter-spacing:.04em;box-shadow:0 5px 12px #071a3328}
+.assistant-heading h3,.section-heading h3{font-size:15px;line-height:1.3;color:#102d4d;margin:0}
+.assistant-heading p,.section-heading p{font-size:11px;color:#7a899a;margin:4px 0 0}
+.assistant-body>p{font-size:12px;line-height:1.6;color:#596b80;margin:0 0 12px}
+.assistant-card label,.panel>label{font-size:12px;font-weight:800;color:#34465d;margin:16px 0 7px}
+input:not([type=file]),textarea{border:1px solid #d6e0ea;border-radius:9px;background:#f9fbfd;padding:13px 14px;font-size:14px;transition:border-color .18s,box-shadow .18s,background .18s}
+input:not([type=file]):focus,textarea:focus{outline:none;border-color:#477da9;box-shadow:0 0 0 3px #477da91b;background:#fff}
+textarea{line-height:1.55}
+.cover-panel{padding:18px;margin:0 0 22px}
+.section-heading{margin:0 0 14px}
+.section-number{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#edf2f7;color:#173e63;display:grid;place-items:center;font-size:12px;font-weight:900}
+.cover-picker{margin-top:0;align-items:center}
+.cover-choice,.primary{background:linear-gradient(110deg,#173e63,#071a33);border:1px solid #294c6d;color:#fff;box-shadow:0 7px 17px #0b29472b}
+.cover-choice:hover,.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.cover-upload{padding:11px 14px;border:1px solid #d7e1eb;border-radius:8px;text-decoration:none;background:#f7f9fc;color:#244b70}
+.cover-selected{max-width:100%;height:180px;object-fit:cover;margin-top:14px}
+.field-help{color:#7c8b9a;line-height:1.5}
+.actions{margin-top:22px}
+.secondary{border:1px solid #d8e1eb}
+#mensaje{padding:8px 0 0}
+@media(max-width:900px){.layout,.polaris-mode .layout{grid-template-columns:1fr}.panel{max-width:760px;margin:0 auto}.polaris-mode .panel{max-width:none;padding:22px}}
+@media(max-width:520px){.panel{padding:19px;border-radius:14px}.assistant-card,.cover-panel{padding:14px}.cover-picker{align-items:stretch;flex-direction:column}.cover-choice,.cover-upload{width:100%}.cover-selected{height:145px}.actions button{flex:1}}
+
+
+body:not(.polaris-mode) .layout{grid-template-columns:minmax(0,760px);justify-content:center}
+body.polaris-mode .layout{grid-template-columns:minmax(280px,390px) minmax(0,1fr)}
+
+
+/* Aprovechar mejor el ancho disponible en la pantalla del formulario */
+@media(min-width:901px){
+ body:not(.polaris-mode) main{max-width:1500px;padding-left:4%;padding-right:4%}
+ body:not(.polaris-mode) .heading{max-width:1000px}
+ body:not(.polaris-mode) .layout{width:100%;max-width:1280px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+ body:not(.polaris-mode) .panel{width:100%;max-width:none;margin:0;padding:32px 38px}
+ body:not(.polaris-mode) .assistant-card,
+ body:not(.polaris-mode) .cover-panel{width:100%}
+}
+@media(min-width:901px) and (max-width:1150px){
+ body:not(.polaris-mode) main{padding-left:24px;padding-right:24px}
+ body:not(.polaris-mode) .panel{padding:26px}
+}
+@media(max-width:600px){
+ body:not(.polaris-mode) main{padding:22px 12px 36px}
+ body:not(.polaris-mode) .panel{padding:18px}
+}
+
+
+/* Diseño de ancho completo: el formulario ocupa prácticamente toda la pantalla */
+@media (min-width: 761px){
+  body:not(.polaris-mode) main{
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:38px clamp(24px,3.2vw,56px) 64px;
+  }
+  body:not(.polaris-mode) .heading{
+    width:100%;
+    max-width:1200px;
+    margin:0 auto 30px;
+  }
+  body:not(.polaris-mode) .layout{
+    display:grid;
+    width:100%;
+    max-width:none;
+    margin:0;
+    grid-template-columns:minmax(0,1fr);
+    justify-content:stretch;
+    gap:24px;
+  }
+  body:not(.polaris-mode) .layout > .panel{
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:clamp(28px,3vw,46px);
+    border-radius:20px;
+  }
+  body:not(.polaris-mode) .assistant-card,
+  body:not(.polaris-mode) .cover-panel{
+    width:100%;
+    padding:clamp(20px,2vw,30px);
+    border-radius:16px;
+  }
+  body:not(.polaris-mode) .assistant-body,
+  body:not(.polaris-mode) .assistant-body textarea{
+    width:100%;
+  }
+}
+@media (max-width:760px){
+  body:not(.polaris-mode) main{width:100%;max-width:none;padding:26px 14px 40px}
+  body:not(.polaris-mode) .layout{width:100%;max-width:none;grid-template-columns:minmax(0,1fr)}
+  body:not(.polaris-mode) .layout > .panel{width:100%;max-width:none;margin:0;padding:20px}
+}
+
+
+/* Nueva distribución del formulario: asistente arriba, datos y recursos en columnas */
+@media (min-width:761px){
+ body:not(.polaris-mode) .editor-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,.85fr);gap:24px;align-items:start;margin-top:22px}
+ body:not(.polaris-mode) .editor-section,
+ body:not(.polaris-mode) .cover-panel{background:#fff;border:1px solid #dce5ee;border-radius:16px;padding:24px;box-shadow:0 8px 24px #102d4d0a}
+ body:not(.polaris-mode) .editor-side{display:grid;gap:18px}
+ body:not(.polaris-mode) .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+ body:not(.polaris-mode) .field-wide{grid-column:1/-1}
+ body:not(.polaris-mode) .field-item label{margin-top:8px}
+ body:not(.polaris-mode) .field-item input,
+ body:not(.polaris-mode) .field-item textarea{width:100%}
+ body:not(.polaris-mode) .cover-panel{margin:0}
+ body:not(.polaris-mode) .cover-picker{align-items:stretch;flex-direction:column}
+ body:not(.polaris-mode) .cover-picker button{width:100%}
+ body:not(.polaris-mode) .cover-selected{width:100%;height:190px}
+ body:not(.polaris-mode) .logo-section{background:#f8fafc;border:1px solid #dce5ee;border-radius:16px;padding:24px}
+ body:not(.polaris-mode) .form-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:22px;padding:22px 25px;border-radius:15px;background:linear-gradient(110deg,#f4f7fa,#edf2f7);border:1px solid #dce5ee}
+ body:not(.polaris-mode) .form-footer h3{margin:0 0 5px;color:#102d4d;font-size:16px}
+ body:not(.polaris-mode) .form-footer p{margin:0;color:#718096;font-size:12px}
+ body:not(.polaris-mode) .form-footer .actions{margin:0}
+}
+@media (max-width:760px){
+ body:not(.polaris-mode) .editor-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+ body:not(.polaris-mode) .editor-section,
+ body:not(.polaris-mode) .cover-panel,
+ body:not(.polaris-mode) .logo-section{padding:17px;border:1px solid #dce5ee;border-radius:13px;background:#fff}
+ body:not(.polaris-mode) .field-grid{display:grid;grid-template-columns:1fr;gap:4px}
+ body:not(.polaris-mode) .form-footer{margin-top:16px;padding:17px;border-radius:13px;background:#f4f7fa}
+ body:not(.polaris-mode) .form-footer .actions{margin-top:12px}
+}
+
+
+/* Formulario abierto: sin una tarjeta exterior que encierre todo el contenido */
+@media (min-width:761px){
+ body:not(.polaris-mode) main{max-width:none;width:100%;padding-left:clamp(24px,3vw,56px);padding-right:clamp(24px,3vw,56px)}
+ body:not(.polaris-mode) .layout{display:grid;width:100%;max-width:none;grid-template-columns:minmax(0,1fr);gap:22px}
+ body:not(.polaris-mode) .editor-intro{width:100%;padding:0 2px;margin:0 0 2px}
+ body:not(.polaris-mode) .editor-intro h2{margin:0 0 5px;color:#fff;font-size:22px;letter-spacing:-.02em}
+ body:not(.polaris-mode) .editor-intro p{margin:0;color:#c4d3e1;font-size:13px}
+ body:not(.polaris-mode) .assistant-card{margin:0;padding:24px 28px}
+ body:not(.polaris-mode) .editor-grid{grid-template-columns:minmax(0,1.7fr) minmax(320px,.8fr);gap:24px;margin-top:0}
+ body:not(.polaris-mode) .editor-section,
+ body:not(.polaris-mode) .cover-panel,
+ body:not(.polaris-mode) .logo-section{padding:26px 30px;border-radius:15px}
+ body:not(.polaris-mode) .form-footer{margin-top:0}
+}
+@media (max-width:760px){
+ body:not(.polaris-mode) .editor-intro h2{color:#fff;font-size:20px;margin:0 0 5px}
+ body:not(.polaris-mode) .editor-intro p{color:#c4d3e1;font-size:12px;margin:0}
+ body:not(.polaris-mode) .editor-grid{margin-top:0}
+}
+
+
+/* Campos distribuidos directamente sobre la página, sin tarjetas blancas contenedoras */
+body:not(.polaris-mode) .editor-intro{margin:0 0 18px}
+body:not(.polaris-mode) .assistant-card,
+body:not(.polaris-mode) .editor-section,
+body:not(.polaris-mode) .cover-panel,
+body:not(.polaris-mode) .logo-section{
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ padding:18px 0!important;
+}
+body:not(.polaris-mode) .assistant-card{border-bottom:1px solid #ffffff30!important}
+body:not(.polaris-mode) .editor-section,
+body:not(.polaris-mode) .cover-panel,
+body:not(.polaris-mode) .logo-section{border-bottom:1px solid #ffffff30!important}
+body:not(.polaris-mode) .assistant-heading h3,
+body:not(.polaris-mode) .section-heading h3,
+body:not(.polaris-mode) .editor-intro h2{color:#fff}
+body:not(.polaris-mode) .assistant-heading p,
+body:not(.polaris-mode) .section-heading p,
+body:not(.polaris-mode) .assistant-body>p,
+body:not(.polaris-mode) .editor-intro p,
+body:not(.polaris-mode) .field-help{color:#c4d3e1}
+body:not(.polaris-mode) .assistant-card label,
+body:not(.polaris-mode) .panel>label,
+body:not(.polaris-mode) .field-item label{color:#e6edf5}
+body:not(.polaris-mode) .editor-grid{margin-top:14px}
+body:not(.polaris-mode) .form-footer{background:transparent;border:0;border-top:1px solid #ffffff30;border-radius:0;padding:22px 0}
+body:not(.polaris-mode) .form-footer h3{color:#fff}
+body:not(.polaris-mode) .form-footer p{color:#c4d3e1}
+body:not(.polaris-mode) #polarisAiAnswer{background:#fff}
+
+
+/* Diseño confirmado: fondo azul de página y formulario integrado, sin tarjetas */
+body:not(.polaris-mode){background:radial-gradient(ellipse at 15% 15%,#244d70 0,transparent 38%),radial-gradient(ellipse at 85% 80%,#183b5b 0,transparent 34%),linear-gradient(135deg,#061426,#0b2038 55%,#102d49);background-attachment:fixed}
+body:not(.polaris-mode) main{width:100%;max-width:none;margin:0;padding:34px clamp(22px,4vw,64px) 56px}
+body:not(.polaris-mode) .layout{display:block;width:100%;max-width:none;margin:0}
+body:not(.polaris-mode) .editor-intro{margin:0 0 12px;padding:0}
+body:not(.polaris-mode) .editor-intro h2{color:#fff;font-size:22px;margin:0 0 5px}
+body:not(.polaris-mode) .editor-intro p{color:#c4d3e1;margin:0;font-size:13px}
+body:not(.polaris-mode) #polarisAiAssistant,
+body:not(.polaris-mode) .editor-section,
+body:not(.polaris-mode) .cover-panel,
+body:not(.polaris-mode) .logo-section{
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:22px 0!important;margin:0!important;
+}
+body:not(.polaris-mode) #polarisAiAssistant{border-bottom:1px solid #ffffff35!important}
+body:not(.polaris-mode) .editor-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.8fr);gap:clamp(28px,4vw,64px);align-items:start;margin-top:10px}
+body:not(.polaris-mode) .editor-side{display:grid;gap:18px}
+body:not(.polaris-mode) .business-fields{border-bottom:1px solid #ffffff35!important}
+body:not(.polaris-mode) .section-heading,
+body:not(.polaris-mode) .assistant-heading{margin-bottom:16px}
+body:not(.polaris-mode) .section-heading h3,
+body:not(.polaris-mode) .assistant-heading h3{color:#fff;font-size:16px}
+body:not(.polaris-mode) .section-heading p,
+body:not(.polaris-mode) .assistant-heading p,
+body:not(.polaris-mode) .assistant-body>p,
+body:not(.polaris-mode) .field-help{color:#c4d3e1}
+body:not(.polaris-mode) .assistant-icon{background:#dce8f3;color:#102d4d;box-shadow:none}
+body:not(.polaris-mode) .section-number{background:#dce8f3;color:#102d4d}
+body:not(.polaris-mode) .assistant-card label,
+body:not(.polaris-mode) .field-item label{color:#f0f5fa;font-size:12px}
+body:not(.polaris-mode) .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}
+body:not(.polaris-mode) .field-wide{grid-column:1/-1}
+body:not(.polaris-mode) .field-item input,
+body:not(.polaris-mode) .field-item textarea,
+body:not(.polaris-mode) #polarisAiPrompt{width:100%;background:#fff;color:#17263b;border:1px solid #d5dee8;border-radius:8px}
+body:not(.polaris-mode) .cover-picker{display:flex;align-items:flex-start;flex-direction:column;gap:12px}
+body:not(.polaris-mode) .cover-picker button{width:auto;min-width:210px}
+body:not(.polaris-mode) .cover-selected{width:100%;height:190px;object-fit:cover}
+body:not(.polaris-mode) #logotipo{max-width:100%;background:#fff;color:#17263b}
+body:not(.polaris-mode) .form-footer{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:4px;padding:22px 0;background:transparent;border:0;border-top:1px solid #ffffff35;border-radius:0}
+body:not(.polaris-mode) .form-footer h3{color:#fff}
+body:not(.polaris-mode) .form-footer p{color:#c4d3e1}
+body:not(.polaris-mode) #mensaje{color:#dce8f3}
+@media(max-width:760px){
+ body:not(.polaris-mode) main{padding:24px 16px 38px}
+ body:not(.polaris-mode) .editor-grid{grid-template-columns:1fr;gap:10px}
+ body:not(.polaris-mode) .field-grid{grid-template-columns:1fr}
+ body:not(.polaris-mode) .field-wide{grid-column:auto}
+ body:not(.polaris-mode) .form-footer{align-items:flex-start;flex-direction:column}
+}
+
+
+/* Campos transparentes integrados al fondo azul, también después de elegir portada */
+.field-item input,
+.field-item textarea,
+#polarisAiPrompt,
+#logotipo,
+input[type="file"]{
+ background:transparent!important;
+ color:#fff!important;
+ border:1px solid #a9bfd3!important;
+ border-radius:8px;
+}
+.field-item input::placeholder,
+.field-item textarea::placeholder,
+#polarisAiPrompt::placeholder{color:#c0d0df!important;opacity:1}
+.field-item input:focus,
+.field-item textarea:focus,
+#polarisAiPrompt:focus,
+#logotipo:focus{
+ outline:none;border-color:#e0c99b!important;box-shadow:0 0 0 3px #e0c99b30;background:#ffffff0b!important
+}
+input[type="file"]::file-selector-button{
+ background:#ffffff16;color:#fff;border:1px solid #a9bfd3;border-radius:6px;padding:8px 11px;margin-right:10px;cursor:pointer
+}
+#polarisAiAnswer{background:#ffffff12!important;color:#fff!important;border-color:#a9bfd3!important}
+
+
+#polarisAiVoice{color:#fff!important}
+#polarisAiVoice option{color:#17263b;background:#fff}
+#polarisAiMic:disabled,#polarisAiSpeak:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:520px){#polarisAiAssistant .actions button{width:100%}#polarisAiVoice{width:100%;max-width:none!important}}
+
+
+/* Navegación entre modalidades y editor */
+.back-to-modes{display:none;align-items:center;gap:8px;padding:9px 13px;border:1px solid #a9bfd3;border-radius:8px;background:#ffffff12;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+body.editor-active .back-to-modes{display:inline-flex}
+.back-to-modes:hover{background:#ffffff25;border-color:#fff}
+.back-to-modes:hover{background:#ffffff25;border-color:#fff}
+.editor-intro{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.editor-intro p{margin:0 0 10px}
+
+/* Selector inicial: modalidades de creación de páginas */
+#modalidadCreacion{max-width:980px;margin:28px auto 36px;padding:28px;border:1px solid #ffffff35;border-radius:18px;background:#ffffff0b;backdrop-filter:blur(8px);color:#fff}
+#modalidadCreacion h2{margin:0 0 8px;color:#fff;font-size:22px}
+#modalidadCreacion>p{margin:0 0 20px;color:#c4d3e1;font-size:13px;line-height:1.6}
+.creation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.creation-option{min-height:150px;padding:22px;text-align:left;border:1px solid #ffffff45;border-radius:13px;background:linear-gradient(145deg,#173e63,#0b2947);color:#fff;transition:transform .18s,border-color .18s}
+.creation-option:hover{transform:translateY(-2px);border-color:#d9c49a}
+.creation-option strong{display:block;font-size:16px;margin-bottom:8px}
+.creation-option span{display:block;color:#d4e0eb;font-size:12px;line-height:1.55;font-weight:500}
+#editorWorkspace[hidden]{display:none!important}
+@media(max-width:650px){#modalidadCreacion{margin:18px 0;padding:19px}.creation-options{grid-template-columns:1fr}.creation-option{min-height:120px}}
+
+
+/* Flujo unificado: una sola pantalla de edición y vista previa legible */
+body.polaris-mode{
+ background:radial-gradient(ellipse at 15% 15%,#244d70 0,transparent 38%),radial-gradient(ellipse at 85% 80%,#183b5b 0,transparent 34%),linear-gradient(135deg,#061426,#0b2038 55%,#102d49);
+ background-attachment:fixed;
+ color:#f0f5fa;
+}
+body.polaris-mode main{width:100%;max-width:none;margin:0;padding:30px clamp(18px,4vw,56px) 56px}
+body.polaris-mode .layout{display:block;width:100%;max-width:none;margin:0}
+body.polaris-mode .editor-intro{display:flex;margin:0 0 12px}
+body.polaris-mode .editor-intro h2{color:#fff}
+body.polaris-mode .editor-intro p{color:#c4d3e1}
+body.polaris-mode #polarisAiAssistant,
+body.polaris-mode .editor-section,
+body.polaris-mode .cover-panel,
+body.polaris-mode .logo-section{background:transparent!important;border:0!important;border-bottom:1px solid #ffffff35!important;border-radius:0!important;box-shadow:none!important;padding:20px 0!important}
+body.polaris-mode .assistant-heading h3,
+body.polaris-mode .section-heading h3,
+body.polaris-mode .field-item label,
+body.polaris-mode #polarisAiAssistant label{color:#f0f5fa}
+body.polaris-mode .assistant-heading p,
+body.polaris-mode .section-heading p,
+body.polaris-mode .assistant-body>p,
+body.polaris-mode .field-help{color:#c4d3e1}
+body.polaris-mode .editor-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:12px}
+body.polaris-mode .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+body.polaris-mode .field-wide{grid-column:1/-1}
+body.polaris-mode .field-item input,
+body.polaris-mode .field-item textarea,
+body.polaris-mode #polarisAiPrompt,
+body.polaris-mode #logotipo{background:#fff!important;color:#17263b!important;border:1px solid #d5dee8!important}
+body.polaris-mode .field-item input::placeholder,
+body.polaris-mode .field-item textarea::placeholder,
+body.polaris-mode #polarisAiPrompt::placeholder{color:#718096!important}
+body.polaris-mode #vistaPolaris{display:block;width:100%;margin-top:26px;background:#fff;color:#23364b}
+body.polaris-mode .polaris-top strong,
+body.polaris-mode .polaris-section h3,
+body.polaris-mode .polaris-contact,
+body.polaris-mode .polaris-contact strong{color:#102d4d}
+body.polaris-mode .polaris-section p{color:#34465d}
+body.polaris-mode .form-footer{background:transparent;border:0;border-top:1px solid #ffffff35;border-radius:0}
+body.polaris-mode .form-footer h3{color:#fff}
+body.polaris-mode .form-footer p{color:#c4d3e1}
+@media(max-width:760px){
+ body.polaris-mode main{padding:22px 14px 38px}
+ body.polaris-mode .editor-grid,
+ body.polaris-mode .field-grid{grid-template-columns:1fr}
+ body.polaris-mode .field-wide{grid-column:auto}
+}
+
+
+/* Separación de los dos modos de creación */
+body.ai-mode #modalidadCreacion,body.ai-mode .editor-intro,body.ai-mode .editor-grid{display:none!important} body.ai-mode #editorWorkspace[hidden]{display:block!important} body.ai-mode #polarisAiAssistant{display:block!important} body.ai-mode #vistaPolaris{display:block!important;width:100%;margin-top:20px} body.ai-mode .layout{display:block!important;max-width:1100px;margin:0 auto} body.ai-mode .form-footer{margin-top:18px}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO · ASISTENTE IA</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><a class="back-to-modes" href="plantillas.html">← MODOS DE CREACIÓN</a><a class="back-to-modes" href="editor-sitio.html">EDICIÓN MANUAL</a></div></header>
+<main>
+ <div class="heading">
+  <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
+  <h1 id="titulo">Crea tu página con IA</h1>
+  <p class="intro">Describe lo que necesitas. La IA preparará una propuesta, te mostrará una portada y podrás revisar la vista previa antes de aplicar o descargar.</p>
+ </div>
+ <section id="modalidadCreacion" aria-labelledby="tituloModalidad">
+  <h2 id="tituloModalidad">¿Cómo deseas crear la página de Polaris México?</h2>
+  <p>Puedes comenzar con una página en blanco o elegir una portada prediseñada. En ambos casos podrás editar el contenido y personalizar el resultado.</p>
+  <div class="creation-options">
+   <button class="creation-option" id="crearDesdeCero" type="button"><strong>CREAR DESDE CERO</strong><span>Comienza sin una portada prediseñada y construye la página paso a paso.</span></button>
+   <button class="creation-option" id="usarPlantilla" type="button"><strong>USAR UNA PLANTILLA</strong><span>Elige una de las portadas disponibles y personaliza la página con tus propios contenidos.</span></button>
+  </div>
+ </section>
+ <div class="layout" id="editorWorkspace" hidden>
+  <div class="editor-intro">
+   <h2>Editar página de Polaris México</h2>
+   <p>Completa los apartados. Los cambios aparecerán directamente en la página.</p>
+  </div>
+   <section id="polarisAiAssistant" class="assistant-card">
+    <div class="assistant-heading"><span class="assistant-icon">AI</span><div><h3>Asistente inteligente de Polaris</h3><p>Impulsado por Gemini · CODMAR</p></div></div>
+    <div class="assistant-body">
+    <p style="font-size:12px;line-height:1.5;color:#52657a;margin:8px 0 12px">Cuéntame qué deseas comunicar y te ayudaré a definir el contenido, las secciones y la presentación de tu página. Tú decides qué cambios aplicar.</p>
+    <label for="polarisAiPrompt">¿Qué te gustaría preparar para tu página?</label>
+    <textarea id="polarisAiPrompt" rows="3" placeholder="Ej. Ayúdame a redactar una presentación profesional de Polaris México y explicar nuestros servicios."></textarea>
+    <div class="actions" style="margin-top:10px;align-items:center">
+     <button class="primary" id="polarisAiSend" type="button">CONSULTAR AL ASISTENTE</button>
+     <button class="secondary" id="polarisAiMic" type="button" aria-label="Hablar con el asistente">🎙️ HABLAR</button>
+     <button class="secondary" id="polarisAiSpeak" type="button" disabled>🔊 ESCUCHAR RESPUESTA</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+     <label for="polarisAiVoice" style="margin:0;color:#e6edf5">Voz del asistente:</label>
+     <select id="polarisAiVoice" style="max-width:320px;min-width:220px;padding:9px;border:1px solid #a9bfd3;border-radius:8px;background:#ffffff12;color:#fff">
+      <option value="">Voz predeterminada en español</option>
+     </select>
+     <button class="secondary" id="polarisAiStop" type="button">DETENER AUDIO</button>
+    </div>
+    <p id="polarisAiStatus" role="status" aria-live="polite" style="font-size:12px;color:#52657a;line-height:1.5;margin:10px 0 0"></p>
+    <div id="polarisAiAnswer" style="display:none;white-space:pre-wrap;margin-top:12px;padding:13px;border-radius:9px;background:white;border:1px solid #dce5ee;color:#23364b;font-size:13px;line-height:1.65"></div>
+    <div id="polarisAiCoverProposal" class="ai-cover-proposal" hidden aria-live="polite"></div>
+    <div class="actions" style="margin-top:10px"><button class="primary" id="polarisAiApply" type="button" hidden>APLICAR CONTENIDO A LA PÁGINA</button></div>
+    </div>
+   </section>
+
+   <div class="editor-grid">
+    <section class="editor-section business-fields">
+     <div class="section-heading"><span class="section-number">01</span><div><h3>Información de la empresa</h3><p>Datos principales que aparecerán en tu página.</p></div></div>
+     <div class="field-grid">
+      <div class="field-item"><label for="nombre">Nombre de la empresa</label><input id="nombre" value="Polaris México" placeholder="Polaris México" autocomplete="organization" required></div>
+      <div class="field-item"><label for="actividad">Actividad o giro empresarial</label><input id="actividad" placeholder="Ej. Soluciones y servicios empresariales"></div>
+      <div class="field-item field-wide"><label for="descripcion">Descripción breve</label><textarea id="descripcion" placeholder="Describe brevemente qué hace tu empresa y qué ofrece a sus clientes."></textarea></div>
+      <div class="field-item"><label for="correo">Correo de contacto</label><input id="correo" type="email" placeholder="contacto@empresa.com" autocomplete="email"></div>
+      <div class="field-item"><label for="telefono">Teléfono o WhatsApp</label><input id="telefono" type="tel" placeholder="+52 000 000 0000" autocomplete="tel"></div>
+     </div>
+    </section>
+    <div class="editor-side">
+     <section class="cover-panel">
+      <div class="section-heading"><span class="section-number">02</span><div><h3>Imagen de portada</h3><p>Elige una imagen de galería o carga una propia.</p></div></div>
+      <div class="cover-picker"><button class="cover-choice" id="abrirGaleria" type="button">ELIGE UNA PORTADA</button><button class="cover-upload" id="cargarImagen" type="button">CARGAR IMAGEN</button><input id="portada" type="file" accept="image/*" hidden></div><img id="portadaSeleccionada" class="cover-selected" alt="Vista previa de la portada elegida">
+     </section>
+     <section class="editor-section logo-section">
+      <div class="section-heading"><span class="section-number">03</span><div><h3>Logotipo de la empresa</h3><p>Identifica tu página con tu imagen corporativa.</p></div></div>
+      <input id="logotipo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <div class="field-help">Puedes agregarlo ahora o incorporarlo después. Formatos: PNG, JPG, WEBP o SVG.</div>
+     </section>
+    </div>
+   </div>
+   <div class="form-footer"><div><h3>¿Todo listo?</h3><p>Descarga tu página HTML cuando hayas terminado de personalizarla.</p></div><div class="actions"><button class="primary" id="descargar" type="button">DESCARGAR SITIO HTML</button><button class="secondary" id="limpiar" type="button">LIMPIAR</button></div></div>
+   <p id="mensaje" aria-live="polite"></p>
+
+  <section id="vistaPolaris" aria-label="Vista previa de Polaris México">
+   <div class="polaris-top"><img id="vistaLogo" alt="Logotipo de Polaris México"><strong id="vistaNombre">POLARIS MÉXICO</strong></div>
+   <div class="polaris-hero" id="vistaHero"><small id="vistaActividad">PRESENTACIÓN EMPRESARIAL</small><h2 id="vistaTitulo">Polaris México</h2><p id="vistaDescripcion">Aquí aparecerá la descripción de la empresa conforme completes la información.</p>
+   <section class="polaris-section"><h3>Quiénes somos</h3><p id="vistaTexto">La información institucional se mostrará aquí.</p></section>
+   <div id="vistaSeccionesIA"></div>
+   <div class="polaris-contact"><strong>Contacto</strong><div id="vistaCorreo">Correo: pendiente de agregar</div><div id="vistaTelefono">Teléfono: pendiente de agregar</div></div>
+  </div>
+  </section>
+
+ </div>
+</main>
+<div class="gallery-backdrop" id="galeriaPortadas" role="dialog" aria-modal="true" aria-labelledby="tituloGaleria"><div class="gallery-dialog"><div class="gallery-top"><h2 id="tituloGaleria">Galería de portadas</h2><button class="gallery-close" id="cerrarGaleria" type="button">CERRAR ✕</button></div><p class="gallery-sub">Portadas ejecutivas y corporativas. Cada opción utiliza una fotografía diferente; las imágenes que no carguen se retirarán de la galería.</p><div class="cover-grid" id="rejillaPortadas"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const POLARIS_SUPABASE_URL="https://lkajqjiiqatleydroibw.supabase.co";
+ const POLARIS_SUPABASE_KEY="sb_publishable_tfOFSgp4Rq8Q6WKSWhstaA_VsdxHk9D";
+ let polarisSupabase=null;
+ try{
+  if(window.supabase&&typeof window.supabase.createClient==='function'){
+   polarisSupabase=window.supabase.createClient(POLARIS_SUPABASE_URL,POLARIS_SUPABASE_KEY);
+  }else{
+   console.warn('Supabase no está disponible. El editor seguirá funcionando; el asistente requiere conexión.');
+  }
+ }catch(error){
+  console.error('No se pudo inicializar la conexión de CODMAR:',error);
+ }
+ const aiSend=document.getElementById('polarisAiSend');
+ const aiPrompt=document.getElementById('polarisAiPrompt');
+ const aiStatus=document.getElementById('polarisAiStatus');
+
+ const aiAnswer=document.getElementById('polarisAiAnswer');
+ const aiCoverProposal=document.getElementById('polarisAiCoverProposal');
+ const aiApply=document.getElementById('polarisAiApply');
+ let aiPageDraft=null;
+ let lastAiPrompt='';
+ let aiRejectedCoverIds=[];
+ let contenidoIA=null;
+ const aiMic=document.getElementById('polarisAiMic');
+ const aiSpeak=document.getElementById('polarisAiSpeak');
+ const aiStop=document.getElementById('polarisAiStop');
+ const aiVoice=document.getElementById('polarisAiVoice');
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null;
+ let voices=[];
+ let speechRun=0;
+ let speechTimer=null;
+ function loadPolarisVoices(){
+  if(!('speechSynthesis' in window))return;
+  voices=window.speechSynthesis.getVoices();
+  const previous=aiVoice.value;
+  aiVoice.innerHTML='<option value="">Voz predeterminada en español</option>';
+  voices.forEach((voice,index)=>{
+   const option=document.createElement('option');
+   option.value=String(index);
+   option.textContent=voice.name+' ('+voice.lang+')'+(voice.default?' · predeterminada':'');
+   aiVoice.appendChild(option);
+  });
+  if(previous&&voices[Number(previous)])aiVoice.value=previous;
+ }
+ if('speechSynthesis' in window){
+  loadPolarisVoices();
+  window.speechSynthesis.onvoiceschanged=loadPolarisVoices;
+ }else{
+  aiSpeak.disabled=true;
+  aiStop.disabled=true;
+ }
+ function cleanTextForSpeech(raw){
+  return String(raw)
+   .replace(/\[([^\]]+)\]\([^\)]+\)/g,'$1')
+   .replace(/https?:\/\/\S+/g,'')
+   .replace(/\*\*(.*?)\*\*/g,'$1')
+   .replace(/__(.*?)__/g,'$1')
+   .replace(/\*(.*?)\*/g,'$1')
+   .replace(/_(.*?)_/g,'$1')
+   .replace(/^\s{0,3}#{1,6}\s*/gm,'')
+   .replace(/^\s*[-*+]\s+/gm,'')
+   .replace(/^\s*\d+[.)]\s+/gm,'')
+   .replace(/[🎙️🔊✅📌👉•]/gu,'')
+   .replace(/[|*_#`]/g,'')
+   .replace(/\s+/g,' ')
+   .replace(/\s([,.;:!?])/g,'$1')
+   .trim();
+ }
+ function speakPolarisAnswer(){
+  const text=cleanTextForSpeech(aiAnswer.textContent);
+  if(!text){aiStatus.textContent='Primero consulta al asistente para obtener una respuesta.';return;}
+  if(!('speechSynthesis' in window)){aiStatus.textContent='Este navegador no permite reproducir voz.';return;}
+  const run=++speechRun;
+  if(speechTimer){window.clearTimeout(speechTimer);speechTimer=null;}
+  window.speechSynthesis.cancel();
+  const selected=aiVoice.value!==''?voices[Number(aiVoice.value)]:null;
+  const spanishVoices=voices.filter(voice=>/^es(-|_)/i.test(voice.lang));
+  const preferred=selected||(spanishVoices.find(voice=>/mex|sabina|dalia|jorge|raul|natural|online/i.test(voice.name+' '+voice.lang))||spanishVoices[0]||null);
+  const chunks=text.match(/[^.!?;]+[.!?;]?/g)||[text];
+  let index=0;
+  function playNext(){
+   if(run!==speechRun)return;
+   if(index>=chunks.length){aiStatus.textContent='Terminó la lectura de la respuesta.';return;}
+   const part=chunks[index++].trim();
+   if(!part){playNext();return;}
+   const utterance=new SpeechSynthesisUtterance(part);
+   utterance.lang=preferred?preferred.lang:'es-MX';
+   if(preferred)utterance.voice=preferred;
+   utterance.rate=0.96;
+   utterance.pitch=1.02;
+   utterance.volume=1;
+   utterance.onstart=()=>{if(run===speechRun)aiStatus.textContent='Leyendo respuesta…';};
+   utterance.onend=()=>{
+    if(run!==speechRun)return;
+    speechTimer=window.setTimeout(()=>{speechTimer=null;playNext();},180);
+   };
+   utterance.onerror=()=>{
+    if(run===speechRun)aiStatus.textContent='La voz seleccionada no pudo reproducir el texto. Prueba otra voz del selector.';
+   };
+   window.speechSynthesis.speak(utterance);
+  }
+  playNext();
+ }
+ aiSpeak.addEventListener('click',speakPolarisAnswer);
+ aiStop.addEventListener('click',()=>{speechRun++;if(speechTimer){window.clearTimeout(speechTimer);speechTimer=null;}if('speechSynthesis' in window)window.speechSynthesis.cancel();if(recognition)recognition.stop();aiMic.textContent='🎙️ HABLAR';aiStatus.textContent='Audio detenido.';});
+ if(SpeechRecognition){
+  recognition=new SpeechRecognition();
+  recognition.lang='es-MX';
+  recognition.continuous=false;
+  recognition.interimResults=false;
+  recognition.onstart=()=>{aiMic.textContent='⏹️ DETENER DICTADO';aiStatus.textContent='Te escucho. Habla ahora…';};
+  recognition.onresult=event=>{
+   const spoken=Array.from(event.results).map(item=>item[0].transcript).join(' ').trim();
+   if(spoken){aiPrompt.value=(aiPrompt.value.trim()?aiPrompt.value.trim()+' ':'')+spoken;aiPrompt.focus();aiStatus.textContent='Texto reconocido. Puedes revisarlo y consultar al asistente.';}
+  };
+  recognition.onerror=event=>{aiStatus.textContent=event.error==='not-allowed'?'Permite el acceso al micrófono en tu navegador.':'No se pudo reconocer la voz. Intenta nuevamente.';};
+  recognition.onend=()=>{aiMic.textContent='🎙️ HABLAR';};
+  aiMic.addEventListener('click',()=>{try{if(aiMic.textContent.includes('DETENER'))recognition.stop();else recognition.start();}catch(e){aiStatus.textContent='El micrófono ya está activo o no está disponible.';}});
+ }else{
+  aiMic.disabled=true;
+  aiMic.title='El reconocimiento de voz no está disponible en este navegador.';
+  aiStatus.textContent='La escritura y la lectura en voz alta están disponibles; el dictado requiere un navegador compatible.';
+ }
+
+ function mostrarPropuestaPortada(page){
+  const id=Number(page&&page.coverId);
+  const item=portadas.find(cover=>cover.id===id);
+  aiCoverProposal.replaceChildren();
+  if(!item){aiCoverProposal.hidden=true;return;}
+  const heading=document.createElement('strong');heading.textContent='Portada recomendada por la IA: '+item.tema;
+  const img=document.createElement('img');img.src=item.url;img.alt='Portada recomendada: '+item.tema;
+  img.onerror=()=>{aiCoverProposal.hidden=true;aiStatus.textContent='La imagen recomendada no está disponible. Puedes abrir la galería y elegir otra portada.';};
+  const reason=document.createElement('p');reason.textContent=page.coverReason||'La IA seleccionó esta imagen para la presentación empresarial.';
+  const actions=document.createElement('div');actions.className='ai-cover-actions';
+  const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.textContent='ACEPTAR PORTADA';
+  accept.addEventListener('click',()=>{
+   const card=rejilla.querySelector('[data-cover-id="'+item.id+'"]');
+   if(card)elegirPortada(item,card);
+   aiCoverProposal.hidden=true;
+   document.getElementById('vistaPolaris').scrollIntoView({behavior:'smooth',block:'start'});
+   aiStatus.textContent='Portada aceptada y aplicada. Revisa la vista previa de Polaris México.';
+  });
+  const gallery=document.createElement('button');gallery.type='button';gallery.className='secondary';gallery.textContent='VER GALERÍA';
+  gallery.addEventListener('click',()=>{galeria.classList.add('open');});
+  const another=document.createElement('button');another.type='button';another.className='secondary';another.textContent='OTRA PROPUESTA';
+  another.addEventListener('click',()=>{
+   aiRejectedCoverIds.push(item.id);
+   aiPrompt.value=lastAiPrompt+'\n\nSugiere una portada distinta a la anterior. No repitas los identificadores '+aiRejectedCoverIds.join(', ')+'. Conserva la información de la empresa.';
+   aiCoverProposal.hidden=true;
+   aiSend.click();
+  });
+  actions.append(accept,gallery,another);aiCoverProposal.append(heading,img,reason,actions);aiCoverProposal.hidden=false;
+ }
+ aiSend.addEventListener('click',async()=>{
+  const prompt=aiPrompt.value.trim();
+  if(!prompt){aiStatus.textContent='Escribe primero qué necesitas para tu página.';aiPrompt.focus();return;}
+  lastAiPrompt=prompt;
+  aiSend.disabled=true;aiSend.textContent='CONSULTANDO…';aiStatus.textContent='Conectando con el asistente de Polaris…';aiAnswer.style.display='none';
+  try{
+   if(!polarisSupabase){throw new Error('El editor está disponible, pero no se pudo conectar con el servicio del asistente. Recarga la página e inténtalo nuevamente.');}
+   const {data:{session},error:sessionError}=await polarisSupabase.auth.getSession();
+   if(sessionError) throw sessionError;
+   if(!session?.access_token){aiStatus.textContent='Inicia sesión en CODMAR para utilizar el asistente.';return;}
+   const contexto={
+    empresa:document.getElementById('nombre').value.trim()||'Polaris México',
+    actividad:document.getElementById('actividad').value.trim(),
+    descripcion:document.getElementById('descripcion').value.trim(),
+    correo:document.getElementById('correo').value.trim(),
+    telefono:document.getElementById('telefono').value.trim()
+   };
+   const response=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-gemini-assistant',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},
+    body:JSON.stringify({prompt:'Actúa como diseñador web y estratega de contenido empresarial de CODMAR. Genera contenido listo para una página empresarial completa, con lenguaje profesional, claro y comercial. Respeta los datos proporcionados. No inventes domicilios, clientes, certificaciones, cifras, resultados garantizados ni servicios específicos que no estén respaldados por la información. Si el usuario no especifica servicios, formula opciones prudentes y generales relacionadas con su giro, sin presentarlas como hechos confirmados. Devuelve una propuesta coherente para: actividad, descripción breve, quiénes somos, servicios, beneficios y llamado a la acción. Además, recomienda una sola portada de la galería CODMAR mediante coverId, eligiendo exclusivamente un identificador entre 1 y 20; explica brevemente la razón en coverReason. No inventes otra imagen ni uses URLs. Galería disponible: 1 Oficina corporativa; 2 Espacio ejecutivo; 3 Sala de juntas; 4 Área administrativa; 5 Oficina contemporánea; 6 Recepción empresarial; 7 Interior corporativo; 8 Edificio empresarial; 9 Equipo directivo; 10 Colaboración ejecutiva; 11 Reunión de negocios; 12 Oficina de dirección; 13 Recepción corporativa; 14 Espacio profesional; 15 Recepción ejecutiva; 16 Trabajo administrativo; 17 Oficina de cristal; 18 Sala de juntas elegante; 19 Lounge corporativo; 20 Equipo directivo. Si la solicitud indica que no repitas ciertos identificadores, elige otro.\n\nDatos actuales de la empresa: '+JSON.stringify(contexto)+'\n\nSolicitud del usuario: '+prompt})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
+   if(!result.answer||!result.page) throw new Error('El asistente no devolvió una propuesta de página completa.');
+   aiPageDraft=result.page;
+   mostrarPropuestaPortada(aiPageDraft);
+   aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
+   aiAnswer.style.display='block';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent='Propuesta generada. Todavía no se ha aplicado ningún cambio.';
+  }catch(error){aiStatus.textContent=error.message||'Ocurrió un error al consultar el asistente.';}
+  finally{aiSend.disabled=false;aiSend.textContent='CONSULTAR AL ASISTENTE';}
+ });
+
+ const params=new URLSearchParams(location.search);
+ const tipo=params.get('tipo')||'Empresa y corporativo';
+ const nombres=['Empresa y corporativo','Tienda en línea','Servicios profesionales','Restaurantes y alimentos','Bienes raíces','Reservaciones y hospedaje','Educación y capacitación','Portafolios y creativos'];
+ const idx=nombres.indexOf(tipo);
+ document.getElementById('titulo').textContent='Construye la página de Polaris México';
+ let logoData='';let portadaData='';let portadaUrl='';
+ const fields=['nombre','actividad','descripcion','correo','telefono'];
+ const galeria=document.getElementById('galeriaPortadas'),rejilla=document.getElementById('rejillaPortadas'),imagenElegida=document.getElementById('portadaSeleccionada');
+ const portadas=[
+  {id:1,tema:'Oficina corporativa',photo:'1497366216548-37526070297c'},
+  {id:2,tema:'Espacio ejecutivo',photo:'1497366811353-6870744d04b2'},
+  {id:3,tema:'Sala de juntas',photo:'1497366754035-f200968a6e72'},
+  {id:4,tema:'Área administrativa',photo:'1497366412874-3415097a27e7'},
+  {id:5,tema:'Oficina contemporánea',photo:'1524758631624-e2822e304c36'},
+  {id:6,tema:'Recepción empresarial',photo:'1497366448386-713ccd210a'},
+  {id:7,tema:'Interior corporativo',photo:'1497366858526-0766cadbe8fa'},
+  {id:8,tema:'Edificio empresarial',photo:'1486406146926-c627a92ad1ab'},
+  {id:9,tema:'Equipo directivo',photo:'1521737711867-e3b97375f902'},
+  {id:10,tema:'Colaboración ejecutiva',photo:'1522071820081-009f0129c71c'},
+  {id:11,tema:'Reunión de negocios',photo:'1758518727734-98f0a55983b6'},
+  {id:12,tema:'Oficina de dirección',photo:'1782406747287-919a039bdfd0'},
+  {id:13,tema:'Recepción corporativa',photo:'1745970347652-8f22f5d7d3ba'},
+  {id:14,tema:'Espacio profesional',photo:'1761818645907-8bed418b415b'},
+  {id:15,tema:'Recepción ejecutiva',photo:'1746021375258-79fa1464ca1f'},
+  {id:16,tema:'Trabajo administrativo',photo:'1770048532712-4fde5ef7eb90'},
+  {id:17,tema:'Oficina de cristal',photo:'1772001936267-b6058748eff4'},
+  {id:18,tema:'Sala de juntas elegante',photo:'1745970649957-b4b1f7fde4ea'},
+  {id:19,tema:'Lounge corporativo',photo:'1774953037913-af0cf688491a'},
+  {id:20,tema:'Equipo directivo',photo:'1758518727707-b023e285b709'}
+].map(item=>({...item,url:'https://images.unsplash.com/photo-'+item.photo+'?auto=format&fit=crop&w=900&q=80'}));function cerrarGaleria(){galeria.classList.remove('open');}
+ function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.body.classList.add('polaris-mode');actualizarVista();document.getElementById('mensaje').textContent='Portada elegida. Ya puedes construir la página de Polaris México.';}
+ portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';card.dataset.coverId=String(item.id);const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';img.addEventListener('error',()=>card.remove(),{once:true});const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
+ document.getElementById('abrirGaleria').addEventListener('click',()=>galeria.classList.add('open'));document.getElementById('cargarImagen').addEventListener('click',()=>document.getElementById('portada').click());document.getElementById('cerrarGaleria').addEventListener('click',cerrarGaleria);galeria.addEventListener('click',event=>{if(event.target===galeria)cerrarGaleria();});document.addEventListener('keydown',event=>{if(event.key==='Escape')cerrarGaleria();});
+ document.getElementById('portada').addEventListener('change',event=>{
+  const file=event.target.files&&event.target.files[0];
+  if(!file){return;}
+  if(!file.type.startsWith('image/')){event.target.value='';document.getElementById('mensaje').textContent='Selecciona una imagen válida para la portada.';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{portadaData=String(reader.result||'');portadaUrl='';imagenElegida.src=portadaData;imagenElegida.style.display='block';document.body.classList.add('polaris-mode');actualizarVista();document.getElementById('mensaje').textContent='Tu imagen se usará como portada.';};
+  reader.readAsDataURL(file);
+ });
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ 
+const v=id=>document.getElementById(id).value.trim();
+const clavePolaris='polaris_mexico_pagina_v1';
+const selectorModalidad=document.getElementById('modalidadCreacion');
+const editorWorkspace=document.getElementById('editorWorkspace');
+selectorModalidad.style.display='none';
+editorWorkspace.hidden=false;
+document.body.classList.add('editor-active','ai-mode');
+function renderGeneratedPreview(data){
+ const host=document.getElementById('vistaSeccionesIA');
+ host.replaceChildren();
+ if(!data)return;
+ const makeSection=(title,items,className)=>{
+  if(!Array.isArray(items)||!items.length)return;
+  const section=document.createElement('section');section.className='polaris-section '+className;
+  const heading=document.createElement('h3');heading.textContent=title;section.appendChild(heading);
+  const list=document.createElement('div');list.className='polaris-generated-list';
+  items.forEach(value=>{const item=document.createElement('div');item.className='polaris-generated-item';item.textContent=String(value);list.appendChild(item);});
+  section.appendChild(list);host.appendChild(section);
+ };
+ if(data.about)document.getElementById('vistaTexto').textContent=data.about;
+ makeSection('Nuestros servicios',data.services,'services-section');
+ makeSection('Beneficios para nuestros clientes',data.benefits,'benefits-section');
+ if(data.ctaTitle||data.ctaText){const section=document.createElement('section');section.className='polaris-section polaris-cta';const h=document.createElement('h3');h.textContent=data.ctaTitle||'Conversemos';const p=document.createElement('p');p.textContent=data.ctaText||'';section.append(h,p);host.appendChild(section);}
+}
+function renderGeneratedHtml(){
+ if(!contenidoIA)return '';
+ const section=(title,items)=>Array.isArray(items)&&items.length?'<section class="generated-section"><h2>'+esc(title)+'</h2><div class="generated-list">'+items.map(item=>'<div class="generated-item">'+esc(item)+'</div>').join('')+'</div></section>':'';
+ let html='';
+ if(contenidoIA.about)html+='<section class="generated-section"><h2>Quiénes somos</h2><p>'+esc(contenidoIA.about)+'</p></section>';
+ html+=section('Nuestros servicios',contenidoIA.services);
+ html+=section('Beneficios para nuestros clientes',contenidoIA.benefits);
+ if(contenidoIA.ctaTitle||contenidoIA.ctaText)html+='<section class="generated-section generated-cta"><h2>'+esc(contenidoIA.ctaTitle||'Conversemos')+'</h2><p>'+esc(contenidoIA.ctaText||'')+'</p></section>';
+ return html;
+}
+aiApply.addEventListener('click',()=>{
+ if(!aiPageDraft)return;
+ if(aiPageDraft.activity)document.getElementById('actividad').value=aiPageDraft.activity;
+ if(aiPageDraft.description)document.getElementById('descripcion').value=aiPageDraft.description;
+ contenidoIA=aiPageDraft;
+ renderGeneratedPreview(contenidoIA);
+ actualizarVista();
+ aiApply.hidden=true;
+ document.getElementById('mensaje').textContent='Contenido aplicado a la vista previa. Puedes seguir editando los datos antes de descargar.';
+ aiStatus.textContent='Contenido aplicado. Revisa la vista previa; puedes modificar los campos manualmente.';
+});
+function actualizarVista(){
+ const nombre=v('nombre')||'Polaris México';
+ const actividad=v('actividad')||'Presentación empresarial';
+ const descripcion=v('descripcion')||'Aquí aparecerá la descripción de la empresa conforme completes la información.';
+ document.getElementById('vistaNombre').textContent=nombre.toUpperCase();
+ document.getElementById('vistaTitulo').textContent=nombre;
+ document.getElementById('vistaActividad').textContent=actividad;
+ document.getElementById('vistaDescripcion').textContent=descripcion;
+ document.getElementById('vistaTexto').textContent=contenidoIA&&contenidoIA.about?contenidoIA.about:descripcion;
+ document.getElementById('vistaCorreo').textContent=v('correo')?'Correo: '+v('correo'):'Correo: pendiente de agregar';
+ document.getElementById('vistaTelefono').textContent=v('telefono')?'Teléfono: '+v('telefono'):'Teléfono: pendiente de agregar';
+ const imagen=portadaData||portadaUrl;
+ document.getElementById('vistaHero').style.backgroundImage=imagen?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagen+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
+ const logo=document.getElementById('vistaLogo');
+ if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
+ renderGeneratedPreview(contenidoIA);
+ try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,contenidoIA}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
+}
+fields.forEach(id=>document.getElementById(id).addEventListener('input',actualizarVista));
+
+
+ document.getElementById('logotipo').addEventListener('change',event=>{
+  const file=event.target.files&&event.target.files[0];
+  if(!file){logoData='';return;}
+  if(!file.type.startsWith('image/')){event.target.value='';document.getElementById('mensaje').textContent='Selecciona un archivo de imagen válido.';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{logoData=String(reader.result||'');actualizarVista();};
+  reader.readAsDataURL(file);
+ });
+ document.getElementById('limpiar').addEventListener('click',()=>{
+  fields.forEach(id=>document.getElementById(id).value='');
+  document.getElementById('logotipo').value='';logoData='';
+  contenidoIA=null;aiPageDraft=null;aiApply.hidden=true;renderGeneratedPreview(null);
+  document.getElementById('portada').value='';portadaData='';portadaUrl='';imagenElegida.removeAttribute('src');imagenElegida.style.display='none';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));
+  try{localStorage.removeItem(clavePolaris);}catch(e){}actualizarVista();document.getElementById('mensaje').textContent='Formulario limpio.';
+ });
+ document.getElementById('descargar').addEventListener('click',()=>{
+  if(!v('nombre')){document.getElementById('nombre').focus();document.getElementById('mensaje').textContent='Escribe el nombre de la empresa para continuar.';return;}
+  const imagenPortada=portadaData||portadaUrl;
+  const heroStyle=imagenPortada?'background-image:linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.28)),url("'+imagenPortada+'");background-size:cover;background-position:center;':'';
+   const html='<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>'+esc(v('nombre'))+'</title><style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}body{color:#fff}.hero{min-height:calc(100vh - 126px);width:100%;padding:clamp(28px,6vw,76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;isolation:isolate;background-color:#0b2947;background-image:'+ (imagenPortada ? 'linear-gradient(90deg,rgba(4,19,38,.82),rgba(4,19,38,.28)),url("'+imagenPortada+'")' : 'linear-gradient(110deg,#0b2947,#1769b4)') + ';background-size:cover;background-position:center;background-repeat:no-repeat}.brand{min-height:126px;padding:12px 6%;display:flex;align-items:center;gap:18px;background:#fff;color:#102d4d;font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:.04em}.brand img{width:100px;height:100px;object-fit:contain}.hero,.hero *,.contact,.contact *{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.65)}.hero small{font-size:12px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}.hero h1{font-size:clamp(36px,6vw,68px);line-height:1.05;max-width:900px;margin:18px 0}.hero p{font-size:clamp(16px,2vw,21px);line-height:1.7;max-width:760px;margin:0}.generated-section{width:min(100%,900px);margin-top:42px;color:#fff}.generated-section h2{font-size:clamp(21px,3vw,30px);margin:0 0 14px}.generated-section p{font-size:16px;line-height:1.7}.generated-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.generated-item{padding:15px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;font-size:14px;line-height:1.6}.generated-cta{padding:22px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff12}.contact{margin-top:clamp(35px,7vh,70px);font-size:14px;line-height:1.8;color:#fff}.contact span{display:block}</style></head><body><header class="brand">'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'')+'<span>'+esc(v('nombre'))+'</span></header><main class="hero"><small>'+esc(tipo.toUpperCase())+'</small><h1>'+esc(v('actividad')||'Bienvenido')+'</h1><p>'+esc(v('descripcion'))+'</p>'+renderGeneratedHtml()+'<div class="contact"><span>'+esc(v('correo'))+'</span><span>'+esc(v('telefono'))+'</span></div></main></body></html>';
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const nombreArchivo=(v('nombre').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g)||'pagina-empresa')+'.html';const mensaje=document.getElementById('mensaje');mensaje.textContent='';const aviso=document.createElement('span');aviso.textContent='Tu página está lista. Si la descarga no inicia automáticamente, toca este enlace: ';const enlace=document.createElement('a');enlace.href=url;enlace.download=nombreArchivo;enlace.textContent='DESCARGAR '+nombreArchivo.toUpperCase();enlace.style.cssText='display:inline-block;margin:10px 0;padding:12px 16px;background:#102d4d;color:#fff!important;border-radius:8px;font-weight:700;text-decoration:none;';mensaje.append(aviso,enlace);setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
+ });
+
+try{
+ const saved=JSON.parse(localStorage.getItem(clavePolaris)||'null');
+ if(saved){
+  fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
+  portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;
+  if(portadaData||portadaUrl){imagenElegida.src=portadaData||portadaUrl;imagenElegida.style.display='block';}
+  actualizarVista();
+ }
+}catch(e){console.warn('No se pudo recuperar la configuración de Polaris México.',e);}
+})();
+</script>
+</body>
+</html>
