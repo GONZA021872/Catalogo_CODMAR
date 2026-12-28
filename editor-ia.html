@@ -950,7 +950,7 @@ function actualizarVista(){
  if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
  renderGeneratedPreview(contenidoIA);
  applyHeaderDesign();
- try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,contenidoIA,headerDesign}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
+ try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,contenidoIA,headerDesign,aiPageDraft,aiConversation}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
 }
 fields.forEach(id=>document.getElementById(id).addEventListener('input',actualizarVista));
 
