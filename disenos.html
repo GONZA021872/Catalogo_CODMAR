@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#061426">
+<title>CODMAR | Elige el diseño de tu página</title>
+<style>
+:root{--navy:#10243d;--blue:#b9d8f4;--ink:#f7fbff;--muted:#e0e9f2;--line:rgba(255,255,255,.30)}
+*{box-sizing:border-box}
+html{min-height:100%;background:#061426}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;background:linear-gradient(125deg,rgba(5,18,35,.84),rgba(11,38,61,.64) 52%,rgba(8,22,39,.78)),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2200&q=90") center/cover fixed}
+.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);background:rgba(10,27,46,.55);border-bottom:1px solid #ffffff30;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.14em}.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#dceeff,#6b9fc9);color:#102b49}
+.top-note{font-size:11px;letter-spacing:.13em;color:#d8e8f7;font-weight:750}
+main{width:min(100% - 36px,1320px);margin:0 auto;padding:48px 0 58px}
+.kicker{font-size:10px;letter-spacing:.22em;color:#c4e2ff;font-weight:850;margin-bottom:10px}
+h1{font-size:clamp(29px,4vw,43px);line-height:1.08;margin:0;color:#fff;letter-spacing:-.035em}
+.sub{max-width:760px;color:#e0eaf4;line-height:1.65;font-size:14px;margin:10px 0 27px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.template{display:block;width:100%;padding:0;overflow:hidden;text-align:left;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.34);border-radius:15px;background:rgba(235,245,255,.15);box-shadow:0 16px 38px #0003,inset 0 1px 0 #ffffff40;backdrop-filter:blur(15px);transition:transform .2s,border-color .2s,background .2s}
+.template:hover,.template:focus-visible{transform:translateY(-4px);border-color:#fff;background:rgba(240,248,255,.23);outline:none;box-shadow:0 20px 42px #0005}
+.art{height:160px;position:relative;overflow:hidden;background:#203a55}
+.art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.template:hover img{transform:scale(1.045)}
+.tag{position:absolute;left:11px;top:11px;padding:6px 9px;border-radius:20px;background:#f5faffdf;color:#17324e;font-size:9px;font-weight:850;letter-spacing:.08em}
+.info{min-height:78px;padding:14px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.info strong{font-size:14px;line-height:1.3}.info small{display:block;color:#e0eaf4;font-size:10px;line-height:1.4;margin-top:5px}
+.arrow{font-size:21px;color:#d7ebff;flex:0 0 auto}
+#status{min-height:18px;margin:16px 0 0;color:#e5f3ff;font-size:12px}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){body{background-attachment:scroll}.topbar{height:56px;padding:0 16px}.top-note{display:none}main{width:calc(100% - 28px);padding:27px 0 35px}.kicker{font-size:9px}h1{font-size:29px}.sub{font-size:12px;line-height:1.5;margin:8px 0 18px}.grid{grid-template-columns:1fr 1fr;gap:10px}.art{height:112px}.info{min-height:70px;padding:10px}.info strong{font-size:12px}.info small{font-size:9px}.tag{font-size:8px;left:7px;top:7px;padding:5px 7px}}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.art{height:145px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-mark">C</span> CODMAR</div><div class="top-note">CREADOR DE PÁGINAS EMPRESARIALES</div></header>
+<main>
+ <div class="kicker">PASO 1 · SELECCIÓN DEL DISEÑO</div>
+ <h1>Elige el diseño de tu página</h1>
+ <p class="sub">Selecciona la apariencia que mejor represente a tu negocio. Después podrás decidir si quieres construir tu sitio manualmente o con ayuda de la inteligencia artificial.</p>
+ <div class="grid" id="templates">
+  <button class="template" type="button" data-template="Empresa y corporativo"><div class="art"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=85" alt="Oficina moderna y profesional"><span class="tag">CORPORATIVO</span></div><div class="info"><div><strong>Empresa y corporativo</strong><small>Presentación institucional y empresarial</small></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Tienda en línea"><div class="art"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=85" alt="Interior de tienda contemporánea"><span class="tag">COMERCIO</span></div><div class="info"><div><strong>Tienda en línea</strong><small>Productos, catálogo y comercio digital</small></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Servicios profesionales"><div class="art"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=85" alt="Espacio profesional de trabajo"><span class="tag">SERVICIOS</span></div><div class="info"><div><strong>Servicios profesionales</strong><small>Consultorías, despachos y especialistas</small></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Restaurantes y alimentos"><div class="art"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=85" alt="Restaurante contemporáneo"><span class="tag">GASTRONOMÍA</span></div><div class="info"><div><strong>Restaurantes y alimentos</strong><small>Menús, pedidos y presentación</small></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Bienes raíces"><div class="art"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85" alt="Casa moderna"><span class="tag">INMOBILIARIO</span></div><div class="info"><div><strong>Bienes raíces</strong><small>Propiedades y proyectos inmobiliarios</small></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Reservaciones y hospedaje"><div class="art"><img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=85" alt="Hotel y hospedaje"><span class="tag">HOSPEDAJE</span></div><div class="info"><div><strong>Reservaciones y hospedaje</strong><small>Hoteles, alojamientos y reservas</small></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Educación y capacitación"><div class="art"><img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=900&q=85" alt="Aula de capacitación"><span class="tag">EDUCACIÓN</span></div><div class="info"><div><strong>Educación y capacitación</strong><small>Escuelas, cursos y formación</small></div><b class="arrow">→</b></div></button>
+  <button class="template" type="button" data-template="Portafolios y creativos"><div class="art"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85" alt="Espacio creativo y diseño"><span class="tag">CREATIVIDAD</span></div><div class="info"><div><strong>Portafolios y creativos</strong><small>Fotografía, diseño, arte y proyectos</small></div><b class="arrow">→</b></div></button>
+ </div>
+ <p id="status" aria-live="polite"></p>
+</main>
+<script>
+(function(){
+ const cards=[...document.querySelectorAll('.template')];
+ const status=document.getElementById('status');
+ cards.forEach(card=>card.addEventListener('click',()=>{
+  const tipo=card.dataset.template;
+  if(!tipo)return;
+  status.textContent='Diseño seleccionado: '+tipo+'. Elige cómo quieres construir tu página.';
+  window.location.href='plantillas.html?tipo='+encodeURIComponent(tipo);
+ }));
+})();
+</script>
+</body>
+</html>
