@@ -63,15 +63,15 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:13px 0;color:#fff;lett
 <main>
  <div class="kicker">CREADOR DE PÁGINAS EMPRESARIALES</div>
  <h1>Crea tu página en CODMAR</h1>
- <p class="sub">Elige cómo quieres construir tu sitio web. Puedes trabajar directamente en el editor manual o recibir ayuda de la inteligencia artificial.</p>
+ <p class="sub">Diseño seleccionado: <strong id="selectedDesign">Empresa y corporativo</strong>. Ahora elige cómo quieres construir tu sitio web. Puedes trabajar directamente en el editor manual o recibir ayuda de la inteligencia artificial.</p>
  <div class="choices">
-  <a class="choice" href="editor-sitio.html" aria-label="Construir manualmente">
+  <a class="choice" id="manualChoice" href="editor-sitio.html" aria-label="Construir manualmente">
    <span class="icon">✎</span>
    <strong>Construir manualmente</strong>
    <span>Diseña y personaliza tu página paso a paso. Modifica la información, elige una portada, agrega tu logotipo y controla cada sección.</span>
    <span class="go">ENTRAR AL EDITOR MANUAL →</span>
   </a>
-  <a class="choice" href="editor-ia.html" aria-label="Construir con inteligencia artificial">
+  <a class="choice" id="aiChoice" href="editor-ia.html" aria-label="Construir con inteligencia artificial">
    <span class="icon">✦</span>
    <strong>Construir con IA</strong>
    <span>Describe tu negocio y deja que la inteligencia artificial proponga textos, diseño y portada. Revisa la vista previa y aprueba los cambios.</span>
@@ -79,5 +79,17 @@ h1{font-size:clamp(30px,5vw,48px);line-height:1.08;margin:13px 0;color:#fff;lett
   </a>
  </div>
 </main>
+<script>
+(function(){
+ const allowed=['Empresa y corporativo','Tienda en línea','Servicios profesionales','Restaurantes y alimentos','Bienes raíces','Reservaciones y hospedaje','Educación y capacitación','Portafolios y creativos'];
+ const params=new URLSearchParams(location.search);
+ const tipo=params.get('tipo')||'Empresa y corporativo';
+ const selected=allowed.includes(tipo)?tipo:'Empresa y corporativo';
+ const query='?tipo='+encodeURIComponent(selected);
+ document.getElementById('selectedDesign').textContent=selected;
+ document.getElementById('manualChoice').href='editor-sitio.html'+query;
+ document.getElementById('aiChoice').href='editor-ia.html'+query;
+})();
+</script>
 </body>
 </html>
