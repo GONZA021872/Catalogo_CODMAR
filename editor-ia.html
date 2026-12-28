@@ -503,7 +503,7 @@ body.editor-active.polaris-mode{
 </style>
 </head>
 <body class="editor-active ai-mode" style="min-height:100vh;background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.48),rgba(7,30,52,.28)),url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');background-size:cover;background-position:center;background-repeat:no-repeat">
-<header><div class="brand"><span class="brand-mark">P</span> POLARIS MÉXICO · ASISTENTE IA</div><a class="back-to-modes back-arrow-only" href="plantillas.html" aria-label="Regresar al creador de páginas" title="Regresar">←</a></header>
+<header><div class="brand"><span class="brand-mark">C</span> CODMAR · GUÍA INTELIGENTE</div><a class="back-to-modes back-arrow-only" href="plantillas.html" aria-label="Regresar al creador de páginas" title="Regresar">←</a></header>
 <main>
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
@@ -512,15 +512,15 @@ body.editor-active.polaris-mode{
  </div>
  <div class="layout" id="editorWorkspace">
   <div class="editor-intro">
-   <h2>Editar página de Polaris México</h2>
-   <p>Completa los apartados. Los cambios aparecerán directamente en la página.</p>
+   <h2 id="editorIntroTitle">Construye tu sitio web</h2>
+   <p id="editorIntroText">Dale instrucciones a la guía y construye tu sitio paso a paso.</p>
   </div>
    <section id="polarisAiAssistant" class="assistant-card">
-    <div class="assistant-heading"><span class="assistant-icon">AI</span><div><h3>Asistente inteligente de Polaris</h3><p>Impulsado por Gemini · CODMAR</p></div></div>
+    <div class="assistant-heading"><span class="assistant-icon">AI</span><div><h3>Guía inteligente CODMAR</h3><p>Impulsado por Gemini · CODMAR</p></div></div>
     <div class="assistant-body">
     <p style="font-size:12px;line-height:1.5;color:#52657a;margin:8px 0 12px">Cuéntame qué deseas comunicar y te ayudaré a definir el contenido, las secciones y la presentación de tu página. Tú decides qué cambios aplicar.</p>
     <label for="polarisAiPrompt">¿Qué te gustaría preparar para tu página?</label>
-    <textarea id="polarisAiPrompt" rows="3" placeholder="Ej. Diseña una portada profesional para Polaris México, genera una imagen horizontal 16:9 y muéstramela en la vista previa."></textarea>
+    <textarea id="polarisAiPrompt" rows="3" placeholder="Ej. Crea la página de inicio. Coloca el logotipo a la izquierda, el nombre de mi empresa y un menú con Inicio, Nosotros, Servicios y Contacto."></textarea>
     <div class="actions" style="margin-top:10px;align-items:center">
      <button class="primary" id="polarisAiSend" type="button">CONSULTAR AL ASISTENTE</button>
      <button class="secondary" id="polarisAiMic" type="button" aria-label="Hablar con el asistente">🎙️ HABLAR</button>
@@ -560,7 +560,7 @@ body.editor-active.polaris-mode{
     <section class="editor-section business-fields">
      <div class="section-heading"><span class="section-number">01</span><div><h3>Información de la empresa</h3><p>Datos principales que aparecerán en tu página.</p></div></div>
      <div class="field-grid">
-      <div class="field-item"><label for="nombre">Nombre de la empresa</label><input id="nombre" value="Polaris México" placeholder="Polaris México" autocomplete="organization" required></div>
+      <div class="field-item"><label for="nombre">Nombre de la empresa</label><input id="nombre" placeholder="Nombre de tu empresa" autocomplete="organization" required></div>
       <div class="field-item"><label for="actividad">Actividad o giro empresarial</label><input id="actividad" placeholder="Ej. Soluciones y servicios empresariales"></div>
       <div class="field-item field-wide"><label for="descripcion">Descripción breve</label><textarea id="descripcion" placeholder="Describe brevemente qué hace tu empresa y qué ofrece a sus clientes."></textarea></div>
       <div class="field-item"><label for="correo">Correo de contacto</label><input id="correo" type="email" placeholder="contacto@empresa.com" autocomplete="email"></div>
@@ -622,6 +622,7 @@ body.editor-active.polaris-mode{
  let aiPageDraft=null;
  let aiGeneratedImageData='';
  let lastAiPrompt='';
+ let aiConversation=[];
  let aiRejectedCoverIds=[];
  let contenidoIA=null;
  const aiMic=document.getElementById('polarisAiMic');
@@ -771,21 +772,28 @@ body.editor-active.polaris-mode{
    }
    if(!session?.access_token) throw new Error('No se encontró una sesión activa de CODMAR. Cierra sesión, vuelve a entrar y prueba nuevamente.');
    const contexto={
-    empresa:document.getElementById('nombre').value.trim()||'Polaris México',
+    diseñoSeleccionado:tipo,
+    empresa:document.getElementById('nombre').value.trim()||'Nombre de tu empresa',
     actividad:document.getElementById('actividad').value.trim(),
     descripcion:document.getElementById('descripcion').value.trim(),
     correo:document.getElementById('correo').value.trim(),
-    telefono:document.getElementById('telefono').value.trim()
+    telefono:document.getElementById('telefono').value.trim(),
+    contenidoAprobado:contenidoIA,
+    propuestaAnterior:aiPageDraft,
+    instruccionesAnteriores:aiConversation.slice(-8)
    };
    const response=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-gemini-assistant',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},
-    body:JSON.stringify({generateImage:/\b(imagen|imágenes|foto|fotografía|portada|fondo|ilustración|dibujo|banner|visual|imagen de portada|genera una imagen)\b/i.test(prompt),prompt:'Actúa como diseñador web y estratega de contenido empresarial de CODMAR. Genera contenido listo para una página empresarial completa, con lenguaje profesional, claro y comercial. Respeta los datos proporcionados. No inventes domicilios, clientes, certificaciones, cifras, resultados garantizados ni servicios específicos que no estén respaldados por la información. Si el usuario no especifica servicios, formula opciones prudentes y generales relacionadas con su giro, sin presentarlas como hechos confirmados. Devuelve una propuesta coherente para: actividad, descripción breve, quiénes somos, servicios, beneficios y llamado a la acción. Además, recomienda una sola portada de la galería CODMAR mediante coverId, eligiendo exclusivamente un identificador entre 1 y 20; explica brevemente la razón en coverReason. No inventes otra imagen ni uses URLs. Galería disponible: 1 Oficina corporativa; 2 Espacio ejecutivo; 3 Sala de juntas; 4 Área administrativa; 5 Oficina contemporánea; 6 Recepción empresarial; 7 Interior corporativo; 8 Edificio empresarial; 9 Equipo directivo; 10 Colaboración ejecutiva; 11 Reunión de negocios; 12 Oficina de dirección; 13 Recepción corporativa; 14 Espacio profesional; 15 Recepción ejecutiva; 16 Trabajo administrativo; 17 Oficina de cristal; 18 Sala de juntas elegante; 19 Lounge corporativo; 20 Equipo directivo. Si la solicitud indica que no repitas ciertos identificadores, elige otro.\n\nDatos actuales de la empresa: '+JSON.stringify(contexto)+'\n\nSolicitud del usuario: '+prompt})
+    body:JSON.stringify({generateImage:/\b(imagen|imágenes|foto|fotografía|portada|fondo|ilustración|dibujo|banner|visual|imagen de portada|genera una imagen)\b/i.test(prompt),prompt:'Eres la guía constructora de sitios web de CODMAR. Trabajas con los ocho diseños disponibles y debes respetar el diseño seleccionado: '+tipo+'. El cliente construye su sitio mediante instrucciones progresivas en lenguaje natural. No reinicies el sitio en cada consulta. Interpreta la instrucción nueva como una modificación del estado actual: conserva todo lo aprobado que no se contradiga con la instrucción, modifica únicamente lo solicitado y pregunta solo si falta un dato imprescindible. No inventes domicilios, clientes, certificaciones, cifras, resultados garantizados ni capacidades empresariales no confirmadas. Adapta lenguaje, secciones, navegación y recomendaciones al tipo de sitio. Tienda en línea: catálogo y productos; Servicios profesionales: especialidades y servicios; Restaurantes y alimentos: menú y pedidos; Bienes raíces: propiedades; Reservaciones y hospedaje: habitaciones y reservas; Educación y capacitación: cursos y programas; Portafolios y creativos: proyectos y galería; Empresa y corporativo: presentación institucional. Devuelve contenido coherente con el estado actual, conservando los textos y elementos anteriores que no se pidan cambiar. Incluye actividad, descripción, quiénes somos, servicios, beneficios y llamado a la acción. Recomienda una portada CODMAR con coverId del 1 al 20 y coverReason. No inventes URLs ni uses imágenes externas. CONTEXTO ACTUAL (datos, contenido aprobado, propuesta anterior e instrucciones previas): '+JSON.stringify(contexto)+'\n\nINSTRUCCIÓN NUEVA DEL CLIENTE: '+prompt})
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
    if(!result.answer||!result.page) throw new Error('El asistente no devolvió una propuesta de página completa.');
    aiPageDraft=result.page;
+   aiConversation.push({role:'user',text:prompt},{role:'assistant',text:String(result.answer)});
+   aiConversation=aiConversation.slice(-12);
+   try{const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiPageDraft=aiPageDraft;saved.aiConversation=aiConversation;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}
    if(/encabezado|header|página de inicio|pagina de inicio|crear.*página|crear.*pagina/i.test(prompt))revealHeaderDesign();
    mostrarPropuestaPortada(aiPageDraft,result.image,result.imageError);
    aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
@@ -802,10 +810,13 @@ body.editor-active.polaris-mode{
 
  const params=new URLSearchParams(location.search);
  const tipo=params.get('tipo')||'Empresa y corporativo';
+ const tipoSlug=tipo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
  const backToModes=document.querySelector('.back-to-modes');if(backToModes)backToModes.href='plantillas.html?tipo='+encodeURIComponent(tipo);
  const nombres=['Empresa y corporativo','Tienda en línea','Servicios profesionales','Restaurantes y alimentos','Bienes raíces','Reservaciones y hospedaje','Educación y capacitación','Portafolios y creativos'];
  const idx=nombres.indexOf(tipo);
- document.getElementById('titulo').textContent='Construye la página de Polaris México';
+ document.getElementById('titulo').textContent='Construye tu página: '+tipo;
+ document.getElementById('editorIntroTitle').textContent='Diseño seleccionado: '+tipo;
+ document.getElementById('editorIntroText').textContent='Dale instrucciones a la guía inteligente CODMAR. Construiremos tu sitio paso a paso y conservaremos lo que ya hayas aprobado.';
  let logoData='';let portadaData='';let portadaUrl='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
  const galeria=document.getElementById('galeriaPortadas'),rejilla=document.getElementById('rejillaPortadas'),imagenElegida=document.getElementById('portadaSeleccionada');
@@ -845,7 +856,7 @@ body.editor-active.polaris-mode{
  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  
 const v=id=>document.getElementById(id).value.trim();
-const clavePolaris='polaris_mexico_pagina_v1';
+const clavePolaris='codmar_pagina_'+tipoSlug+'_v2';
 const editorWorkspace=document.getElementById('editorWorkspace');
 editorWorkspace.hidden=false;
 document.body.classList.add('editor-active','ai-mode');
@@ -922,7 +933,7 @@ aiApply.addEventListener('click',()=>{
  aiStatus.textContent='Contenido aplicado. Revisa la vista previa; puedes modificar los campos manualmente.';
 });
 function actualizarVista(){
- const nombre=v('nombre')||'Polaris México';
+ const nombre=v('nombre')||'Nombre de tu empresa';
  const actividad=v('actividad')||'Presentación empresarial';
  const descripcion=v('descripcion')||'Aquí aparecerá la descripción de la empresa conforme completes la información.';
  document.getElementById('vistaNombre').textContent=nombre.toUpperCase();
@@ -955,7 +966,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
  document.getElementById('limpiar').addEventListener('click',()=>{
   fields.forEach(id=>document.getElementById(id).value='');
   document.getElementById('logotipo').value='';logoData='';
-  contenidoIA=null;aiPageDraft=null;aiApply.hidden=true;document.body.classList.remove('ai-preview-ready');renderGeneratedPreview(null);
+  contenidoIA=null;aiPageDraft=null;aiConversation=[];aiApply.hidden=true;document.body.classList.remove('ai-preview-ready');renderGeneratedPreview(null);
   document.getElementById('portada').value='';portadaData='';portadaUrl='';imagenElegida.removeAttribute('src');imagenElegida.style.display='none';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));
   try{localStorage.removeItem(clavePolaris);}catch(e){}actualizarVista();document.getElementById('mensaje').textContent='Formulario limpio.';
  });
@@ -1078,7 +1089,7 @@ try{
  const saved=JSON.parse(localStorage.getItem(clavePolaris)||'null');
  if(saved){
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
-  portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;
+  portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;aiPageDraft=saved.aiPageDraft||null;aiConversation=Array.isArray(saved.aiConversation)?saved.aiConversation:[];
   if(saved.headerDesign){Object.assign(headerDesign,saved.headerDesign);headerAlignment.value=headerDesign.alignment;headerFont.value=headerDesign.font;headerFontSize.value=String(headerDesign.fontSize);headerDesignCard.hidden=false;}
   if(portadaData||portadaUrl){imagenElegida.src=portadaData||portadaUrl;imagenElegida.style.display='block';}
   actualizarVista();
