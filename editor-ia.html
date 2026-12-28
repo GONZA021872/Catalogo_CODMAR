@@ -1044,11 +1044,32 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
   reader.readAsDataURL(file);
  });
  document.getElementById('limpiar').addEventListener('click',()=>{
-  fields.forEach(id=>document.getElementById(id).value='');
-  document.getElementById('logotipo').value='';logoData='';
-  contenidoIA=null;aiPageDraft=null;aiConversation=[];aiApply.hidden=true;document.body.classList.remove('ai-preview-ready');renderGeneratedPreview(null);
-  document.getElementById('portada').value='';portadaData='';portadaUrl='';imagenElegida.removeAttribute('src');imagenElegida.style.display='none';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));
-  try{localStorage.removeItem(clavePolaris);}catch(e){}actualizarVista();document.getElementById('mensaje').textContent='Formulario limpio.';
+  speechRun++;
+  if(speechTimer){window.clearTimeout(speechTimer);speechTimer=null;}
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  if(recognition){try{recognition.stop();}catch(e){}}
+  aiMic.textContent='🎙️ HABLAR';
+  aiPrompt.value='';
+  aiConversation=[];
+  aiPageDraft=null;
+  lastAiPrompt='';
+  aiGeneratedImageData='';
+  aiRejectedCoverIds=[];
+  aiAnswer.textContent='';
+  aiAnswer.style.display='none';
+  aiStatus.textContent='Historial de conversación limpiado. Puedes comenzar una nueva instrucción.';
+  aiResultBox.style.display='none';
+  aiCoverProposal.replaceChildren();
+  aiCoverProposal.hidden=true;
+  aiApply.hidden=true;
+  aiSpeak.disabled=false;
+  try{
+   const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');
+   delete saved.aiConversation;
+   delete saved.aiPageDraft;
+   localStorage.setItem(clavePolaris,JSON.stringify(saved));
+  }catch(e){}
+  document.getElementById('mensaje').textContent='Historial de la IA limpiado. Las páginas y el contenido aprobado se conservaron.';
  });
  document.getElementById('descargarImagen').addEventListener('click',async()=>{
   const imagenActual=portadaData||portadaUrl;
