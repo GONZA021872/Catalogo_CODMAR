@@ -808,24 +808,62 @@ body.editor-active.polaris-mode{
    }
    if(!session?.access_token) throw new Error('No se encontró una sesión activa de CODMAR. Cierra sesión, vuelve a entrar y prueba nuevamente.');
    captureActivePage();
+   const limitarTexto=(valor,max=350)=>String(valor??'').slice(0,max);
+   const compactarContenido=contenido=>{
+    if(!contenido||typeof contenido!=='object')return null;
+    return {
+     activity:limitarTexto(contenido.activity,220),
+     description:limitarTexto(contenido.description,350),
+     about:limitarTexto(contenido.about,450),
+     services:Array.isArray(contenido.services)?contenido.services.slice(0,8).map(x=>limitarTexto(x,140)):[],
+     benefits:Array.isArray(contenido.benefits)?contenido.benefits.slice(0,8).map(x=>limitarTexto(x,140)):[],
+     ctaTitle:limitarTexto(contenido.ctaTitle,160),
+     ctaText:limitarTexto(contenido.ctaText,250),
+     navigation:Array.isArray(contenido.navigation)?contenido.navigation.slice(0,10).map(x=>limitarTexto(x,50)):[],
+     sections:Array.isArray(contenido.sections)?contenido.sections.slice(0,5).map((section,index)=>({
+      id:limitarTexto(section.id||('seccion-'+(index+1)),50),
+      title:limitarTexto(section.title,100),
+      body:limitarTexto(section.body,350),
+      items:Array.isArray(section.items)?section.items.slice(0,5).map(x=>limitarTexto(x,100)):[]
+     })):[],
+     formFields:Array.isArray(contenido.formFields)?contenido.formFields.slice(0,12).map(field=>({
+      name:limitarTexto(field.name,60),label:limitarTexto(field.label,80),
+      type:limitarTexto(field.type,20),placeholder:limitarTexto(field.placeholder,100)
+     })):[]
+    };
+   };
+   const paginaActual=sitePages[activePageId]||{};
    const contexto={
     diseñoSeleccionado:tipo,
     paginaActiva:activePageId,
-    paginasDelSitio:sitePages,
-    navegacionGlobal:siteNavigation,
-    empresa:document.getElementById('nombre').value.trim()||'Nombre de tu empresa',
-    actividad:document.getElementById('actividad').value.trim(),
-    descripcion:document.getElementById('descripcion').value.trim(),
-    correo:document.getElementById('correo').value.trim(),
-    telefono:document.getElementById('telefono').value.trim(),
-    contenidoAprobado:contenidoIA,
-    propuestaAnterior:aiPageDraft,
-    instruccionesAnteriores:aiConversation.slice(-4).map(item=>({role:item.role,text:String(item.text||'').slice(0,450)}))
+    empresa:limitarTexto(document.getElementById('nombre').value.trim()||'Nombre de tu empresa',150),
+    actividad:limitarTexto(document.getElementById('actividad').value.trim(),220),
+    descripcion:limitarTexto(document.getElementById('descripcion').value.trim(),350),
+    correo:limitarTexto(document.getElementById('correo').value.trim(),120),
+    telefono:limitarTexto(document.getElementById('telefono').value.trim(),80),
+    navegacionGlobal:(siteNavigation||[]).slice(0,10).map(x=>limitarTexto(x,50)),
+    contenidoActual:compactarContenido(aiPageDraft||contenidoIA||paginaActual.draft),
+    camposPersonalizados:Object.fromEntries(Object.entries(paginaActual.customValues||{}).slice(0,8).map(([k,val])=>[limitarTexto(k,60),limitarTexto(val,150)])),
+    instruccionesAnteriores:aiConversation.slice(-2).map(item=>({role:item.role,text:limitarTexto(item.text,250)}))
    };
+   const instruccionesBase='Eres la guía constructora de sitios web multipágina de CODMAR. Modifica exclusivamente la página activa '+activePageId+'. El encabezado, logotipo, colores y menú son globales. Respeta el diseño seleccionado: '+tipo+'. Interpreta cada instrucción como un cambio progresivo: conserva lo aprobado que no se contradiga y modifica solo lo solicitado. No reinicies el sitio. No inventes domicilios, clientes, certificaciones, cifras ni resultados. Adapta el contenido al giro empresarial. Devuelve activity, description, about, services, benefits, ctaTitle, ctaText, navigation, sections y formFields cuando correspondan. Si el usuario solicita cambios de encabezado, menú o categorías, represéntalos en los datos estructurados. Recomienda una portada CODMAR con coverId del 1 al 20 y coverReason. No inventes URLs ni uses imágenes externas.';
+   let promptCompleto=instruccionesBase+'\nCONTEXTO ACTUAL DE LA PÁGINA (resumido, sin imágenes ni datos de otras páginas): '+JSON.stringify(contexto)+'\nINSTRUCCIÓN NUEVA DEL CLIENTE: '+prompt;
+   if(promptCompleto.length>7800){
+    contexto.instruccionesAnteriores=[];
+    contexto.contenidoActual=compactarContenido(aiPageDraft||contenidoIA||paginaActual.draft);
+    if(contexto.contenidoActual){
+     contexto.contenidoActual.sections=(contexto.contenidoActual.sections||[]).slice(0,3);
+     contexto.contenidoActual.services=(contexto.contenidoActual.services||[]).slice(0,5);
+     contexto.contenidoActual.benefits=(contexto.contenidoActual.benefits||[]).slice(0,5);
+    }
+    promptCompleto=instruccionesBase+'\nCONTEXTO ACTUAL RESUMIDO: '+JSON.stringify(contexto)+'\nINSTRUCCIÓN NUEVA DEL CLIENTE: '+prompt;
+   }
+   if(promptCompleto.length>7900)throw new Error('La solicitud y el contexto siguen siendo demasiado extensos. Divide tu instrucción en pasos más pequeños.');
    const response=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-gemini-assistant',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},
-    body:JSON.stringify({generateImage:/\b(imagen|imágenes|foto|fotografía|portada|fondo|ilustración|dibujo|banner|visual|imagen de portada|genera una imagen)\b/i.test(prompt),prompt:'Eres la guía constructora de sitios web multipágina de CODMAR. La página activa es '+activePageId+'. Modifica exclusivamente el contenido y los campos de esa página. El encabezado, logotipo, colores y menú son globales y compartidos. No mezcles información de otras páginas. Si el usuario solicita agregar campos, devuelve formFields con name, label, type (text, textarea, email, tel, url, number o date) y placeholder. Conserva los campos ya creados.  Trabajas con los ocho diseños disponibles y debes respetar el diseño seleccionado: '+tipo+'. El cliente construye su sitio mediante instrucciones progresivas en lenguaje natural. No reinicies el sitio en cada consulta. Interpreta la instrucción nueva como una modificación del estado actual: conserva todo lo aprobado que no se contradiga con la instrucción, modifica únicamente lo solicitado y pregunta solo si falta un dato imprescindible. No inventes domicilios, clientes, certificaciones, cifras, resultados garantizados ni capacidades empresariales no confirmadas. Adapta lenguaje, secciones, navegación y recomendaciones al tipo de sitio. Tienda en línea: catálogo y productos; Servicios profesionales: especialidades y servicios; Restaurantes y alimentos: menú y pedidos; Bienes raíces: propiedades; Reservaciones y hospedaje: habitaciones y reservas; Educación y capacitación: cursos y programas; Portafolios y creativos: proyectos y galería; Empresa y corporativo: presentación institucional. Devuelve contenido coherente con el estado actual, conservando los textos y elementos anteriores que no se pidan cambiar. Incluye actividad, descripción, quiénes somos, servicios, beneficios y llamado a la acción. Genera también navigation como una lista ordenada de etiquetas para el menú principal y sections como una lista ordenada de secciones personalizadas con id, title, body e items. Si el usuario pide crear una página de inicio, encabezado, menú o nuevas categorías, representa esos cambios en la navegación y en las secciones; no te limites a describirlos en la respuesta. Recomienda una portada CODMAR con coverId del 1 al 20 y coverReason. No inventes URLs ni uses imágenes externas. CONTEXTO ACTUAL (datos, contenido aprobado, propuesta anterior e instrucciones previas): '+JSON.stringify(contexto)+'\n\nINSTRUCCIÓN NUEVA DEL CLIENTE: '+prompt})
+    body:JSON.stringify({generateImage:/\\b(imagen|imágenes|foto|fotografía|portada|fondo|ilustración|dibujo|banner|visual|imagen de portada|genera una imagen)\\b/i.test(prompt),prompt:promptCompleto})
+
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
