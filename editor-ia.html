@@ -800,6 +800,7 @@ body.editor-active.polaris-mode{
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
    if(!result.answer||!result.page) throw new Error('El asistente no devolvió una propuesta de página completa.');
+   document.getElementById('vistaPolaris').style.display='';
    aiPageDraft=result.page;
    if(Array.isArray(aiPageDraft.navigation)&&aiPageDraft.navigation.length){siteNavigation=aiPageDraft.navigation.slice(0,10);}
    aiConversation.push({role:'user',text:prompt},{role:'assistant',text:String(result.answer)});
@@ -1062,6 +1063,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
   aiCoverProposal.replaceChildren();
   aiCoverProposal.hidden=true;
   aiApply.hidden=true;
+  document.getElementById('vistaPolaris').style.display='none';
   try{
    const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');
    delete saved.aiConversation;
