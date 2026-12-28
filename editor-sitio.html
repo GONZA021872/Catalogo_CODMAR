@@ -787,6 +787,7 @@ body.editor-active.polaris-mode{
 
  const params=new URLSearchParams(location.search);
  const tipo=params.get('tipo')||'Empresa y corporativo';
+ const backToModes=document.querySelector('.back-to-modes');if(backToModes)backToModes.href='plantillas.html?tipo='+encodeURIComponent(tipo);
  const nombres=['Empresa y corporativo','Tienda en línea','Servicios profesionales','Restaurantes y alimentos','Bienes raíces','Reservaciones y hospedaje','Educación y capacitación','Portafolios y creativos'];
  const idx=nombres.indexOf(tipo);
  document.getElementById('titulo').textContent='Construye la página de Polaris México';
