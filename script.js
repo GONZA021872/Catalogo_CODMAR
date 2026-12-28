@@ -257,7 +257,7 @@ if (campoPassword && botonMostrarPassword) {
                     console.error("No se pudo cerrar la sesión de confirmación:", errorCerrarSesion);
                 }
             }
-            window.location.replace(esCorrecto ? CODMAR_URL + "plantillas.html" : CODMAR_URL + "index.html?registro=1");
+            window.location.replace(esCorrecto ? CODMAR_URL + "disenos.html" : CODMAR_URL + "index.html?registro=1");
         });
 
         tarjeta.append(marca, titulo, mensaje, boton);
@@ -267,7 +267,7 @@ if (campoPassword && botonMostrarPassword) {
 
     if (correoConfirmadoEnEsteRetorno) {
         // Después de confirmar el correo, llevar directamente a la selección de inicio.
-        window.location.replace(CODMAR_URL + "plantillas.html");
+        window.location.replace(CODMAR_URL + "disenos.html");
         return;
     } else if (errorConfirmacion) {
         mostrarResultadoConfirmacionCorreo(false, errorConfirmacion);
@@ -406,7 +406,7 @@ if (campoPassword && botonMostrarPassword) {
 
         // Todas las cuentas autenticadas entran primero al creador de páginas empresariales.
         // Desde esa pantalla el usuario elige el editor manual o el asistente de IA.
-        window.location.replace(CODMAR_URL + "plantillas.html");
+        window.location.replace(CODMAR_URL + "disenos.html");
         return;
     } else {
         console.log("No hay usuario autenticado.");
@@ -510,7 +510,7 @@ if (campoPassword && botonMostrarPassword) {
                 const { error } = await clienteSupabase.auth.resend({
                     type: "signup",
                     email: email,
-                    options: { emailRedirectTo: CODMAR_URL + "plantillas.html" }
+                    options: { emailRedirectTo: CODMAR_URL + "disenos.html" }
                 });
 
                 if (error) {
@@ -957,7 +957,7 @@ if (
                         password: passwordNuevo,
                         options: {
                             // Regresar a la aplicación CODMAR después de confirmar el correo.
-                            emailRedirectTo: CODMAR_URL + "plantillas.html",
+                            emailRedirectTo: CODMAR_URL + "disenos.html",
                             data: {
                                 nombre_comercial: nombreNegocio
                             }
