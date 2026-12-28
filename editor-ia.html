@@ -974,7 +974,7 @@ function actualizarVista(){
  document.getElementById('vistaTelefono').textContent=v('telefono')?'Teléfono: '+v('telefono'):'Teléfono: pendiente de agregar';
  const imagen=portadaData||portadaUrl;
  document.getElementById('descargarImagen').hidden=!imagen;
- document.getElementById('vistaHero').style.backgroundImage=imagen?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagen+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
+ const hero=document.getElementById('inicio');\n if(hero){hero.style.backgroundImage=imagen?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagen+'")':'linear-gradient(110deg,#0b2947,#1769b4)';hero.style.backgroundSize='cover';hero.style.backgroundPosition='center';hero.style.backgroundRepeat='no-repeat';}
  const logo=document.getElementById('vistaLogo');
  if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
  renderGeneratedPreview(contenidoIA);
