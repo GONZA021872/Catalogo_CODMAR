@@ -881,8 +881,56 @@ body.editor-active.polaris-mode{
   }catch(error){
    const detail=error&&error.message?error.message:'Ocurrió un error inesperado al consultar el asistente.';
    aiStatus.textContent='No se pudo completar la consulta: '+detail;
-   aiAnswer.textContent='El asistente no pudo responder esta vez. Revisa el mensaje anterior y vuelve a intentarlo. Tus datos y los demás controles del editor no se han modificado.';
+   aiAnswer.textContent='El asistente diseñador no pudo responder. Puedes enviar este caso directamente a la Guía de Soporte Técnico para que lo diagnostique. Tus datos y los demás controles del editor no se han modificado.';
    aiAnswer.style.display='block';
+   const previous=document.getElementById('codmarSupportHandoff');
+   if(previous)previous.remove();
+   const supportButton=document.createElement('button');
+   supportButton.id='codmarSupportHandoff';
+   supportButton.type='button';
+   supportButton.className='primary';
+   supportButton.textContent='ENVIAR ESTE ERROR A SOPORTE TÉCNICO';
+   supportButton.style.marginTop='12px';
+   supportButton.addEventListener('click',async()=>{
+    supportButton.disabled=true;
+    supportButton.textContent='ENVIANDO A SOPORTE…';
+    aiStatus.textContent='La Guía de Soporte Técnico está analizando el caso del diseñador…';
+    try{
+     const {data:{session:supportSession},error:supportSessionError}=await polarisSupabase.auth.getSession();
+     if(supportSessionError)throw supportSessionError;
+     if(!supportSession?.access_token)throw new Error('La sesión de CODMAR venció. Inicia sesión nuevamente.');
+     const supportResponse=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-soporte-tecnico',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+supportSession.access_token},
+      body:JSON.stringify({
+       message:'Analiza este fallo real del asistente diseñador. Instrucción original: '+prompt+'\nError observado: '+detail+'\nIdentifica la causa probable y el ajuste mínimo, reversible y seguro. No supongas que ya se modificó el código.',
+       context:{
+        platform:'CODMAR',
+        module:'creador_de_paginas_ia',
+        pageName:activePageId,
+        template:tipo,
+        error:detail,
+        failedAction:'Enviar instrucción a codmar-gemini-assistant',
+        expectedBehavior:'El diseñador debe responder y conservar el contenido aprobado de cada página.',
+        constraints:['No modificar la función del diseñador sin revisión','No alterar páginas distintas de la activa','Proponer el cambio mínimo y pruebas de regresión']
+       },
+       history:aiConversation.slice(-8).map(item=>({role:item.role==='assistant'?'model':'user',content:item.text}))
+      })
+     });
+     const supportResult=await supportResponse.json().catch(()=>({}));
+     if(!supportResponse.ok)throw new Error(supportResult.error||'El soporte no pudo recibir el caso (HTTP '+supportResponse.status+').');
+     const steps=Array.isArray(supportResult.steps)?supportResult.steps.map((step,index)=>(index+1)+'. '+step).join('\n'):'';
+     aiAnswer.textContent='DIAGNÓSTICO DE SOPORTE TÉCNICO\n\n'+(supportResult.answer||'')+'\n\nCAUSA ANALIZADA\n'+(supportResult.diagnosis||'')+'\n\nAJUSTE PROPUESTO\n'+(supportResult.proposedFix||'Aún no se propone un cambio concreto.')+'\n\nPASOS\n'+steps+'\n\nCOMPROBACIONES\n'+(Array.isArray(supportResult.checks)?supportResult.checks.join('\n'):'')+'\n\nEstado: '+(supportResult.status||'diagnostico')+' · Severidad: '+(supportResult.severity||'media');
+     aiAnswer.style.display='block';
+     aiStatus.textContent='La Guía de Soporte Técnico recibió y analizó el caso. El diagnóstico está disponible abajo; todavía no se ha modificado ningún archivo.';
+     supportButton.textContent='CASO ANALIZADO POR SOPORTE';
+    }catch(supportError){
+     aiStatus.textContent='No se pudo completar el envío a soporte: '+(supportError?.message||'Error desconocido.');
+     supportButton.disabled=false;
+     supportButton.textContent='REINTENTAR ENVÍO A SOPORTE';
+    }
+   });
+   aiResultBox.appendChild(supportButton);
   }
   finally{aiResultBox.style.display='block';aiSend.disabled=false;aiSend.textContent='CONSULTAR AL ASISTENTE';}
  });
