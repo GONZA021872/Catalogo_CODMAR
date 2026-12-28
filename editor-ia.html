@@ -556,6 +556,11 @@ body.editor-active.polaris-mode{
     <p class="field-help" id="headerDesignStatus" aria-live="polite">Selecciona los ajustes que prefieras; no se modificarán los demás elementos de la página.</p>
    </section>
 
+   <section class="editor-section" id="pageWorkspace" style="margin:0 0 18px">
+    <div class="section-heading"><span class="section-number">00</span><div><h3>Páginas del sitio</h3><p>Selecciona la página que deseas construir. Cada una conserva su propio contenido, imagen y campos.</p></div></div>
+    <div class="field-grid"><div class="field-item"><label for="pageSelector">Página que estás editando</label><select id="pageSelector"><option value="inicio">Inicio</option><option value="nosotros">Nosotros</option><option value="servicios">Servicios</option><option value="contactanos">Contáctanos</option></select></div><div class="field-item" id="pageWorkspaceHint" style="align-self:end;color:#52657a;font-size:13px">El encabezado, logotipo y menú se comparten en todo el sitio.</div></div>
+    <div id="pageDynamicFields" class="field-grid" style="margin-top:12px"></div>
+   </section>
    <div class="editor-grid">
     <section class="editor-section business-fields">
      <div class="section-heading"><span class="section-number">01</span><div><h3>Información de la empresa</h3><p>Datos principales que aparecerán en tu página.</p></div></div>
@@ -771,8 +776,11 @@ body.editor-active.polaris-mode{
     session=refreshed.data.session;
    }
    if(!session?.access_token) throw new Error('No se encontró una sesión activa de CODMAR. Cierra sesión, vuelve a entrar y prueba nuevamente.');
+   captureActivePage();
    const contexto={
     diseñoSeleccionado:tipo,
+    paginaActiva:activePageId,
+    paginasDelSitio:sitePages,
     empresa:document.getElementById('nombre').value.trim()||'Nombre de tu empresa',
     actividad:document.getElementById('actividad').value.trim(),
     descripcion:document.getElementById('descripcion').value.trim(),
@@ -785,7 +793,7 @@ body.editor-active.polaris-mode{
    const response=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-gemini-assistant',{
     method:'POST',
     headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},
-    body:JSON.stringify({generateImage:/\b(imagen|imágenes|foto|fotografía|portada|fondo|ilustración|dibujo|banner|visual|imagen de portada|genera una imagen)\b/i.test(prompt),prompt:'Eres la guía constructora de sitios web de CODMAR. Trabajas con los ocho diseños disponibles y debes respetar el diseño seleccionado: '+tipo+'. El cliente construye su sitio mediante instrucciones progresivas en lenguaje natural. No reinicies el sitio en cada consulta. Interpreta la instrucción nueva como una modificación del estado actual: conserva todo lo aprobado que no se contradiga con la instrucción, modifica únicamente lo solicitado y pregunta solo si falta un dato imprescindible. No inventes domicilios, clientes, certificaciones, cifras, resultados garantizados ni capacidades empresariales no confirmadas. Adapta lenguaje, secciones, navegación y recomendaciones al tipo de sitio. Tienda en línea: catálogo y productos; Servicios profesionales: especialidades y servicios; Restaurantes y alimentos: menú y pedidos; Bienes raíces: propiedades; Reservaciones y hospedaje: habitaciones y reservas; Educación y capacitación: cursos y programas; Portafolios y creativos: proyectos y galería; Empresa y corporativo: presentación institucional. Devuelve contenido coherente con el estado actual, conservando los textos y elementos anteriores que no se pidan cambiar. Incluye actividad, descripción, quiénes somos, servicios, beneficios y llamado a la acción. Genera también navigation como una lista ordenada de etiquetas para el menú principal y sections como una lista ordenada de secciones personalizadas con id, title, body e items. Si el usuario pide crear una página de inicio, encabezado, menú o nuevas categorías, representa esos cambios en la navegación y en las secciones; no te limites a describirlos en la respuesta. Recomienda una portada CODMAR con coverId del 1 al 20 y coverReason. No inventes URLs ni uses imágenes externas. CONTEXTO ACTUAL (datos, contenido aprobado, propuesta anterior e instrucciones previas): '+JSON.stringify(contexto)+'\n\nINSTRUCCIÓN NUEVA DEL CLIENTE: '+prompt})
+    body:JSON.stringify({generateImage:/\b(imagen|imágenes|foto|fotografía|portada|fondo|ilustración|dibujo|banner|visual|imagen de portada|genera una imagen)\b/i.test(prompt),prompt:'Eres la guía constructora de sitios web multipágina de CODMAR. La página activa es '+activePageId+'. Modifica exclusivamente el contenido y los campos de esa página. El encabezado, logotipo, colores y menú son globales y compartidos. No mezcles información de otras páginas. Si el usuario solicita agregar campos, devuelve formFields con name, label, type (text, textarea, email, tel, url, number o date) y placeholder. Conserva los campos ya creados.  Trabajas con los ocho diseños disponibles y debes respetar el diseño seleccionado: '+tipo+'. El cliente construye su sitio mediante instrucciones progresivas en lenguaje natural. No reinicies el sitio en cada consulta. Interpreta la instrucción nueva como una modificación del estado actual: conserva todo lo aprobado que no se contradiga con la instrucción, modifica únicamente lo solicitado y pregunta solo si falta un dato imprescindible. No inventes domicilios, clientes, certificaciones, cifras, resultados garantizados ni capacidades empresariales no confirmadas. Adapta lenguaje, secciones, navegación y recomendaciones al tipo de sitio. Tienda en línea: catálogo y productos; Servicios profesionales: especialidades y servicios; Restaurantes y alimentos: menú y pedidos; Bienes raíces: propiedades; Reservaciones y hospedaje: habitaciones y reservas; Educación y capacitación: cursos y programas; Portafolios y creativos: proyectos y galería; Empresa y corporativo: presentación institucional. Devuelve contenido coherente con el estado actual, conservando los textos y elementos anteriores que no se pidan cambiar. Incluye actividad, descripción, quiénes somos, servicios, beneficios y llamado a la acción. Genera también navigation como una lista ordenada de etiquetas para el menú principal y sections como una lista ordenada de secciones personalizadas con id, title, body e items. Si el usuario pide crear una página de inicio, encabezado, menú o nuevas categorías, representa esos cambios en la navegación y en las secciones; no te limites a describirlos en la respuesta. Recomienda una portada CODMAR con coverId del 1 al 20 y coverReason. No inventes URLs ni uses imágenes externas. CONTEXTO ACTUAL (datos, contenido aprobado, propuesta anterior e instrucciones previas): '+JSON.stringify(contexto)+'\n\nINSTRUCCIÓN NUEVA DEL CLIENTE: '+prompt})
    });
    const result=await response.json().catch(()=>({}));
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
@@ -819,6 +827,41 @@ body.editor-active.polaris-mode{
  document.getElementById('editorIntroText').textContent='Dale instrucciones a la guía inteligente CODMAR. Construiremos tu sitio paso a paso y conservaremos lo que ya hayas aprobado.';
  let logoData='';let portadaData='';let portadaUrl='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
+ const pageDefinitions=[{id:'inicio',title:'Inicio',hint:'Presentación principal y portada de tu empresa.'},{id:'nosotros',title:'Nosotros',hint:'Historia, misión, visión, equipo y valores.'},{id:'servicios',title:'Servicios',hint:'Servicios, productos, especialidades o categorías.'},{id:'contactanos',title:'Contáctanos',hint:'Canales de contacto, ubicación y horarios.'}];
+ let activePageId='inicio';
+ let sitePages={inicio:{activity:'',description:'',about:'',services:[],benefits:[],ctaTitle:'',ctaText:'',sections:[],formFields:[],customValues:{},imageData:'',imageUrl:'',draft:null},nosotros:{activity:'',description:'',about:'',services:[],benefits:[],ctaTitle:'',ctaText:'',sections:[],formFields:[],customValues:{},imageData:'',imageUrl:'',draft:null},servicios:{activity:'',description:'',about:'',services:[],benefits:[],ctaTitle:'',ctaText:'',sections:[],formFields:[],customValues:{},imageData:'',imageUrl:'',draft:null},contactanos:{activity:'',description:'',about:'',services:[],benefits:[],ctaTitle:'',ctaText:'',sections:[],formFields:[],customValues:{},imageData:'',imageUrl:'',draft:null}};
+ const pageSelector=document.getElementById('pageSelector'),pageDynamicFields=document.getElementById('pageDynamicFields');
+ function captureActivePage(){
+  const page=sitePages[activePageId];if(!page)return;
+  page.activity=v('actividad');page.description=v('descripcion');page.imageData=portadaData;page.imageUrl=portadaUrl;page.draft=aiPageDraft;
+  page.about=contenidoIA?.about||page.about||'';page.services=contenidoIA?.services||page.services||[];page.benefits=contenidoIA?.benefits||page.benefits||[];page.ctaTitle=contenidoIA?.ctaTitle||page.ctaTitle||'';page.ctaText=contenidoIA?.ctaText||page.ctaText||'';page.sections=contenidoIA?.sections||page.sections||[];
+  page.customValues=page.customValues||{};pageDynamicFields?.querySelectorAll('[data-page-field]').forEach(el=>{page.customValues[el.dataset.pageField]=el.value;});
+ }
+ function renderPageDynamicFields(page){
+  pageDynamicFields.replaceChildren();
+  (page.formFields||[]).slice(0,16).forEach((field,index)=>{
+   const wrap=document.createElement('div');wrap.className='field-item'+(field.type==='textarea'?' field-wide':'');
+   const label=document.createElement('label'),id='pageField_'+activePageId+'_'+index;label.htmlFor=id;label.textContent=String(field.label||field.name||'Dato adicional');
+   let input;if(field.type==='textarea'){input=document.createElement('textarea');input.rows=3;}else{input=document.createElement('input');input.type=['email','tel','url','number','date'].includes(field.type)?field.type:'text';}
+   input.id=id;input.dataset.pageField=String(field.name||('campo_'+index));input.placeholder=String(field.placeholder||'Escribe aquí');input.value=String((page.customValues||{})[input.dataset.pageField]||'');
+   input.addEventListener('input',()=>{page.customValues[input.dataset.pageField]=input.value;saveSitePages();});wrap.append(label,input);pageDynamicFields.append(wrap);
+  });
+ }
+ function renderActivePage(){
+  const page=sitePages[activePageId]||sitePages.inicio;document.getElementById('actividad').value=page.activity||'';document.getElementById('descripcion').value=page.description||'';
+  portadaData=page.imageData||'';portadaUrl=page.imageUrl||'';aiPageDraft=page.draft||null;contenidoIA=page.draft||null;
+  const image=portadaData||portadaUrl;if(image){imagenElegida.src=image;imagenElegida.style.display='block';}else{imagenElegida.removeAttribute('src');imagenElegida.style.display='none';}
+  renderPageDynamicFields(page);
+  const visible={inicio:['inicio'],nosotros:['nosotros'],servicios:['servicios'],contactanos:['contactanos']}[activePageId];
+  ['inicio','nosotros','servicios','contactanos'].forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=!visible.includes(id);});
+  document.getElementById('pageWorkspaceHint').textContent=pageDefinitions.find(x=>x.id===activePageId)?.hint||'';
+  const labels={inicio:'Inicio',nosotros:'Nosotros',servicios:'Servicios',contactanos:'Contáctanos'};
+  document.getElementById('polarisAiPrompt').placeholder='¿Qué deseas crear o modificar en la página '+labels[activePageId]+'? Ej. '+(activePageId==='nosotros'?'Agrega nuestra historia, misión, visión y una sección para el equipo.':activePageId==='servicios'?'Agrega tres servicios con su descripción e imagen.':activePageId==='contactanos'?'Agrega WhatsApp, correo, dirección y horario de atención.':'Crea la presentación principal, el encabezado y la imagen de portada.');
+  actualizarVista();
+ }
+ function saveSitePages(){try{const old=JSON.parse(localStorage.getItem(clavePolaris)||'{}');old.sitePages=sitePages;old.activePageId=activePageId;localStorage.setItem(clavePolaris,JSON.stringify(old));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar el contenido de todas las páginas. Revisa el tamaño de las imágenes.';}}
+ pageSelector.addEventListener('change',()=>{captureActivePage();activePageId=pageSelector.value;renderActivePage();saveSitePages();});
+
  const galeria=document.getElementById('galeriaPortadas'),rejilla=document.getElementById('rejillaPortadas'),imagenElegida=document.getElementById('portadaSeleccionada');
  const portadas=[
   {id:1,tema:'Oficina corporativa',photo:'1497366216548-37526070297c'},
@@ -872,7 +915,7 @@ function renderNavigation(data){
  const nav=document.querySelector('#vistaPolaris .polaris-nav');if(!nav)return;
  const labels=data&&Array.isArray(data.navigation)&&data.navigation.length?data.navigation:['Inicio','Nosotros','Servicios','Contáctanos'];
  nav.replaceChildren();
- labels.slice(0,10).forEach(label=>{const link=document.createElement('a');link.href='#'+sectionTarget(label,data);link.textContent=String(label).toUpperCase();nav.appendChild(link);});
+ labels.slice(0,10).forEach(label=>{const link=document.createElement('a');link.href='#'+sectionTarget(label,data);link.textContent=String(label).toUpperCase();link.addEventListener('click',event=>{const key=String(label).toLowerCase();const target=/inicio|home/.test(key)?'inicio':/nosotros|empresa|about/.test(key)?'nosotros':/servicio|producto|catalogo/.test(key)?'servicios':/contact/.test(key)?'contactanos':null;if(target&&pageSelector&&sitePages[target]){event.preventDefault();pageSelector.value=target;pageSelector.dispatchEvent(new Event('change'));}});nav.appendChild(link);});
 }
 function renderNavigationHtml(data){
  const labels=data&&Array.isArray(data.navigation)&&data.navigation.length?data.navigation:['Inicio','Nosotros','Servicios','Contáctanos'];
@@ -954,6 +997,7 @@ aiApply.addEventListener('click',()=>{
  if(aiPageDraft.activity)document.getElementById('actividad').value=aiPageDraft.activity;
  if(aiPageDraft.description)document.getElementById('descripcion').value=aiPageDraft.description;
  contenidoIA=aiPageDraft;
+ const activePage=sitePages[activePageId];Object.assign(activePage,{activity:aiPageDraft.activity||activePage.activity,description:aiPageDraft.description||activePage.description,about:aiPageDraft.about||activePage.about,services:aiPageDraft.services||activePage.services,benefits:aiPageDraft.benefits||activePage.benefits,ctaTitle:aiPageDraft.ctaTitle||activePage.ctaTitle,ctaText:aiPageDraft.ctaText||activePage.ctaText,sections:aiPageDraft.sections||activePage.sections,formFields:Array.isArray(aiPageDraft.formFields)?aiPageDraft.formFields:activePage.formFields});renderPageDynamicFields(activePage);captureActivePage();saveSitePages();
  document.body.classList.add('ai-preview-ready');
  renderGeneratedPreview(contenidoIA);
  actualizarVista();
@@ -962,6 +1006,7 @@ aiApply.addEventListener('click',()=>{
  aiStatus.textContent='Contenido aplicado. Revisa la vista previa; puedes modificar los campos manualmente.';
 });
 function actualizarVista(){
+ if(sitePages&&sitePages[activePageId]){sitePages[activePageId].activity=v('actividad');sitePages[activePageId].description=v('descripcion');sitePages[activePageId].imageData=portadaData;sitePages[activePageId].imageUrl=portadaUrl;sitePages[activePageId].draft=contenidoIA;}
  const nombre=v('nombre')||'Nombre de tu empresa';
  const actividad=v('actividad')||'Presentación empresarial';
  const descripcion=v('descripcion')||'Aquí aparecerá la descripción de la empresa conforme completes la información.';
@@ -980,7 +1025,7 @@ function actualizarVista(){
  if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
  renderGeneratedPreview(contenidoIA);
  renderNavigation(contenidoIA);
- applyHeaderDesign();
+ applyHeaderDesign();saveSitePages();
  try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,contenidoIA,headerDesign,aiPageDraft,aiConversation}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
 }
 fields.forEach(id=>document.getElementById(id).addEventListener('input',actualizarVista));
@@ -1117,10 +1162,14 @@ ${renderGeneratedHtml()||'<p>La información de los servicios se incorporará en
 try{
  const saved=JSON.parse(localStorage.getItem(clavePolaris)||(tipo==='Empresa y corporativo'?localStorage.getItem('polaris_mexico_pagina_v1'):'null')||'null');
  if(saved){
+  if(saved.sitePages&&typeof saved.sitePages==='object')Object.keys(sitePages).forEach(id=>{if(saved.sitePages[id])sitePages[id]=Object.assign(sitePages[id],saved.sitePages[id]);});
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
   portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;aiPageDraft=saved.aiPageDraft||null;aiConversation=Array.isArray(saved.aiConversation)?saved.aiConversation:[];
+  if(saved.activePageId&&sitePages[saved.activePageId]){activePageId=saved.activePageId;pageSelector.value=activePageId;}
+  if(sitePages.inicio&&!sitePages.inicio.draft&&(saved.contenidoIA||saved.aiPageDraft)){sitePages.inicio.draft=saved.aiPageDraft||saved.contenidoIA;sitePages.inicio.activity=saved.actividad||'';sitePages.inicio.description=saved.descripcion||'';sitePages.inicio.imageData=portadaData;sitePages.inicio.imageUrl=portadaUrl;}
   if(saved.headerDesign){Object.assign(headerDesign,saved.headerDesign);headerAlignment.value=headerDesign.alignment;headerFont.value=headerDesign.font;headerFontSize.value=String(headerDesign.fontSize);headerDesignCard.hidden=false;}
   if(portadaData||portadaUrl){imagenElegida.src=portadaData||portadaUrl;imagenElegida.style.display='block';}
+  if(saved.sitePages){renderActivePage();}else{sitePages.inicio.activity=saved.actividad||'';sitePages.inicio.description=saved.descripcion||'';sitePages.inicio.imageData=portadaData;sitePages.inicio.imageUrl=portadaUrl;sitePages.inicio.draft=contenidoIA||aiPageDraft;renderActivePage();}
   actualizarVista();
  }
 }catch(e){console.warn('No se pudo recuperar la configuración del sitio web.',e);}
