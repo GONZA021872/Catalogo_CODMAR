@@ -28,7 +28,12 @@ const pageSchema = {
         ctaTitle: { type: "STRING", description: "Título breve para invitar al contacto." },
         ctaText: { type: "STRING", description: "Texto breve de invitación a contactar." },
         coverId: { type: "STRING", enum: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"], description: "Identificador de la portada más adecuada de la galería CODMAR, expresado como texto del 1 al 20." },
-        coverReason: { type: "STRING", description: "Razón breve para recomendar esta portada." }
+        coverReason: { type: "STRING", description: "Razón breve para recomendar esta portada." },
+        pageId: { type: "STRING", enum: ["inicio","nosotros","servicios","contactanos"], description: "Identificador de la página que se está editando." },
+        pageTitle: { type: "STRING", description: "Título de la página activa." },
+        navigation: { type: "ARRAY", items: { type: "STRING" }, description: "Etiquetas del menú global compartido." },
+        sections: { type: "ARRAY", items: { type: "OBJECT", properties: { id: { type: "STRING" }, title: { type: "STRING" }, body: { type: "STRING" }, items: { type: "ARRAY", items: { type: "STRING" } } }, required: ["id","title","body","items"] }, description: "Secciones de la página activa." },
+        formFields: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, label: { type: "STRING" }, type: { type: "STRING", enum: ["text","textarea","email","tel","url","number","date"] }, placeholder: { type: "STRING" }, required: { type: "BOOLEAN" } }, required: ["name","label","type","placeholder","required"] }, description: "Campos adicionales dinámicos para el formulario de la página activa." }
       },
       required: ["activity", "description", "about", "services", "benefits", "ctaTitle", "ctaText", "coverId", "coverReason"]
     }
@@ -129,6 +134,11 @@ Deno.serve(async (req: Request) => {
         ctaText: String(page.ctaText ?? ""),
         coverId: Number(page.coverId),
         coverReason: String(page.coverReason ?? ""),
+        pageId: String(page.pageId ?? ""),
+        pageTitle: String(page.pageTitle ?? ""),
+        navigation: Array.isArray(page.navigation) ? page.navigation.slice(0, 10).map((item: unknown) => String(item)) : [],
+        sections: Array.isArray(page.sections) ? page.sections.slice(0, 16).map((item: any, index: number) => ({ id: String(item?.id ?? `seccion-${index + 1}`), title: String(item?.title ?? "Sección"), body: String(item?.body ?? ""), items: Array.isArray(item?.items) ? item.items.slice(0, 12).map((value: unknown) => String(value)) : [] })) : [],
+        formFields: Array.isArray(page.formFields) ? page.formFields.slice(0, 16).map((item: any, index: number) => ({ name: String(item?.name ?? `campo_${index + 1}`).slice(0, 60), label: String(item?.label ?? "Dato adicional").slice(0, 100), type: ["text","textarea","email","tel","url","number","date"].includes(item?.type) ? item.type : "text", placeholder: String(item?.placeholder ?? "").slice(0, 160), required: Boolean(item?.required) })) : [],
       },
     });
   } catch (error) {
