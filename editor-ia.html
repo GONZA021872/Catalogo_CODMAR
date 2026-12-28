@@ -781,6 +781,7 @@ body.editor-active.polaris-mode{
     diseñoSeleccionado:tipo,
     paginaActiva:activePageId,
     paginasDelSitio:sitePages,
+    navegacionGlobal:siteNavigation,
     empresa:document.getElementById('nombre').value.trim()||'Nombre de tu empresa',
     actividad:document.getElementById('actividad').value.trim(),
     descripcion:document.getElementById('descripcion').value.trim(),
@@ -799,6 +800,7 @@ body.editor-active.polaris-mode{
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
    if(!result.answer||!result.page) throw new Error('El asistente no devolvió una propuesta de página completa.');
    aiPageDraft=result.page;
+   if(Array.isArray(aiPageDraft.navigation)&&aiPageDraft.navigation.length){siteNavigation=aiPageDraft.navigation.slice(0,10);}
    aiConversation.push({role:'user',text:prompt},{role:'assistant',text:String(result.answer)});
    aiConversation=aiConversation.slice(-12);
    try{const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiPageDraft=aiPageDraft;saved.aiConversation=aiConversation;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}
@@ -829,6 +831,7 @@ body.editor-active.polaris-mode{
  const fields=['nombre','actividad','descripcion','correo','telefono'];
  const pageDefinitions=[{id:'inicio',title:'Inicio',hint:'Presentación principal y portada de tu empresa.'},{id:'nosotros',title:'Nosotros',hint:'Historia, misión, visión, equipo y valores.'},{id:'servicios',title:'Servicios',hint:'Servicios, productos, especialidades o categorías.'},{id:'contactanos',title:'Contáctanos',hint:'Canales de contacto, ubicación y horarios.'}];
  let activePageId='inicio';
+ let siteNavigation=['Inicio','Nosotros','Servicios','Contáctanos'];
  let sitePages={inicio:{activity:'',description:'',about:'',services:[],benefits:[],ctaTitle:'',ctaText:'',sections:[],formFields:[],customValues:{},imageData:'',imageUrl:'',draft:null},nosotros:{activity:'',description:'',about:'',services:[],benefits:[],ctaTitle:'',ctaText:'',sections:[],formFields:[],customValues:{},imageData:'',imageUrl:'',draft:null},servicios:{activity:'',description:'',about:'',services:[],benefits:[],ctaTitle:'',ctaText:'',sections:[],formFields:[],customValues:{},imageData:'',imageUrl:'',draft:null},contactanos:{activity:'',description:'',about:'',services:[],benefits:[],ctaTitle:'',ctaText:'',sections:[],formFields:[],customValues:{},imageData:'',imageUrl:'',draft:null}};
  const pageSelector=document.getElementById('pageSelector'),pageDynamicFields=document.getElementById('pageDynamicFields');
  function captureActivePage(){
@@ -859,7 +862,7 @@ body.editor-active.polaris-mode{
   document.getElementById('polarisAiPrompt').placeholder='¿Qué deseas crear o modificar en la página '+labels[activePageId]+'? Ej. '+(activePageId==='nosotros'?'Agrega nuestra historia, misión, visión y una sección para el equipo.':activePageId==='servicios'?'Agrega tres servicios con su descripción e imagen.':activePageId==='contactanos'?'Agrega WhatsApp, correo, dirección y horario de atención.':'Crea la presentación principal, el encabezado y la imagen de portada.');
   actualizarVista();
  }
- function saveSitePages(){try{const old=JSON.parse(localStorage.getItem(clavePolaris)||'{}');old.sitePages=sitePages;old.activePageId=activePageId;localStorage.setItem(clavePolaris,JSON.stringify(old));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar el contenido de todas las páginas. Revisa el tamaño de las imágenes.';}}
+ function saveSitePages(){try{const old=JSON.parse(localStorage.getItem(clavePolaris)||'{}');old.sitePages=sitePages;old.activePageId=activePageId;old.siteNavigation=siteNavigation;localStorage.setItem(clavePolaris,JSON.stringify(old));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar el contenido de todas las páginas. Revisa el tamaño de las imágenes.';}}
  pageSelector.addEventListener('change',()=>{captureActivePage();activePageId=pageSelector.value;renderActivePage();saveSitePages();});
 
  const galeria=document.getElementById('galeriaPortadas'),rejilla=document.getElementById('rejillaPortadas'),imagenElegida=document.getElementById('portadaSeleccionada');
@@ -913,12 +916,12 @@ function sectionTarget(label,data){
 }
 function renderNavigation(data){
  const nav=document.querySelector('#vistaPolaris .polaris-nav');if(!nav)return;
- const labels=data&&Array.isArray(data.navigation)&&data.navigation.length?data.navigation:['Inicio','Nosotros','Servicios','Contáctanos'];
+ const labels=siteNavigation.length?siteNavigation:['Inicio','Nosotros','Servicios','Contáctanos'];
  nav.replaceChildren();
  labels.slice(0,10).forEach(label=>{const link=document.createElement('a');link.href='#'+sectionTarget(label,data);link.textContent=String(label).toUpperCase();link.addEventListener('click',event=>{const key=String(label).toLowerCase();const target=/inicio|home/.test(key)?'inicio':/nosotros|empresa|about/.test(key)?'nosotros':/servicio|producto|catalogo/.test(key)?'servicios':/contact/.test(key)?'contactanos':null;if(target&&pageSelector&&sitePages[target]){event.preventDefault();pageSelector.value=target;pageSelector.dispatchEvent(new Event('change'));}});nav.appendChild(link);});
 }
 function renderNavigationHtml(data){
- const labels=data&&Array.isArray(data.navigation)&&data.navigation.length?data.navigation:['Inicio','Nosotros','Servicios','Contáctanos'];
+ const labels=siteNavigation.length?siteNavigation:['Inicio','Nosotros','Servicios','Contáctanos'];
  return labels.slice(0,10).map(label=>'<a href="#'+esc(sectionTarget(label,data))+'">'+esc(String(label).toUpperCase())+'</a>').join('');
 }
 function renderGeneratedPreview(data){
@@ -1087,7 +1090,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
    const makePageFile=(id)=>{
     const p=sitePages[id]||{},draft=p.draft||{},image=p.imageData||p.imageUrl||'';
     const bg=image?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+image+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
-    const pageNav=pageDefinitions.map(item=>'<a href="'+fileNames[item.id]+'">'+esc(item.title.toUpperCase())+'</a>').join('');
+    const pageNav=siteNavigation.map(label=>{const k=String(label).toLowerCase();const target=/inicio|home/.test(k)?'inicio':/nosotros|empresa|about/.test(k)?'nosotros':/servicio|producto|catalogo/.test(k)?'servicios':/contact/.test(k)?'contactanos':null;return target?'<a href="'+fileNames[target]+'">'+esc(String(label).toUpperCase())+'</a>':'';}).join('');
     let body='';
     if(id==='inicio')body='<main class="hero" style="background-image:'+bg+'"><small>'+esc(tipo.toUpperCase())+'</small><h1>'+esc(p.activity||v('nombre'))+'</h1><p>'+esc(p.description||'')+'</p>'+customSections(p)+'</main>';
     if(id==='nosotros')body='<main class="content"><h1>Nosotros</h1><p>'+esc(draft.about||p.about||p.description||'')+'</p>'+customSections(p)+'</main>';
@@ -1185,6 +1188,7 @@ try{
  const saved=JSON.parse(localStorage.getItem(clavePolaris)||(tipo==='Empresa y corporativo'?localStorage.getItem('polaris_mexico_pagina_v1'):'null')||'null');
  if(saved){
   if(saved.sitePages&&typeof saved.sitePages==='object')Object.keys(sitePages).forEach(id=>{if(saved.sitePages[id])sitePages[id]=Object.assign(sitePages[id],saved.sitePages[id]);});
+  if(Array.isArray(saved.siteNavigation)&&saved.siteNavigation.length)siteNavigation=saved.siteNavigation.slice(0,10);else if(saved.contenidoIA&&Array.isArray(saved.contenidoIA.navigation)&&saved.contenidoIA.navigation.length)siteNavigation=saved.contenidoIA.navigation.slice(0,10);
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
   portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;aiPageDraft=saved.aiPageDraft||null;aiConversation=Array.isArray(saved.aiConversation)?saved.aiConversation:[];
   if(saved.activePageId&&sitePages[saved.activePageId]){activePageId=saved.activePageId;pageSelector.value=activePageId;}
