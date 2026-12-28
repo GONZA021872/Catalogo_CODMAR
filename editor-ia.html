@@ -780,7 +780,7 @@ body.editor-active.polaris-mode{
     telefono:document.getElementById('telefono').value.trim(),
     contenidoAprobado:contenidoIA,
     propuestaAnterior:aiPageDraft,
-    instruccionesAnteriores:aiConversation.slice(-8)
+    instruccionesAnteriores:aiConversation.slice(-4).map(item=>({role:item.role,text:String(item.text||'').slice(0,450)}))
    };
    const response=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-gemini-assistant',{
     method:'POST',
