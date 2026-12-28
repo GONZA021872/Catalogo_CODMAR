@@ -1062,7 +1062,6 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
   aiCoverProposal.replaceChildren();
   aiCoverProposal.hidden=true;
   aiApply.hidden=true;
-  aiSpeak.disabled=false;
   try{
    const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');
    delete saved.aiConversation;
