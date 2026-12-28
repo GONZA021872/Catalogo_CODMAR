@@ -592,10 +592,10 @@ body.editor-active.polaris-mode{
    <nav class="polaris-nav" aria-label="Menú principal del sitio web">
     <a href="#inicio">INICIO</a><a href="#nosotros">NOSOTROS</a><a href="#servicios">SERVICIOS</a><a href="#contactanos">CONTÁCTANOS</a>
    </nav>
-   <section class="polaris-hero" id="inicio"><small id="vistaActividad">PRESENTACIÓN EMPRESARIAL</small><h2 id="vistaTitulo">Tu empresa</h2><p id="vistaDescripcion">Aquí aparecerá la descripción de la empresa conforme completes la información.</p></section>
-   <section class="polaris-content-section" id="nosotros"><h3>Nosotros</h3><p id="vistaTexto">La información institucional se mostrará aquí.</p></section>
+   <section class="polaris-hero" id="inicio"><div id="vistaPageSectionsInicio"></div><small id="vistaActividad">PRESENTACIÓN EMPRESARIAL</small><h2 id="vistaTitulo">Tu empresa</h2><p id="vistaDescripcion">Aquí aparecerá la descripción de la empresa conforme completes la información.</p></section>
+   <section class="polaris-content-section" id="nosotros"><div id="vistaPageSectionsNosotros"></div><h3>Nosotros</h3><p id="vistaTexto">La información institucional se mostrará aquí.</p></section>
    <section class="polaris-content-section" id="servicios"><div id="vistaSeccionesIA"></div></section>
-   <section class="polaris-contact" id="contactanos"><strong>Contáctanos</strong><div id="vistaCorreo">Correo: pendiente de agregar</div><div id="vistaTelefono">Teléfono: pendiente de agregar</div></section>
+   <section class="polaris-contact" id="contactanos"><div id="vistaPageSectionsContactanos"></div><strong>Contáctanos</strong><div id="vistaCorreo">Correo: pendiente de agregar</div><div id="vistaTelefono">Teléfono: pendiente de agregar</div></section>
   </section>
 
  </div>
@@ -922,9 +922,10 @@ function renderNavigationHtml(data){
  return labels.slice(0,10).map(label=>'<a href="#'+esc(sectionTarget(label,data))+'">'+esc(String(label).toUpperCase())+'</a>').join('');
 }
 function renderGeneratedPreview(data){
- const host=document.getElementById('vistaSeccionesIA');
- host.replaceChildren();
+ const host=document.getElementById(activePageId==='inicio'?'vistaPageSectionsInicio':activePageId==='nosotros'?'vistaPageSectionsNosotros':activePageId==='contactanos'?'vistaPageSectionsContactanos':'vistaSeccionesIA');
+ if(host)host.replaceChildren();
  if(!data)return;
+ if(!host)return;
  const makeSection=(title,items,className)=>{
   if(!Array.isArray(items)||!items.length)return;
   const section=document.createElement('section');section.className='polaris-section '+className;
@@ -1019,7 +1020,7 @@ function actualizarVista(){
  document.getElementById('vistaTelefono').textContent=v('telefono')?'Teléfono: '+v('telefono'):'Teléfono: pendiente de agregar';
  const imagen=portadaData||portadaUrl;
  document.getElementById('descargarImagen').hidden=!imagen;
- const hero=document.getElementById('inicio');
+ const hero=document.getElementById(activePageId)||document.getElementById('inicio');
  if(hero){hero.style.backgroundImage=imagen?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagen+'")':'linear-gradient(110deg,#0b2947,#1769b4)';hero.style.backgroundSize='cover';hero.style.backgroundPosition='center';hero.style.backgroundRepeat='no-repeat';}
  const logo=document.getElementById('vistaLogo');
  if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
@@ -1079,6 +1080,28 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
   }
  });
  document.getElementById('descargar').addEventListener('click',()=>{
+  if(sitePages&&pageDefinitions){
+   captureActivePage();
+   if(!v('nombre')){document.getElementById('nombre').focus();document.getElementById('mensaje').textContent='Escribe el nombre de la empresa para continuar.';return;}
+   const fileNames={inicio:'index.html',nosotros:'nosotros.html',servicios:'servicios.html',contactanos:'contactanos.html'};
+   const pageTitles={inicio:'Inicio',nosotros:'Nosotros',servicios:'Servicios',contactanos:'Contáctanos'};
+   const makePageFile=(id)=>{
+    const p=sitePages[id]||{},draft=p.draft||{},image=p.imageData||p.imageUrl||'';
+    const bg=image?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+image+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
+    const pageNav=pageDefinitions.map(item=>'<a href="'+fileNames[item.id]+'">'+esc(item.title.toUpperCase())+'</a>').join('');
+    let body='';
+    if(id==='inicio')body='<main class="hero" style="background-image:'+bg+'"><small>'+esc(tipo.toUpperCase())+'</small><h1>'+esc(p.activity||v('nombre'))+'</h1><p>'+esc(p.description||'')+'</p>'+customSections(p)+'</main>';
+    if(id==='nosotros')body='<main class="content"><h1>Nosotros</h1><p>'+esc(draft.about||p.about||p.description||'')+'</p>'+customSections(p)+'</main>';
+    if(id==='servicios')body='<main class="content"><h1>Servicios</h1>'+serviceHtml(p)+customSections(p)+'</main>';
+    if(id==='contactanos')body='<main class="content"><h1>Contáctanos</h1>'+customSections(p)+'<p>Correo: '+esc(v('correo')||'')+'</p><p>Teléfono o WhatsApp: '+esc(v('telefono')||'')+'</p></main>';
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(v('nombre')+' | '+pageTitles[id])+'</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#24364a;background:#f5f7fa}.brand{padding:18px 6%;background:#fff;display:flex;align-items:center;gap:16px;font-size:24px;font-weight:800}.brand img{width:72px;height:72px;object-fit:contain}.nav{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;padding:16px;background:#fff;border-top:1px solid #e8edf2}.nav a{font-size:12px;font-weight:800;color:#173e63;text-decoration:none}.hero{min-height:75vh;padding:8%;display:flex;flex-direction:column;justify-content:center;background-size:cover;background-position:center;color:#fff}.hero h1{font-size:clamp(36px,6vw,64px)}.hero p,.content p{font-size:16px;line-height:1.8;max-width:900px}.content{padding:7% 8%;min-height:65vh;background:#fff}.content h1{color:#102d4d}.section{margin:28px 0;padding:20px;border:1px solid #dce5ee;border-radius:12px;background:#f8fafc}.section h2{color:#102d4d}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.item{padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:9px}@media(max-width:560px){.brand{font-size:18px}.nav{gap:12px}}</style></head><body><header class="brand">'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'')+'<span>'+esc(v('nombre'))+'</span></header><nav class="nav">'+pageNav+'</nav>'+body+'</body></html>';
+   };
+   const customSections=p=>Array.isArray(p.sections)?p.sections.map((s,i)=>'<section class="section"><h2>'+esc(s.title||('Sección '+(i+1)))+'</h2><p>'+esc(s.body||'')+'</p>'+(Array.isArray(s.items)&&s.items.length?'<div class="items">'+s.items.map(x=>'<div class="item">'+esc(x)+'</div>').join('')+'</div>':'')+'</section>').join(''):'';
+   const serviceHtml=p=>{const d=p.draft||{};const items=[...(d.services||p.services||[]),...(d.benefits||p.benefits||[])];return items.length?'<div class="items">'+items.map(x=>'<div class="item">'+esc(x)+'</div>').join('')+'</div>':'';};
+   const msg=document.getElementById('mensaje');msg.replaceChildren();const intro=document.createElement('p');intro.textContent='Tu sitio se preparó en cuatro páginas HTML independientes. Descarga cada archivo y conserva los cuatro en la misma carpeta para que el menú funcione.';msg.appendChild(intro);
+   Object.keys(fileNames).forEach(id=>{const blob=new Blob([makePageFile(id)],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileNames[id];a.textContent='DESCARGAR '+pageTitles[id].toUpperCase()+' · '+fileNames[id];a.style.cssText='display:block;width:max-content;max-width:100%;margin:9px 0;padding:12px 16px;background:#102d4d;color:#fff;border-radius:8px;font-weight:800;text-decoration:none;';msg.appendChild(a);setTimeout(()=>URL.revokeObjectURL(url),30*60*1000);});
+   return;
+  }
   if(!v('nombre')){document.getElementById('nombre').focus();document.getElementById('mensaje').textContent='Escribe el nombre de la empresa para continuar.';return;}
   const imagenPortada=portadaData||portadaUrl;
   const fondoCss=imagenPortada?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagenPortada+'")':'linear-gradient(110deg,#0b2947,#1769b4)';
