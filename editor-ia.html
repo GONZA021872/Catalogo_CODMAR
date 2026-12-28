@@ -491,6 +491,15 @@ body.editor-active.polaris-mode{
  }
 }
 
+
+/* Controles dinámicos del componente encabezado */
+.dynamic-component[hidden]{display:none!important}
+.header-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;align-items:center}
+.header-controls label{margin:8px 0 2px}
+.header-controls select{width:100%;min-width:0;padding:11px;border:1px solid #d5dee8;border-radius:8px;background:#fbfcfe;color:#17263b}
+.header-controls input[type=range]{width:100%;accent-color:#173e63}
+#headerFontSizeValue{font-weight:800;color:#173e63;margin-left:8px}
+@media(max-width:650px){.header-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="editor-active ai-mode" style="min-height:100vh;background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.48),rgba(7,30,52,.28)),url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');background-size:cover;background-position:center;background-repeat:no-repeat">
@@ -532,6 +541,19 @@ body.editor-active.polaris-mode{
     </div>
     <div class="actions" style="margin-top:10px"><button class="primary" id="polarisAiApply" type="button" hidden>APLICAR CONTENIDO A LA PÁGINA</button></div>
     </div>
+   </section>
+
+   <section class="editor-section dynamic-component" id="headerDesignCard" hidden>
+    <div class="section-heading"><span class="section-number">01</span><div><h3>Diseño del encabezado</h3><p>Personaliza la posición, el tamaño y la tipografía. Los cambios se reflejan inmediatamente.</p></div></div>
+    <div class="header-controls">
+     <label for="headerAlignment">Alineación del encabezado</label>
+     <select id="headerAlignment"><option value="left">A la izquierda</option><option value="center" selected>Al centro</option><option value="right">A la derecha</option></select>
+     <label for="headerFont">Tipografía</label>
+     <select id="headerFont"><option value="Inter, Segoe UI, Arial, sans-serif">Moderna</option><option value="Georgia, serif">Elegante</option><option value="Arial, sans-serif">Clásica</option><option value="Trebuchet MS, sans-serif">Contemporánea</option><option value="Verdana, sans-serif">Limpia</option></select>
+     <label for="headerFontSize">Tamaño del nombre <span id="headerFontSizeValue">24 px</span></label>
+     <input id="headerFontSize" type="range" min="16" max="40" step="1" value="24">
+    </div>
+    <p class="field-help" id="headerDesignStatus" aria-live="polite">Selecciona los ajustes que prefieras; no se modificarán los demás elementos de la página.</p>
    </section>
 
    <div class="editor-grid">
@@ -764,6 +786,7 @@ body.editor-active.polaris-mode{
    if(!response.ok){const messages={AI_ACCESS_NOT_ENABLED:'Esta cuenta todavía no está autorizada para usar el asistente.',UNAUTHORIZED:'La sesión no es válida. Cierra sesión e inicia nuevamente.'};throw new Error(messages[result.code]||result.error||result.message||'No fue posible consultar el asistente.');}
    if(!result.answer||!result.page) throw new Error('El asistente no devolvió una propuesta de página completa.');
    aiPageDraft=result.page;
+   if(/encabezado|header|página de inicio|pagina de inicio|crear.*página|crear.*pagina/i.test(prompt))revealHeaderDesign();
    mostrarPropuestaPortada(aiPageDraft,result.image,result.imageError);
    aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
    aiAnswer.style.display='block';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent=result.imageError?result.imageError:(result.image?'Propuesta generada y nueva imagen creada. Revisa la imagen debajo de la respuesta y aplícala a la vista previa.':'Propuesta generada. Todavía no se ha aplicado ningún cambio.');
@@ -851,6 +874,40 @@ function renderGeneratedHtml(){
  if(contenidoIA.ctaTitle||contenidoIA.ctaText)html+='<section class="generated-section generated-cta"><h2>'+esc(contenidoIA.ctaTitle||'Conversemos')+'</h2><p>'+esc(contenidoIA.ctaText||'')+'</p></section>';
  return html;
 }
+
+const headerDesign={alignment:'center',font:'Inter, Segoe UI, Arial, sans-serif',fontSize:24};
+const headerDesignCard=document.getElementById('headerDesignCard');
+const headerAlignment=document.getElementById('headerAlignment');
+const headerFont=document.getElementById('headerFont');
+const headerFontSize=document.getElementById('headerFontSize');
+const headerFontSizeValue=document.getElementById('headerFontSizeValue');
+function applyHeaderDesign(){
+ const head=document.querySelector('#vistaPolaris .polaris-top');
+ const name=document.getElementById('vistaNombre');
+ if(!head||!name)return;
+ const align=headerDesign.alignment;
+ head.style.justifyContent=align==='left'?'flex-start':align==='right'?'flex-end':'center';
+ head.style.textAlign=align;
+ head.style.flexDirection=align==='right'?'row-reverse':'row';
+ name.style.fontFamily=headerDesign.font;
+ name.style.fontSize=headerDesign.fontSize+'px';
+ name.style.textAlign=align;
+ headerFontSizeValue.textContent=headerDesign.fontSize+' px';
+ try{
+  const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');
+  saved.headerDesign={...headerDesign};
+  localStorage.setItem(clavePolaris,JSON.stringify(saved));
+ }catch(e){document.getElementById('headerDesignStatus').textContent='No se pudo guardar el ajuste automáticamente; los cambios siguen visibles en esta sesión.';}
+}
+function revealHeaderDesign(){
+ headerDesignCard.hidden=false;
+ document.getElementById('headerDesignStatus').textContent='Encabezado creado. Puedes ajustar su presentación cuando quieras.';
+ applyHeaderDesign();
+}
+headerAlignment.addEventListener('change',()=>{headerDesign.alignment=headerAlignment.value;applyHeaderDesign();});
+headerFont.addEventListener('change',()=>{headerDesign.font=headerFont.value;applyHeaderDesign();});
+headerFontSize.addEventListener('input',()=>{headerDesign.fontSize=Number(headerFontSize.value);applyHeaderDesign();});
+
 aiApply.addEventListener('click',()=>{
  if(!aiPageDraft)return;
  if(aiPageDraft.activity)document.getElementById('actividad').value=aiPageDraft.activity;
@@ -880,7 +937,8 @@ function actualizarVista(){
  const logo=document.getElementById('vistaLogo');
  if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
  renderGeneratedPreview(contenidoIA);
- try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,contenidoIA}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
+ applyHeaderDesign();
+ try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,contenidoIA,headerDesign}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
 }
 fields.forEach(id=>document.getElementById(id).addEventListener('input',actualizarVista));
 
@@ -976,7 +1034,7 @@ body{color:#fff;background:#071a33}
 </style>
 </head>
 <body>
-<header class="brand">${logoData?'<img src="'+logoData+'" alt="Logotipo">':''}<span>${esc(nombre)}</span></header>
+<header class="brand" style="justify-content:${headerDesign.alignment==='left'?'flex-start':headerDesign.alignment==='right'?'flex-end':'center'};text-align:${headerDesign.alignment};font-family:${headerDesign.font};font-size:${headerDesign.fontSize}px;flex-direction:${headerDesign.alignment==='right'?'row-reverse':'row'}">${logoData?'<img src="'+logoData+'" alt="Logotipo">':''}<span>${esc(nombre)}</span></header>
 <nav class="site-nav" aria-label="Menú principal">
 <a href="#inicio">INICIO</a><a href="#nosotros">NOSOTROS</a><a href="#servicios">SERVICIOS</a><a href="#contactanos">CONTÁCTANOS</a>
 </nav>
@@ -1020,6 +1078,7 @@ try{
  if(saved){
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
   portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;
+  if(saved.headerDesign){Object.assign(headerDesign,saved.headerDesign);headerAlignment.value=headerDesign.alignment;headerFont.value=headerDesign.font;headerFontSize.value=String(headerDesign.fontSize);headerDesignCard.hidden=false;}
   if(portadaData||portadaUrl){imagenElegida.src=portadaData||portadaUrl;imagenElegida.style.display='block';}
   actualizarVista();
  }
