@@ -860,6 +860,24 @@ const clavePolaris='codmar_pagina_'+tipoSlug+'_v2';
 const editorWorkspace=document.getElementById('editorWorkspace');
 editorWorkspace.hidden=false;
 document.body.classList.add('editor-active','ai-mode');
+function slugifySection(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'seccion';}
+function sectionTarget(label,data){
+ const key=slugifySection(label);
+ const aliases={home:'inicio',inicio:'inicio',nosotros:'nosotros','quienes-somos':'nosotros',about:'nosotros',servicios:'servicios',services:'servicios',contacto:'contactanos',contactanos:'contactanos',contact:'contactanos',productos:'productos',product:'productos',catalogo:'catalogo',menu:'menu',reservaciones:'reservaciones',reservas:'reservaciones',habitaciones:'habitaciones',propiedades:'propiedades',cursos:'cursos',programas:'programas',proyectos:'proyectos',portafolio:'portafolio',galeria:'galeria'};
+ if(aliases[key])return aliases[key];
+ const custom=(data&&Array.isArray(data.sections)?data.sections:[]).find(section=>slugifySection(section.title)===key||slugifySection(section.id)===key);
+ return custom?slugifySection(custom.id||custom.title):key;
+}
+function renderNavigation(data){
+ const nav=document.querySelector('#vistaPolaris .polaris-nav');if(!nav)return;
+ const labels=data&&Array.isArray(data.navigation)&&data.navigation.length?data.navigation:['Inicio','Nosotros','Servicios','Contáctanos'];
+ nav.replaceChildren();
+ labels.slice(0,10).forEach(label=>{const link=document.createElement('a');link.href='#'+sectionTarget(label,data);link.textContent=String(label).toUpperCase();nav.appendChild(link);});
+}
+function renderNavigationHtml(data){
+ const labels=data&&Array.isArray(data.navigation)&&data.navigation.length?data.navigation:['Inicio','Nosotros','Servicios','Contáctanos'];
+ return labels.slice(0,10).map(label=>'<a href="#'+esc(sectionTarget(label,data))+'">'+esc(String(label).toUpperCase())+'</a>').join('');
+}
 function renderGeneratedPreview(data){
  const host=document.getElementById('vistaSeccionesIA');
  host.replaceChildren();
@@ -876,6 +894,14 @@ function renderGeneratedPreview(data){
  makeSection('Nuestros servicios',data.services,'services-section');
  makeSection('Beneficios para nuestros clientes',data.benefits,'benefits-section');
  if(data.ctaTitle||data.ctaText){const section=document.createElement('section');section.className='polaris-section polaris-cta';const h=document.createElement('h3');h.textContent=data.ctaTitle||'Conversemos';const p=document.createElement('p');p.textContent=data.ctaText||'';section.append(h,p);host.appendChild(section);}
+ if(Array.isArray(data.sections))data.sections.slice(0,12).forEach((item,index)=>{
+  const section=document.createElement('section');section.className='polaris-section polaris-custom-section';section.id=slugifySection(item.id||item.title||('seccion-'+(index+1)));
+  const heading=document.createElement('h3');heading.textContent=String(item.title||'Sección');section.appendChild(heading);
+  if(item.body){const p=document.createElement('p');p.textContent=String(item.body);section.appendChild(p);}
+  if(Array.isArray(item.items)&&item.items.length){const list=document.createElement('div');list.className='polaris-generated-list';item.items.slice(0,12).forEach(value=>{const card=document.createElement('div');card.className='polaris-generated-item';card.textContent=String(value);list.appendChild(card);});section.appendChild(list);}
+  host.appendChild(section);
+ });
+ renderNavigation(data);
 }
 function renderGeneratedHtml(){
  if(!contenidoIA)return '';
@@ -884,9 +910,12 @@ function renderGeneratedHtml(){
  html+=section('Nuestros servicios',contenidoIA.services);
  html+=section('Beneficios para nuestros clientes',contenidoIA.benefits);
  if(contenidoIA.ctaTitle||contenidoIA.ctaText)html+='<section class="generated-section generated-cta"><h2>'+esc(contenidoIA.ctaTitle||'Conversemos')+'</h2><p>'+esc(contenidoIA.ctaText||'')+'</p></section>';
+ if(Array.isArray(contenidoIA.sections))contenidoIA.sections.slice(0,12).forEach((item,index)=>{
+  const id=slugifySection(item.id||item.title||('seccion-'+(index+1)));
+  html+='<section class="generated-section custom-section" id="'+esc(id)+'"><h2>'+esc(item.title||'Sección')+'</h2>'+(item.body?'<p>'+esc(item.body)+'</p>':'')+(Array.isArray(item.items)&&item.items.length?'<div class="generated-list">'+item.items.slice(0,12).map(value=>'<div class="generated-item">'+esc(value)+'</div>').join('')+'</div>':'')+'</section>';
+ });
  return html;
 }
-
 const headerDesign={alignment:'center',font:'Inter, Segoe UI, Arial, sans-serif',fontSize:24};
 const headerDesignCard=document.getElementById('headerDesignCard');
 const headerAlignment=document.getElementById('headerAlignment');
@@ -949,6 +978,7 @@ function actualizarVista(){
  const logo=document.getElementById('vistaLogo');
  if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
  renderGeneratedPreview(contenidoIA);
+ renderNavigation(contenidoIA);
  applyHeaderDesign();
  try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,contenidoIA,headerDesign,aiPageDraft,aiConversation}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
 }
@@ -1047,9 +1077,7 @@ body{color:#fff;background:#071a33}
 </head>
 <body>
 <header class="brand" style="justify-content:${headerDesign.alignment==='left'?'flex-start':headerDesign.alignment==='right'?'flex-end':'center'};text-align:${headerDesign.alignment};font-family:${headerDesign.font};font-size:${headerDesign.fontSize}px;flex-direction:${headerDesign.alignment==='right'?'row-reverse':'row'}">${logoData?'<img src="'+logoData+'" alt="Logotipo">':''}<span>${esc(nombre)}</span></header>
-<nav class="site-nav" aria-label="Menú principal">
-<a href="#inicio">INICIO</a><a href="#nosotros">NOSOTROS</a><a href="#servicios">SERVICIOS</a><a href="#contactanos">CONTÁCTANOS</a>
-</nav>
+<nav class="site-nav" aria-label="Menú principal">${renderNavigationHtml(contenidoIA)}</nav>
 <main class="hero" id="inicio">
 <small>${esc(tipo.toUpperCase())}</small>
 <h1>${esc(v('actividad')||nombre)}</h1>
