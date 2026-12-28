@@ -504,7 +504,7 @@ body.editor-active.polaris-mode{
 </style>
 </head>
 <body class="editor-active ai-mode" style="min-height:100vh;background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.48),rgba(7,30,52,.28)),url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');background-size:cover;background-position:center;background-repeat:no-repeat">
-<header><div class="brand"><span class="brand-mark">C</span> CODMAR · GUÍA INTELIGENTE</div><a class="back-to-modes back-arrow-only" href="plantillas.html" aria-label="Regresar al creador de páginas" title="Regresar">←</a></header>
+<header><div class="brand"><span class="brand-mark">C</span> CODMAR · GUÍA INTELIGENTE</div><div style="display:flex;align-items:center;gap:10px"><button id="polarisLogout" type="button" style="background:transparent;color:#d5e4f2;border:1px solid #ffffff55;padding:9px 12px;border-radius:8px;font-size:11px">CERRAR SESIÓN</button><a class="back-to-modes back-arrow-only" href="plantillas.html" aria-label="Regresar al creador de páginas" title="Regresar">←</a></div></header>
 <main>
  <div class="heading">
   <div class="kicker">IDENTIDAD DE TU NEGOCIO</div>
@@ -604,7 +604,7 @@ body.editor-active.polaris-mode{
 <div class="gallery-backdrop" id="galeriaPortadas" role="dialog" aria-modal="true" aria-labelledby="tituloGaleria"><div class="gallery-dialog"><div class="gallery-top"><h2 id="tituloGaleria">Galería de portadas</h2><button class="gallery-close" id="cerrarGaleria" type="button">CERRAR ✕</button></div><p class="gallery-sub">Portadas ejecutivas y corporativas. Cada opción utiliza una fotografía diferente; las imágenes que no carguen se retirarán de la galería.</p><div class="cover-grid" id="rejillaPortadas"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(function(){
+(async function(){
  const POLARIS_SUPABASE_URL="https://lkajqjiiqatleydroibw.supabase.co";
  const POLARIS_SUPABASE_KEY="sb_publishable_tfOFSgp4Rq8Q6WKSWhstaA_VsdxHk9D";
  let polarisSupabase=null;
@@ -616,6 +616,36 @@ body.editor-active.polaris-mode{
   }
  }catch(error){
   console.error('No se pudo inicializar la conexión de CODMAR:',error);
+ }
+ // Validar la sesión antes de permitir el uso del editor y conservar la ruta de regreso.
+ document.documentElement.style.visibility='hidden';
+ const editorReturnPath='editor-ia.html'+location.search+location.hash;
+ const loginUrl='index.html?login=1&return='+encodeURIComponent(editorReturnPath);
+ if(!polarisSupabase){location.replace(loginUrl);return;}
+ try{
+  const {data:{session},error}=await polarisSupabase.auth.getSession();
+  if(error||!session){location.replace(loginUrl);return;}
+  document.documentElement.style.visibility='visible';
+ }catch(error){
+  console.error('No se pudo validar la sesión de CODMAR:',error);
+  location.replace(loginUrl);
+  return;
+ }
+ const logoutButton=document.getElementById('polarisLogout');
+ if(logoutButton){
+  logoutButton.addEventListener('click',async()=>{
+   logoutButton.disabled=true;
+   logoutButton.textContent='SALIENDO…';
+   const {error}=await polarisSupabase.auth.signOut();
+   if(error){
+    console.error('No se pudo cerrar la sesión:',error);
+    alert('No se pudo cerrar la sesión. Inténtalo nuevamente.');
+    logoutButton.disabled=false;
+    logoutButton.textContent='CERRAR SESIÓN';
+    return;
+   }
+   location.replace('index.html?login=1');
+  });
  }
  const aiSend=document.getElementById('polarisAiSend');
  const aiPrompt=document.getElementById('polarisAiPrompt');
