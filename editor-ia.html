@@ -935,9 +935,8 @@ function renderGeneratedPreview(data){
   section.appendChild(list);host.appendChild(section);
  };
  if(data.about)document.getElementById('vistaTexto').textContent=data.about;
- makeSection('Nuestros servicios',data.services,'services-section');
- makeSection('Beneficios para nuestros clientes',data.benefits,'benefits-section');
- if(data.ctaTitle||data.ctaText){const section=document.createElement('section');section.className='polaris-section polaris-cta';const h=document.createElement('h3');h.textContent=data.ctaTitle||'Conversemos';const p=document.createElement('p');p.textContent=data.ctaText||'';section.append(h,p);host.appendChild(section);}
+ if(activePageId==='servicios'){makeSection('Nuestros servicios',data.services,'services-section');makeSection('Beneficios para nuestros clientes',data.benefits,'benefits-section');}
+ if(activePageId==='inicio'&&(data.ctaTitle||data.ctaText)){const section=document.createElement('section');section.className='polaris-section polaris-cta';const h=document.createElement('h3');h.textContent=data.ctaTitle||'Conversemos';const p=document.createElement('p');p.textContent=data.ctaText||'';section.append(h,p);host.appendChild(section);}
  if(Array.isArray(data.sections))data.sections.slice(0,12).forEach((item,index)=>{
   const section=document.createElement('section');section.className='polaris-section polaris-custom-section';section.id=slugifySection(item.id||item.title||('seccion-'+(index+1)));
   const heading=document.createElement('h3');heading.textContent=String(item.title||'Sección');section.appendChild(heading);
@@ -1196,6 +1195,7 @@ try{
   actualizarVista();
  }
 }catch(e){console.warn('No se pudo recuperar la configuración del sitio web.',e);}
+if(pageSelector)renderActivePage();
 })();
 </script>
 </body>
