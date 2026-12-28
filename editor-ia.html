@@ -56,6 +56,19 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
 .polaris-top{position:relative;z-index:2;padding:12px 6%;display:flex;align-items:center;gap:18px;border-bottom:1px solid #e7edf3;min-height:126px;background:#fff}
 .polaris-top img{width:100px;height:100px;max-width:100px;max-height:100px;object-fit:contain;display:none;flex:0 0 100px}
 .polaris-top strong{font-size:19px;letter-spacing:.04em;color:#102d4d}
+.polaris-nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,34px);flex-wrap:wrap;padding:14px 6%;background:#fff;border-bottom:1px solid #e7edf3}
+.polaris-nav a{color:#173e63;text-decoration:none;font-size:11px;font-weight:850;letter-spacing:.08em;padding:5px 0}
+.polaris-nav a:hover{color:#2679c9}
+.polaris-content-section{padding:clamp(28px,5vw,54px) 8%;background:#fff;color:#26384d;scroll-margin-top:16px}
+.polaris-content-section h3{margin:0 0 14px;color:#102d4d;font-size:clamp(21px,3vw,29px)}
+.polaris-content-section>p{max-width:900px;margin:0;color:#53677d;font-size:15px;line-height:1.8}
+#vistaSeccionesIA .polaris-section{color:#26384d;padding:10px 0 0}
+#vistaSeccionesIA .polaris-section h3{color:#102d4d}
+#vistaSeccionesIA .polaris-section p{color:#53677d}
+#vistaSeccionesIA .polaris-generated-item{color:#26384d;background:#f7f9fc;border-color:#dce5ee}
+.polaris-contact{padding:30px 8%;background:#f3f6fa;color:#53677d;line-height:1.9;font-size:13px;scroll-margin-top:16px}
+.polaris-contact strong{color:#102d4d}
+@media(max-width:520px){.polaris-nav{gap:12px;padding:12px 8px}.polaris-nav a{font-size:10px}}
 .polaris-hero{flex:1 0 auto;width:100%;min-height:calc(100vh - 126px);padding:60px 8%;display:flex;flex-direction:column;justify-content:center;color:white;background-color:#0b2947;background-position:center;background-size:cover;background-repeat:no-repeat}
 .polaris-hero,.polaris-hero *{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.65)}
 .polaris-hero small{font-size:11px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}
@@ -549,11 +562,13 @@ body.editor-active.polaris-mode{
 
   <section id="vistaPolaris" aria-label="Vista previa de Polaris México">
    <div class="polaris-top"><img id="vistaLogo" alt="Logotipo de Polaris México"><strong id="vistaNombre">POLARIS MÉXICO</strong></div>
-   <div class="polaris-hero" id="vistaHero"><small id="vistaActividad">PRESENTACIÓN EMPRESARIAL</small><h2 id="vistaTitulo">Polaris México</h2><p id="vistaDescripcion">Aquí aparecerá la descripción de la empresa conforme completes la información.</p>
-   <section class="polaris-section"><h3>Quiénes somos</h3><p id="vistaTexto">La información institucional se mostrará aquí.</p></section>
-   <div id="vistaSeccionesIA"></div>
-   <div class="polaris-contact"><strong>Contacto</strong><div id="vistaCorreo">Correo: pendiente de agregar</div><div id="vistaTelefono">Teléfono: pendiente de agregar</div></div>
-  </div>
+   <nav class="polaris-nav" aria-label="Menú principal de Polaris México">
+    <a href="#inicio">INICIO</a><a href="#nosotros">NOSOTROS</a><a href="#servicios">SERVICIOS</a><a href="#contactanos">CONTÁCTANOS</a>
+   </nav>
+   <section class="polaris-hero" id="inicio"><small id="vistaActividad">PRESENTACIÓN EMPRESARIAL</small><h2 id="vistaTitulo">Polaris México</h2><p id="vistaDescripcion">Aquí aparecerá la descripción de la empresa conforme completes la información.</p></section>
+   <section class="polaris-content-section" id="nosotros"><h3>Nosotros</h3><p id="vistaTexto">La información institucional se mostrará aquí.</p></section>
+   <section class="polaris-content-section" id="servicios"><div id="vistaSeccionesIA"></div></section>
+   <section class="polaris-contact" id="contactanos"><strong>Contáctanos</strong><div id="vistaCorreo">Correo: pendiente de agregar</div><div id="vistaTelefono">Teléfono: pendiente de agregar</div></section>
   </section>
 
  </div>
@@ -831,7 +846,6 @@ function renderGeneratedHtml(){
  if(!contenidoIA)return '';
  const section=(title,items)=>Array.isArray(items)&&items.length?'<section class="generated-section"><h2>'+esc(title)+'</h2><div class="generated-list">'+items.map(item=>'<div class="generated-item">'+esc(item)+'</div>').join('')+'</div></section>':'';
  let html='';
- if(contenidoIA.about)html+='<section class="generated-section"><h2>Quiénes somos</h2><p>'+esc(contenidoIA.about)+'</p></section>';
  html+=section('Nuestros servicios',contenidoIA.services);
  html+=section('Beneficios para nuestros clientes',contenidoIA.benefits);
  if(contenidoIA.ctaTitle||contenidoIA.ctaText)html+='<section class="generated-section generated-cta"><h2>'+esc(contenidoIA.ctaTitle||'Conversemos')+'</h2><p>'+esc(contenidoIA.ctaText||'')+'</p></section>';
@@ -935,6 +949,17 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}
 body{color:#fff;background:#071a33}
 .brand{min-height:126px;padding:12px 6%;display:flex;align-items:center;gap:18px;background:#fff;color:#102d4d;font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:.04em}
 .brand img{width:100px;height:100px;object-fit:contain}
+.site-nav{position:sticky;top:0;z-index:10;display:flex;justify-content:center;align-items:center;gap:clamp(14px,3vw,34px);flex-wrap:wrap;padding:15px 6%;background:#fff;border-bottom:1px solid #e7edf3}
+.site-nav a{color:#173e63;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.08em}
+.content-section{padding:clamp(28px,5vw,54px) 8%;background:#fff;color:#26384d;scroll-margin-top:60px}
+.content-section h2{margin:0 0 14px;color:#102d4d;font-size:clamp(22px,3vw,30px)}
+.content-section>p{max-width:900px;color:#53677d;font-size:15px;line-height:1.8}
+.content-section .generated-section{margin-top:22px;color:#26384d}
+.content-section .generated-section h2{font-size:21px}
+.content-section .generated-item{color:#26384d;background:#f7f9fc;border-color:#dce5ee}
+.contact{padding:30px 8%;background:#f3f6fa;color:#53677d;scroll-margin-top:60px}
+.contact strong{color:#102d4d}
+@media(max-width:520px){.site-nav{gap:12px;padding:13px 8px}.site-nav a{font-size:10px}}
 .hero{min-height:calc(100vh - 126px);width:100%;padding:clamp(28px,6vw,76px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;background-color:#0b2947;background-image:${fondoCss};background-size:cover;background-position:center;background-repeat:no-repeat}
 .hero,.hero *,.contact,.contact *{color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.65)}
 .hero small{font-size:12px;letter-spacing:.2em;font-weight:800;text-transform:uppercase}
@@ -952,13 +977,23 @@ body{color:#fff;background:#071a33}
 </head>
 <body>
 <header class="brand">${logoData?'<img src="'+logoData+'" alt="Logotipo">':''}<span>${esc(nombre)}</span></header>
-<main class="hero">
+<nav class="site-nav" aria-label="Menú principal">
+<a href="#inicio">INICIO</a><a href="#nosotros">NOSOTROS</a><a href="#servicios">SERVICIOS</a><a href="#contactanos">CONTÁCTANOS</a>
+</nav>
+<main class="hero" id="inicio">
 <small>${esc(tipo.toUpperCase())}</small>
 <h1>${esc(v('actividad')||nombre)}</h1>
 <p>${esc(v('descripcion'))}</p>
-${renderGeneratedHtml()}
-<div class="contact"><span>${esc(v('correo'))}</span><span>${esc(v('telefono'))}</span></div>
 </main>
+<section class="content-section" id="nosotros">
+<h2>Nosotros</h2>
+<p>${esc(contenidoIA&&contenidoIA.about?contenidoIA.about:(v('descripcion')||'La información institucional de Polaris México se incorporará en este apartado.'))}</p>
+</section>
+<section class="content-section" id="servicios">
+<h2>Servicios</h2>
+${renderGeneratedHtml()||'<p>La información de los servicios se incorporará en este apartado.</p>'}
+</section>
+<section class="contact" id="contactanos"><strong>Contáctanos</strong><span>${esc(v('correo')||'Correo pendiente de agregar')}</span><span>${esc(v('telefono')||'Teléfono pendiente de agregar')}</span></section>
 </body>
 </html>`;
   const blob=new Blob([html],{type:'application/octet-stream'});
