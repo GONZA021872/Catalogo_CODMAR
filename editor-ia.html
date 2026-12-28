@@ -1086,7 +1086,7 @@ ${renderGeneratedHtml()||'<p>La información de los servicios se incorporará en
  });;
 
 try{
- const saved=JSON.parse(localStorage.getItem(clavePolaris)||'null');
+ const saved=JSON.parse(localStorage.getItem(clavePolaris)||(tipo==='Empresa y corporativo'?localStorage.getItem('polaris_mexico_pagina_v1'):'null')||'null');
  if(saved){
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
   portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;aiPageDraft=saved.aiPageDraft||null;aiConversation=Array.isArray(saved.aiConversation)?saved.aiConversation:[];
