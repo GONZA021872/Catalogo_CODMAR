@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preload" as="image" href="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85" fetchpriority="high">
 <meta name="theme-color" content="#061426">
-<title>Polaris México | Constructor de página</title>
+<title>CODMAR | Constructor de páginas</title>
 <style>
 :root{--navy:#071a33;--navy2:#102d4d;--blue:#2679c9;--ink:#17263b;--muted:#718096;--line:#e5ebf2}
 *{box-sizing:border-box}
@@ -582,12 +582,12 @@ body.editor-active.polaris-mode{
    <div class="form-footer"><div><h3>¿Todo listo?</h3><p>Descarga por separado la imagen de portada o el sitio HTML completo.</p></div><div class="actions"><button class="secondary" id="descargarImagen" type="button" hidden>DESCARGAR IMAGEN DE PORTADA</button><button class="primary" id="descargar" type="button">DESCARGAR SITIO HTML</button><button class="secondary" id="limpiar" type="button">LIMPIAR</button></div></div>
    <p id="mensaje" aria-live="polite"></p>
 
-  <section id="vistaPolaris" aria-label="Vista previa de Polaris México">
-   <div class="polaris-top"><img id="vistaLogo" alt="Logotipo de Polaris México"><strong id="vistaNombre">POLARIS MÉXICO</strong></div>
-   <nav class="polaris-nav" aria-label="Menú principal de Polaris México">
+  <section id="vistaPolaris" aria-label="Vista previa del sitio web">
+   <div class="polaris-top"><img id="vistaLogo" alt="Logotipo de la empresa"><strong id="vistaNombre">NOMBRE DE TU EMPRESA</strong></div>
+   <nav class="polaris-nav" aria-label="Menú principal del sitio web">
     <a href="#inicio">INICIO</a><a href="#nosotros">NOSOTROS</a><a href="#servicios">SERVICIOS</a><a href="#contactanos">CONTÁCTANOS</a>
    </nav>
-   <section class="polaris-hero" id="inicio"><small id="vistaActividad">PRESENTACIÓN EMPRESARIAL</small><h2 id="vistaTitulo">Polaris México</h2><p id="vistaDescripcion">Aquí aparecerá la descripción de la empresa conforme completes la información.</p></section>
+   <section class="polaris-hero" id="inicio"><small id="vistaActividad">PRESENTACIÓN EMPRESARIAL</small><h2 id="vistaTitulo">Tu empresa</h2><p id="vistaDescripcion">Aquí aparecerá la descripción de la empresa conforme completes la información.</p></section>
    <section class="polaris-content-section" id="nosotros"><h3>Nosotros</h3><p id="vistaTexto">La información institucional se mostrará aquí.</p></section>
    <section class="polaris-content-section" id="servicios"><div id="vistaSeccionesIA"></div></section>
    <section class="polaris-contact" id="contactanos"><strong>Contáctanos</strong><div id="vistaCorreo">Correo: pendiente de agregar</div><div id="vistaTelefono">Teléfono: pendiente de agregar</div></section>
@@ -842,7 +842,7 @@ body.editor-active.polaris-mode{
   {id:19,tema:'Lounge corporativo',photo:'1774953037913-af0cf688491a'},
   {id:20,tema:'Equipo directivo',photo:'1758518727707-b023e285b709'}
 ].map(item=>({...item,url:'https://images.unsplash.com/photo-'+item.photo+'?auto=format&fit=crop&w=900&q=80'}));function cerrarGaleria(){galeria.classList.remove('open');}
- function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.body.classList.add('polaris-mode');actualizarVista();document.getElementById('mensaje').textContent='Portada elegida. Ya puedes construir la página de Polaris México.';}
+ function elegirPortada(item,card){portadaData='';portadaUrl=item.url;imagenElegida.src=item.url;imagenElegida.style.display='block';rejilla.querySelectorAll('.cover-card').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');cerrarGaleria();document.body.classList.add('polaris-mode');actualizarVista();document.getElementById('mensaje').textContent='Portada elegida. Ya puedes construir tu sitio web.';}
  portadas.forEach(item=>{const card=document.createElement('button');card.type='button';card.className='cover-card';card.dataset.coverId=String(item.id);const img=document.createElement('img');img.src=item.url;img.alt='Imagen de portada '+item.id;img.loading='lazy';img.addEventListener('error',()=>card.remove(),{once:true});const caption=document.createElement('span');caption.textContent=String(item.id).padStart(2,'0')+' · '+item.tema;card.append(img,caption);card.addEventListener('click',()=>elegirPortada(item,card));rejilla.appendChild(card);});
  document.getElementById('abrirGaleria').addEventListener('click',()=>galeria.classList.add('open'));document.getElementById('cargarImagen').addEventListener('click',()=>document.getElementById('portada').click());document.getElementById('cerrarGaleria').addEventListener('click',cerrarGaleria);galeria.addEventListener('click',event=>{if(event.target===galeria)cerrarGaleria();});document.addEventListener('keydown',event=>{if(event.key==='Escape')cerrarGaleria();});
  document.getElementById('portada').addEventListener('change',event=>{
@@ -1022,10 +1022,10 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
    const extension=mime.includes('jpeg')||mime.includes('jpg')?'jpg':mime.includes('webp')?'webp':mime.includes('png')?'png':'img';
    const url=URL.createObjectURL(blob);
    const enlace=document.createElement('a');
-   enlace.href=url;enlace.download='polaris-mexico-portada.'+extension;
+   enlace.href=url;enlace.download='portada-de-empresa.'+extension;
    document.body.appendChild(enlace);enlace.click();enlace.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   document.getElementById('mensaje').textContent='Se está descargando la misma imagen que aparece en la vista previa: Polaris México.';
+   document.getElementById('mensaje').textContent='Se está descargando la misma imagen que aparece en la vista previa de tu sitio.';
   }catch(error){
    document.getElementById('mensaje').textContent='No se pudo descargar la imagen: '+(error&&error.message?error.message:'intenta nuevamente.');
   }finally{
@@ -1085,7 +1085,7 @@ body{color:#fff;background:#071a33}
 </main>
 <section class="content-section" id="nosotros">
 <h2>Nosotros</h2>
-<p>${esc(contenidoIA&&contenidoIA.about?contenidoIA.about:(v('descripcion')||'La información institucional de Polaris México se incorporará en este apartado.'))}</p>
+<p>${esc(contenidoIA&&contenidoIA.about?contenidoIA.about:(v('descripcion')||'La información institucional de tu empresa se incorporará en este apartado.'))}</p>
 </section>
 <section class="content-section" id="servicios">
 <h2>Servicios</h2>
@@ -1122,7 +1122,7 @@ try{
   if(portadaData||portadaUrl){imagenElegida.src=portadaData||portadaUrl;imagenElegida.style.display='block';}
   actualizarVista();
  }
-}catch(e){console.warn('No se pudo recuperar la configuración de Polaris México.',e);}
+}catch(e){console.warn('No se pudo recuperar la configuración del sitio web.',e);}
 })();
 </script>
 </body>
