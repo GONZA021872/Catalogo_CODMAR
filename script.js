@@ -577,9 +577,14 @@ if (campoPassword && botonMostrarPassword) {
                 }
 
                 if (data.session) {
-                    // Recargar para iniciar Administración con la sesión ya validada.
-                    // La interfaz se mostrará cuando termine su preparación inicial.
-                    window.location.reload();
+                    // Si el acceso se inició desde un editor protegido, regresar a esa ruta.
+                    const destinoEditor = new URLSearchParams(window.location.search).get("return");
+                    if (destinoEditor && /^(editor-ia\.html|editor-sitio\.html)(\?|#|$)/.test(destinoEditor)) {
+                        window.location.replace(CODMAR_URL + destinoEditor);
+                    } else {
+                        // Mantener el comportamiento original para los accesos normales.
+                        window.location.reload();
+                    }
                     return;
                 }
 
