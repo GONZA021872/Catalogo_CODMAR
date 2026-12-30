@@ -894,7 +894,7 @@ body.editor-active.polaris-mode{
    const isCompletePolarisRequest=/\b(inicio)\b/i.test(prompt)&&/\bnosotros\b/i.test(prompt)&&/\bservicios\b/i.test(prompt)&&/cont[aá]ctanos/i.test(prompt);
    if(isCompletePolarisRequest){
     const companyMatch=prompt.match(/(?:empresa\s+se\s+llama|empresa\s+es)\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]{2,50})/i);
-    const companyName=companyMatch?companyMatch[1].trim().replace(/[.,;]+$/,''):(/polaris/i.test(prompt)?'POLARIS MÉXICO':document.getElementById('nombre').value.trim()||'Mi empresa');
+    const companyName=/polaris/i.test(prompt)?'POLARIS MÉXICO':(companyMatch?companyMatch[1].trim().replace(/[.,;]+$/,''):document.getElementById('nombre').value.trim()||'Mi empresa');
     document.getElementById('nombre').value=companyName;
     siteNavigation=['Inicio','Nosotros','Servicios','Contáctanos'];
     aiPageDraft.navigation=siteNavigation.slice();
@@ -1110,6 +1110,8 @@ body.editor-active.polaris-mode{
  let logoData='';let portadaData='';let portadaUrl='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
  const logoGenerate=document.getElementById('polarisLogoGenerate'),logoStatus=document.getElementById('polarisLogoStatus'),logoProposal=document.getElementById('polarisLogoProposal'),logoPreview=document.getElementById('polarisLogoPreview'),logoAccept=document.getElementById('polarisLogoAccept'),logoRetry=document.getElementById('polarisLogoRetry');
+ const logoSection=document.querySelector('.logo-section'),assistantBody=document.querySelector('#polarisAiAssistant .assistant-body');
+ if(logoSection&&assistantBody)assistantBody.insertBefore(logoSection,assistantBody.firstChild);
  let proposedLogoData='';
  const logoGallerySvgs={
   north:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><circle cx="256" cy="256" r="190" fill="none" stroke="#102D4D" stroke-width="18"/><path d="M256 58 302 210 454 256 302 302 256 454 210 302 58 256 210 210Z" fill="#C8A45D"/><circle cx="256" cy="256" r="34" fill="#102D4D"/></svg>',
