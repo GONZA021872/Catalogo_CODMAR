@@ -987,36 +987,58 @@ body.editor-active.polaris-mode{
        const {data:{session:followupSession},error:followupSessionError}=await polarisSupabase.auth.getSession();
        if(followupSessionError)throw followupSessionError;
        if(!followupSession?.access_token)throw new Error('La sesión de CODMAR venció. Inicia sesión nuevamente.');
-       const followupResponse=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-soporte-tecnico',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+followupSession.access_token},
-        body:JSON.stringify({
-         message:followup,
-         context:{
-          platform:'CODMAR',
-          module:'creador_de_paginas_ia',
-          pageName:activePageId,
-          template:tipo,
-          error:detail,
-          originalInstruction:prompt,
-          supportCase:'conversacion_en_curso',
-          previousDiagnosis:supportResult.diagnosis||'',
-          constraints:['Conservar el contexto del caso','Distinguir hechos de hipótesis','No afirmar que se modificó código ni que el problema está resuelto sin pruebas','Proponer cambios mínimos y reversibles']
-         },
-         history:supportHistory.slice(-16)
-        })
+       const followupPayload=JSON.stringify({
+        message:followup,
+        context:{
+         platform:'CODMAR',
+         module:'creador_de_paginas_ia',
+         pageName:activePageId,
+         template:tipo,
+         error:detail,
+         originalInstruction:prompt,
+         supportCase:'conversacion_en_curso',
+         previousDiagnosis:supportResult.diagnosis||'',
+         constraints:['Conservar el contexto del caso','Distinguir hechos de hipótesis','No afirmar que se modificó código ni que el problema está resuelto sin pruebas','Proponer cambios mínimos y reversibles']
+        },
+        history:supportHistory.slice(-16)
        });
-       const followupResult=await followupResponse.json().catch(()=>({}));
-       if(!followupResponse.ok)throw new Error(followupResult.error||'El soporte no pudo responder (HTTP '+followupResponse.status+').');
+       let followupResult=null;
+       let lastFollowupError=null;
+       for(let attempt=0;attempt<3;attempt++){
+        try{
+         if(attempt>0){
+          supportChatStatus.textContent='El servicio de IA no está disponible temporalmente. Reintentando '+attempt+' de 2…';
+          await new Promise(resolve=>setTimeout(resolve,attempt===1?1500:3000));
+         }
+         const followupResponse=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-soporte-tecnico',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+followupSession.access_token},
+          body:followupPayload
+         });
+         const parsedResult=await followupResponse.json().catch(()=>({}));
+         if(!followupResponse.ok){
+          const requestError=new Error(parsedResult.error||'El soporte no pudo responder (HTTP '+followupResponse.status+').');
+          requestError.status=followupResponse.status;
+          if(![429,502,503,504].includes(followupResponse.status)||attempt===2)throw requestError;
+          lastFollowupError=requestError;
+          continue;
+         }
+         followupResult=parsedResult;
+         break;
+        }catch(requestError){
+         lastFollowupError=requestError;
+         const retryableNetworkError=!Number.isInteger(requestError.status);
+         if((!retryableNetworkError&&! [429,502,503,504].includes(requestError.status))||attempt===2)throw requestError;
+        }
+       }
+       if(!followupResult)throw lastFollowupError||new Error('No se recibió una respuesta del servicio de IA.');
        const followupText=supportReplyText(followupResult);
        supportHistory.push({role:'model',content:followupText});
        addSupportLine('model',followupText);
        supportChatStatus.textContent='Respuesta recibida. Puedes continuar esta misma conversación; el diagnóstico anterior se conserva en el historial.';
       }catch(followupError){
-       supportHistory.pop();
-       supportHistory.push({role:'user',content:followup});
        supportFollowup.value=followup;
-       supportChatStatus.textContent='No se pudo recibir la respuesta: '+(followupError?.message||'Error desconocido.');
+       supportChatStatus.textContent='No se pudo recibir la respuesta después de los reintentos. Tu mensaje se conservó para que puedas volver a enviarlo. Detalle: '+(followupError?.message||'Error desconocido.');
       }finally{
        supportFollowupSend.disabled=false;
        supportFollowupSend.textContent='ENVIAR MENSAJE A SOPORTE';
