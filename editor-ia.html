@@ -581,7 +581,14 @@ body.editor-active.polaris-mode{
      <section class="editor-section logo-section">
       <div class="section-heading"><span class="section-number">03</span><div><h3>Logotipo de la empresa</h3><p>Identifica tu página con tu imagen corporativa.</p></div></div>
       <input id="logotipo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
-      <div class="field-help">Puedes agregarlo ahora o incorporarlo después. Formatos: PNG, JPG, WEBP o SVG.</div>
+      <div class="field-help">Puedes cargar tu propio archivo o pedir a la IA que diseñe una propuesta exclusiva para tu empresa.</div>
+      <div class="actions" style="margin-top:12px;flex-wrap:wrap"><button class="primary" id="polarisLogoGenerate" type="button">DISEÑAR LOGOTIPO CON IA</button></div>
+      <div id="polarisLogoStatus" class="field-help" role="status" aria-live="polite">La IA creará un símbolo corporativo en SVG. Tú decides si lo aceptas.</div>
+      <div id="polarisLogoProposal" hidden style="margin-top:14px;padding:14px;border:1px solid #d8bd82;border-radius:12px;background:#fff;color:#17324d">
+       <strong>PROPUESTA DE IDENTIDAD VISUAL</strong>
+       <div style="display:flex;justify-content:center;align-items:center;min-height:170px;margin:12px 0;background:#f5f7fa;border-radius:10px"><img id="polarisLogoPreview" alt="Propuesta de logotipo para Polaris México" style="display:block;width:160px;height:160px;object-fit:contain"></div>
+       <div class="actions" style="flex-wrap:wrap"><button class="primary" id="polarisLogoAccept" type="button">ACEPTAR LOGOTIPO</button><button class="secondary" id="polarisLogoRetry" type="button">GENERAR OTRA PROPUESTA</button></div>
+      </div>
      </section>
     </div>
    </div>
@@ -1069,6 +1076,34 @@ body.editor-active.polaris-mode{
  document.getElementById('editorIntroText').textContent='Dale instrucciones a la guía inteligente CODMAR. Construiremos tu sitio paso a paso y conservaremos lo que ya hayas aprobado.';
  let logoData='';let portadaData='';let portadaUrl='';
  const fields=['nombre','actividad','descripcion','correo','telefono'];
+ const logoGenerate=document.getElementById('polarisLogoGenerate'),logoStatus=document.getElementById('polarisLogoStatus'),logoProposal=document.getElementById('polarisLogoProposal'),logoPreview=document.getElementById('polarisLogoPreview'),logoAccept=document.getElementById('polarisLogoAccept'),logoRetry=document.getElementById('polarisLogoRetry');
+ let proposedLogoData='';
+ function sanitizePolarisLogoSvg(raw){
+  if(typeof raw!=='string'||raw.length>30000)throw new Error('La propuesta SVG está vacía o supera el tamaño permitido.');
+  const parsed=new DOMParser().parseFromString(raw,'image/svg+xml'),root=parsed.documentElement;
+  if(!root||root.localName!=='svg'||parsed.querySelector('parsererror'))throw new Error('La IA no devolvió un SVG válido.');
+  const tags=new Set(['svg','g','path','circle','ellipse','rect','line','polygon','polyline']),attrs=new Set(['d','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','cx','cy','r','rx','ry','x','y','width','height','points','opacity','fill-rule']);
+  const clean=node=>{for(const child of Array.from(node.children)){if(!tags.has(child.localName)){child.remove();continue;}for(const attr of Array.from(child.attributes)){const n=attr.name.toLowerCase(),v=attr.value.trim();if(!attrs.has(n)){child.removeAttribute(attr.name);continue;}if(n==='d'&&!/^[MmZzLlHhVvCcSsQqTtAa0-9.,+\-\s]*$/.test(v))child.removeAttribute(attr.name);else if(n==='points'&&!/^[0-9.,+\-\s]*$/.test(v))child.removeAttribute(attr.name);else if(['fill','stroke'].includes(n)&&!(/^(none|#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|currentColor)$/i.test(v)))child.removeAttribute(attr.name);else if(['stroke-width','cx','cy','r','rx','ry','x','y','width','height','opacity'].includes(n)&&! /^-?[0-9.]+$/.test(v))child.removeAttribute(attr.name);else if(n==='stroke-linecap'&&!/^(butt|round|square)$/.test(v))child.removeAttribute(attr.name);else if(n==='stroke-linejoin'&&!/^(miter|round|bevel)$/.test(v))child.removeAttribute(attr.name);else if(n==='fill-rule'&&!/^(nonzero|evenodd)$/.test(v))child.removeAttribute(attr.name);}clean(child);}};
+  clean(root);
+  const safe=document.createElementNS('http://www.w3.org/2000/svg','svg');safe.setAttribute('xmlns','http://www.w3.org/2000/svg');safe.setAttribute('viewBox','0 0 512 512');safe.setAttribute('width','512');safe.setAttribute('height','512');
+  for(const child of Array.from(root.children))safe.appendChild(document.importNode(child,true));
+  if(!safe.children.length)throw new Error('El SVG no contiene formas válidas.');
+  return new XMLSerializer().serializeToString(safe);
+ }
+ async function generatePolarisLogo(variation){
+  logoGenerate.disabled=true;logoRetry.disabled=true;logoAccept.disabled=true;logoGenerate.textContent='DISEÑANDO…';logoStatus.textContent='La IA está creando un símbolo corporativo para Polaris México…';logoProposal.hidden=true;proposedLogoData='';
+  try{
+   const {data:{session},error:sessionError}=await polarisSupabase.auth.getSession();if(sessionError)throw sessionError;if(!session?.access_token)throw new Error('La sesión de CODMAR venció. Inicia sesión nuevamente.');
+   const company=document.getElementById('nombre').value.trim()||'POLARIS MÉXICO',activity=document.getElementById('actividad').value.trim()||'Asesoría empresarial, administrativa y técnica';
+   const logoPrompt='Eres director de arte y diseñador de identidad corporativa. Crea un LOGOTIPO VECTORIAL ORIGINAL para '+company+'. Giro: '+activity+'. Diseña únicamente el símbolo gráfico, sin letras, palabras, iniciales ni eslogan. Concepto: estrella polar o brújula norte abstracta, precisa y elegante, que comunique orientación estratégica, confianza, claridad y profesionalismo; evita clipart y exceso de detalles. Paleta: azul marino #102D4D, dorado sobrio #C8A45D y plata #AAB4C0. Fondo transparente. Devuelve en page.logoSvg un SVG válido con viewBox 0 0 512 512, usando solo formas vectoriales simples (path, circle, polygon, line, rect, ellipse), sin texto, CSS, scripts, imágenes, enlaces externos, filtros ni referencias externas. No devuelvas explicación en lugar del SVG. '+(variation?'Crea una alternativa visual distinta a la anterior. ':'')+'Los demás campos obligatorios de page deben ser valores vacíos o arreglos vacíos, y coverId debe ser "1". En answer indica brevemente que presentas una propuesta para revisar.';
+   const response=await fetch(POLARIS_SUPABASE_URL+'/functions/v1/codmar-gemini-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':POLARIS_SUPABASE_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({prompt:logoPrompt})});
+   const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'No se pudo generar el logotipo.');
+   const svg=sanitizePolarisLogoSvg(result.page?.logoSvg||'');proposedLogoData='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);logoPreview.src=proposedLogoData;logoProposal.hidden=false;logoStatus.textContent='Propuesta lista. Revísala y acepta el logotipo o solicita otra versión. Todavía no se ha aplicado a tu sitio.';
+  }catch(error){logoStatus.textContent='No se pudo diseñar el logotipo: '+(error?.message||'Error inesperado')+' Puedes intentarlo nuevamente.';}
+  finally{logoGenerate.disabled=false;logoRetry.disabled=false;logoAccept.disabled=!proposedLogoData;logoGenerate.textContent='DISEÑAR LOGOTIPO CON IA';}
+ }
+ logoGenerate.addEventListener('click',()=>generatePolarisLogo(false));logoRetry.addEventListener('click',()=>generatePolarisLogo(true));
+ logoAccept.addEventListener('click',()=>{if(!proposedLogoData)return;logoData=proposedLogoData;actualizarVista();logoProposal.hidden=true;logoStatus.textContent='Logotipo aceptado y aplicado al encabezado. También se incluirá al descargar tu sitio.';document.getElementById('mensaje').textContent='Logotipo de Polaris México aplicado y guardado en este navegador.';});
  const pageDefinitions=[{id:'inicio',title:'Inicio',hint:'Presentación principal y portada de tu empresa.'},{id:'nosotros',title:'Nosotros',hint:'Historia, misión, visión, equipo y valores.'},{id:'servicios',title:'Servicios',hint:'Servicios, productos, especialidades o categorías.'},{id:'contactanos',title:'Contáctanos',hint:'Canales de contacto, ubicación y horarios.'}];
  let activePageId='inicio';
  let siteNavigation=['Inicio','Nosotros','Servicios','Contáctanos'];
