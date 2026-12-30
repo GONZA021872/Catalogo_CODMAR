@@ -709,7 +709,7 @@ body.editor-active.polaris-mode{
  function saveAiConversation(){try{const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiConversation=aiConversation;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}}
  function escapeLogoXml(value){return String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));}
  function buildLogoSvg(company,variant){
-  const name=String(company||'EMPRESA').trim().toUpperCase(),initials=name.split(/\\s+/).filter(Boolean).slice(0,3).map(word=>word[0]).join('').slice(0,3)||'EM';
+  const name=String(company||'EMPRESA').trim().toUpperCase(),initials=name.split(/\s+/).filter(Boolean).slice(0,3).map(word=>word[0]).join('').slice(0,3)||'EM';
   const styles=[{a:'#102d4d',b:'#c7a76b',shape:'circle'},{a:'#174b73',b:'#8fc4d9',shape:'square'},{a:'#263b57',b:'#d5b46b',shape:'shield'},{a:'#183f35',b:'#b7c9a8',shape:'circle'},{a:'#563b66',b:'#d8b6d8',shape:'square'},{a:'#25364a',b:'#c58d62',shape:'shield'}],style=styles[variant%styles.length];
   const mark=style.shape==='circle'?'<circle cx="80" cy="80" r="66" fill="'+style.a+'"/><circle cx="80" cy="80" r="57" fill="none" stroke="'+style.b+'" stroke-width="4"/>':style.shape==='square'?'<rect x="14" y="14" width="132" height="132" rx="24" fill="'+style.a+'"/><rect x="23" y="23" width="114" height="114" rx="18" fill="none" stroke="'+style.b+'" stroke-width="4"/>':'<path d="M80 10 L143 35 V88 Q137 130 80 150 Q23 130 17 88 V35 Z" fill="'+style.a+'"/><path d="M80 20 L133 41 V87 Q128 119 80 139 Q32 119 27 87 V41 Z" fill="none" stroke="'+style.b+'" stroke-width="4"/>';
   return '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">'+mark+'<text x="80" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+(initials.length>2?39:48)+'" font-weight="800" fill="'+style.b+'">'+escapeLogoXml(initials)+'</text></svg>';
@@ -1337,7 +1337,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
   if(recognition){try{recognition.stop();}catch(e){}}
   aiMic.textContent='🎙️ HABLAR';
   aiPrompt.value='';
-  aiConversation=[];
+  aiConversation=[];renderAiConversation();saveAiConversation();
   aiPageDraft=null;
   lastAiPrompt='';
   aiGeneratedImageData='';
