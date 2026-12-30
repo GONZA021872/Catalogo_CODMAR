@@ -1012,7 +1012,6 @@ body.editor-active.polaris-mode{
        supportHistory.push({role:'model',content:followupText});
        addSupportLine('model',followupText);
        supportChatStatus.textContent='Respuesta recibida. Puedes continuar esta misma conversación; el diagnóstico anterior se conserva en el historial.';
-       supportResult=followupResult;
       }catch(followupError){
        supportHistory.pop();
        supportHistory.push({role:'user',content:followup});
