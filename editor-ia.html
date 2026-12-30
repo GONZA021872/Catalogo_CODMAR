@@ -892,7 +892,9 @@ body.editor-active.polaris-mode{
    aiPageDraft=result.page;
    if(Array.isArray(aiPageDraft.navigation)&&aiPageDraft.navigation.length){siteNavigation=aiPageDraft.navigation.slice(0,10);}
    const isCompletePolarisRequest=/\b(inicio)\b/i.test(prompt)&&/\bnosotros\b/i.test(prompt)&&/\bservicios\b/i.test(prompt)&&/cont[aá]ctanos/i.test(prompt);
+   let autoAppliedCompleteSite=false;
    if(isCompletePolarisRequest){
+    autoAppliedCompleteSite=true;
     const companyMatch=prompt.match(/(?:empresa\s+se\s+llama|empresa\s+es)\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s]{2,50})/i);
     const companyName=/polaris/i.test(prompt)?'POLARIS MÉXICO':(companyMatch?companyMatch[1].trim().replace(/[.,;]+$/,''):document.getElementById('nombre').value.trim()||'Mi empresa');
     document.getElementById('nombre').value=companyName;
@@ -916,8 +918,8 @@ body.editor-active.polaris-mode{
    try{const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiPageDraft=aiPageDraft;saved.aiConversation=aiConversation;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}
    if(/encabezado|header|página de inicio|pagina de inicio|crear.*página|crear.*pagina/i.test(prompt))revealHeaderDesign();
    mostrarPropuestaPortada(aiPageDraft,result.image,result.imageError);
-   aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
-   aiAnswer.style.display='block';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent=result.imageError?result.imageError:(result.image?'Propuesta generada y nueva imagen creada. Revisa la imagen debajo de la respuesta y aplícala a la vista previa.':'Propuesta generada. Todavía no se ha aplicado ningún cambio.');
+   aiAnswer.textContent=result.answer+'\n\n'+(autoAppliedCompleteSite?'El sitio inicial con Inicio, Nosotros, Servicios y Contáctanos ya se aplicó a la vista previa. POLARIS MÉXICO quedó centrado. Usa el recuadro superior para crear, cargar o elegir el logotipo.':'La propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.');
+   aiAnswer.style.display='block';aiApply.hidden=autoAppliedCompleteSite;aiSpeak.disabled=false;aiStatus.textContent=autoAppliedCompleteSite?'Sitio inicial creado y aplicado. Revisa las cuatro secciones en la vista previa.':(result.imageError?result.imageError:(result.image?'Propuesta generada y nueva imagen creada. Revisa la imagen debajo de la respuesta y aplícala a la vista previa.':'Propuesta generada. Todavía no se ha aplicado ningún cambio.'));
   }catch(error){
    const detail=error&&error.message?error.message:'Ocurrió un error inesperado al consultar el asistente.';
    aiStatus.textContent='No se pudo completar la consulta: '+detail;
