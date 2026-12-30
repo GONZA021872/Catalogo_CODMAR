@@ -501,31 +501,6 @@ body.editor-active.polaris-mode{
 .header-controls input[type=range]{width:100%;accent-color:#173e63}
 #headerFontSizeValue{font-weight:800;color:#173e63;margin-left:8px}
 @media(max-width:650px){.header-controls{grid-template-columns:1fr}}
-
-/* Encabezado con logotipo fijo a la izquierda y nombre centrado */
-.polaris-top{display:grid!important;grid-template-columns:112px minmax(0,1fr) 112px!important;align-items:center!important;justify-content:stretch!important;gap:12px!important;min-height:126px}
-.polaris-logo-frame{grid-column:1;grid-row:1;width:100px;height:100px;border:2px dashed #a9b9ca;border-radius:12px;background:#f7f9fc;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.polaris-logo-frame img{width:100%!important;height:100%!important;max-width:100px!important;max-height:100px!important;object-fit:contain;display:none}
-.polaris-logo-frame span{font-size:10px;font-weight:850;letter-spacing:.12em;color:#7b8da1;text-align:center}
-.polaris-top strong{grid-column:2;grid-row:1;justify-self:stretch;width:100%;text-align:center!important;margin:0;font-weight:900;overflow-wrap:anywhere}
-#polarisAiConversationLog{display:grid;gap:12px;margin-top:14px}
-.ai-chat-message{padding:13px 15px;border:1px solid #ffffff30;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65}
-.ai-chat-message.user{background:#ffffff18;border-color:#a9bfd3;margin-left:7%}
-.ai-chat-message.assistant{background:#102b48;border-color:#d8bd82;margin-right:7%}
-.ai-chat-label{display:block;font-size:10px;font-weight:900;letter-spacing:.12em;color:#e5c994;margin-bottom:6px}
-.logo-builder-card{padding:18px;border:1px solid #d8bd82;border-radius:14px;background:#102b48}
-.logo-builder-card .section-heading{margin-bottom:10px}
-.logo-builder-card .section-heading h3{color:#fff}
-.logo-builder-card .section-heading p,.logo-builder-card .field-help{color:#d4dfeb}
-.logo-builder-actions{display:flex;gap:9px;flex-wrap:wrap}
-.logo-builder-actions button{flex:1;min-width:145px}
-#logoStatus{color:#dce8f3;font-size:12px;line-height:1.5;margin:10px 0 0}
-.logo-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
-.logo-gallery-option{background:#fff;border:2px solid #dce5ee;border-radius:12px;padding:12px;cursor:pointer;text-align:center;color:#17365d}
-.logo-gallery-option img{width:100%;height:95px;object-fit:contain;display:block;margin:0 auto 8px}
-.logo-gallery-option strong{font-size:11px}
-@media(max-width:520px){.polaris-top{grid-template-columns:76px minmax(0,1fr) 8px!important;min-height:96px;padding:10px 4%!important}.polaris-logo-frame{width:68px;height:68px}.polaris-logo-frame img{max-width:68px!important;max-height:68px!important}.polaris-top strong{font-size:17px!important}.ai-chat-message.user{margin-left:2%}.ai-chat-message.assistant{margin-right:2%}.logo-builder-actions button{width:100%}}
-
 </style>
 </head>
 <body class="editor-active ai-mode" style="min-height:100vh;background-color:#061426;background-image:linear-gradient(120deg,rgba(4,18,34,.48),rgba(7,30,52,.28)),url('https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85');background-size:cover;background-position:center;background-repeat:no-repeat">
@@ -563,7 +538,6 @@ body.editor-active.polaris-mode{
      <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:#e5c994;margin-bottom:10px">RESPUESTA DEL ASISTENTE CODMAR</div>
      <p id="polarisAiStatus" role="status" aria-live="polite" style="display:block;min-height:20px;font-size:14px;font-weight:600;color:#ffffff;line-height:1.55;margin:0 0 12px;padding:8px 10px;border-left:3px solid #d8bd82;background:#ffffff12;border-radius:5px">Escribe tu solicitud y pulsa CONSULTAR AL ASISTENTE. Aquí aparecerán la respuesta y la imagen generada.</p>
      <div id="polarisAiAnswer" style="display:none;white-space:pre-wrap;margin-top:12px;padding:13px;border-radius:9px;background:#fff;color:#23364b;font-size:13px;line-height:1.65"></div>
-     <div id="polarisAiConversationLog" aria-live="polite" aria-label="Conversación con el asistente CODMAR"></div>
      <div id="polarisAiCoverProposal" class="ai-cover-proposal" hidden aria-live="polite"></div>
     </div>
     <div class="actions" style="margin-top:10px"><button class="primary" id="polarisAiApply" type="button" hidden>APLICAR CONTENIDO A LA PÁGINA</button></div>
@@ -604,13 +578,10 @@ body.editor-active.polaris-mode{
       <div class="section-heading"><span class="section-number">02</span><div><h3>Imagen de portada</h3><p>Elige una imagen de galería o carga una propia.</p></div></div>
       <div class="cover-picker"><button class="cover-choice" id="abrirGaleria" type="button">ELIGE UNA PORTADA</button><button class="cover-upload" id="cargarImagen" type="button">CARGAR IMAGEN</button><input id="portada" type="file" accept="image/*" hidden></div><img id="portadaSeleccionada" class="cover-selected" alt="Vista previa de la portada elegida">
      </section>
-     <section class="editor-section logo-section logo-builder-card">
-      <div class="section-heading"><span class="section-number">03</span><div><h3>Logotipo · esquina superior izquierda</h3><p>Elige cómo incorporar el logotipo de tu empresa.</p></div></div>
-      <div class="logo-builder-actions"><button class="primary" id="crearLogoIA" type="button">CREAR CON IA</button><button class="secondary" id="subirLogoArchivo" type="button">SUBIR DESDE ARCHIVOS</button><button class="secondary" id="abrirGaleriaLogos" type="button">ABRIR GALERÍA</button></div>
-      <input id="logotipo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
-      <div class="field-help">Puedes cargar PNG, JPG, WEBP o SVG. En la galería puedes elegir y descargar un diseño SVG.</div>
-      <div id="logoStatus" role="status" aria-live="polite">El recuadro del logotipo se muestra arriba a la izquierda; el nombre de la empresa permanece centrado.</div>
-      <button class="secondary" id="descargarLogo" type="button" style="margin-top:12px" hidden>DESCARGAR LOGOTIPO</button>
+     <section class="editor-section logo-section">
+      <div class="section-heading"><span class="section-number">03</span><div><h3>Logotipo de la empresa</h3><p>Identifica tu página con tu imagen corporativa.</p></div></div>
+      <input id="logotipo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <div class="field-help">Puedes agregarlo ahora o incorporarlo después. Formatos: PNG, JPG, WEBP o SVG.</div>
      </section>
     </div>
    </div>
@@ -618,7 +589,7 @@ body.editor-active.polaris-mode{
    <p id="mensaje" aria-live="polite"></p>
 
   <section id="vistaPolaris" aria-label="Vista previa del sitio web">
-   <div class="polaris-top"><div class="polaris-logo-frame" id="vistaLogoFrame"><img id="vistaLogo" alt="Logotipo de la empresa"><span id="vistaLogoPlaceholder">LOGOTIPO</span></div><strong id="vistaNombre">NOMBRE DE TU EMPRESA</strong><span aria-hidden="true"></span></div>
+   <div class="polaris-top"><img id="vistaLogo" alt="Logotipo de la empresa"><strong id="vistaNombre">NOMBRE DE TU EMPRESA</strong></div>
    <nav class="polaris-nav" aria-label="Menú principal del sitio web">
     <a href="#inicio">INICIO</a><a href="#nosotros">NOSOTROS</a><a href="#servicios">SERVICIOS</a><a href="#contactanos">CONTÁCTANOS</a>
    </nav>
@@ -631,7 +602,6 @@ body.editor-active.polaris-mode{
  </div>
 </main>
 <div class="gallery-backdrop" id="galeriaPortadas" role="dialog" aria-modal="true" aria-labelledby="tituloGaleria"><div class="gallery-dialog"><div class="gallery-top"><h2 id="tituloGaleria">Galería de portadas</h2><button class="gallery-close" id="cerrarGaleria" type="button">CERRAR ✕</button></div><p class="gallery-sub">Portadas ejecutivas y corporativas. Cada opción utiliza una fotografía diferente; las imágenes que no carguen se retirarán de la galería.</p><div class="cover-grid" id="rejillaPortadas"></div></div></div>
-<div class="gallery-backdrop" id="galeriaLogos" role="dialog" aria-modal="true" aria-labelledby="tituloGaleriaLogos"><div class="gallery-dialog"><div class="gallery-top"><h2 id="tituloGaleriaLogos">Galería de logotipos</h2><button class="gallery-close" id="cerrarGaleriaLogos" type="button">CERRAR ✕</button></div><p class="gallery-sub">Selecciona un diseño, aplícalo al recuadro superior izquierdo y descárgalo en formato SVG.</p><div class="logo-gallery-grid" id="rejillaLogos"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async function(){
@@ -683,7 +653,6 @@ body.editor-active.polaris-mode{
   const aiStatus=document.getElementById('polarisAiStatus');
 
  const aiAnswer=document.getElementById('polarisAiAnswer');
- const aiConversationLog=document.getElementById('polarisAiConversationLog');
  const aiCoverProposal=document.getElementById('polarisAiCoverProposal');
  const aiApply=document.getElementById('polarisAiApply');
  let aiPageDraft=null;
@@ -701,20 +670,6 @@ body.editor-active.polaris-mode{
  let voices=[];
  let speechRun=0;
  let speechTimer=null;
- function renderAiConversation(){
-  if(!aiConversationLog)return;aiConversationLog.replaceChildren();
-  aiConversation.forEach(item=>{const article=document.createElement('article');article.className='ai-chat-message '+(item.role==='user'?'user':'assistant');const label=document.createElement('span');label.className='ai-chat-label';label.textContent=item.role==='user'?'TÚ':'ASISTENTE CODMAR';const body=document.createElement('div');body.textContent=String(item.text||'');article.append(label,body);aiConversationLog.appendChild(article);});
-  aiConversationLog.scrollTop=aiConversationLog.scrollHeight;
- }
- function saveAiConversation(){try{const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiConversation=aiConversation;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}}
- function escapeLogoXml(value){return String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));}
- function buildLogoSvg(company,variant){
-  const name=String(company||'EMPRESA').trim().toUpperCase(),initials=name.split(/\s+/).filter(Boolean).slice(0,3).map(word=>word[0]).join('').slice(0,3)||'EM';
-  const styles=[{a:'#102d4d',b:'#c7a76b',shape:'circle'},{a:'#174b73',b:'#8fc4d9',shape:'square'},{a:'#263b57',b:'#d5b46b',shape:'shield'},{a:'#183f35',b:'#b7c9a8',shape:'circle'},{a:'#563b66',b:'#d8b6d8',shape:'square'},{a:'#25364a',b:'#c58d62',shape:'shield'}],style=styles[variant%styles.length];
-  const mark=style.shape==='circle'?'<circle cx="80" cy="80" r="66" fill="'+style.a+'"/><circle cx="80" cy="80" r="57" fill="none" stroke="'+style.b+'" stroke-width="4"/>':style.shape==='square'?'<rect x="14" y="14" width="132" height="132" rx="24" fill="'+style.a+'"/><rect x="23" y="23" width="114" height="114" rx="18" fill="none" stroke="'+style.b+'" stroke-width="4"/>':'<path d="M80 10 L143 35 V88 Q137 130 80 150 Q23 130 17 88 V35 Z" fill="'+style.a+'"/><path d="M80 20 L133 41 V87 Q128 119 80 139 Q32 119 27 87 V41 Z" fill="none" stroke="'+style.b+'" stroke-width="4"/>';
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">'+mark+'<text x="80" y="94" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+(initials.length>2?39:48)+'" font-weight="800" fill="'+style.b+'">'+escapeLogoXml(initials)+'</text></svg>';
- }
- function applyLogoSvg(svg,message){logoData='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);const logo=document.getElementById('vistaLogo');logo.src=logoData;logo.style.display='block';document.getElementById('vistaLogoPlaceholder').hidden=true;document.getElementById('descargarLogo').hidden=false;document.getElementById('logoStatus').textContent=message;actualizarVista();}
  function loadPolarisVoices(){
   if(!('speechSynthesis' in window))return;
   voices=window.speechSynthesis.getVoices();
@@ -841,7 +796,6 @@ body.editor-active.polaris-mode{
   const prompt=aiPrompt.value.trim();
   if(!prompt){aiStatus.textContent='Escribe primero qué necesitas para tu página.';aiAnswer.textContent='Cuando escribas tu solicitud y vuelvas a consultar, la respuesta y la imagen aparecerán en este recuadro.';aiAnswer.style.display='block';aiPrompt.focus();return;}
   lastAiPrompt=prompt;
-  aiConversation.push({role:'user',text:prompt});aiConversation=aiConversation.slice(-20);saveAiConversation();renderAiConversation();
   aiResultBox.style.display='block';aiSend.disabled=true;aiSend.textContent='CONSULTANDO…';aiStatus.textContent='Conectando con el asistente CODMAR…';aiAnswer.style.display='none';aiCoverProposal.hidden=true;
   try{
    if(!polarisSupabase){throw new Error('El editor está disponible, pero no se pudo conectar con el servicio del asistente. Recarga la página e inténtalo nuevamente.');}
@@ -853,10 +807,7 @@ body.editor-active.polaris-mode{
     session=refreshed.data.session;
    }
    if(!session?.access_token) throw new Error('No se encontró una sesión activa de CODMAR. Cierra sesión, vuelve a entrar y prueba nuevamente.');
-   const nombreEmpresaSolicitado=prompt.match(/(?:mi empresa se llama|empresa se llama|nombre de mi empresa es)\s+(.+?)(?=\s+(?:lo tienes|y en|debe|tienes que|pon(?:er)?|quiero|en el|arriba)|[,.;\n]|$)/i);
-   if(nombreEmpresaSolicitado&&nombreEmpresaSolicitado[1]&&!document.getElementById('nombre').value.trim())document.getElementById('nombre').value=nombreEmpresaSolicitado[1].trim().replace(/[“”"]/g,'');
-   if(/centrad[oa]|centro/i.test(prompt)){headerDesign.alignment='center';headerAlignment.value='center';revealHeaderDesign();}
-   actualizarVista();captureActivePage();
+   captureActivePage();
    const limitarTexto=(valor,max=350)=>String(valor??'').slice(0,max);
    const compactarContenido=contenido=>{
     if(!contenido||typeof contenido!=='object')return null;
@@ -893,9 +844,9 @@ body.editor-active.polaris-mode{
     navegacionGlobal:(siteNavigation||[]).slice(0,10).map(x=>limitarTexto(x,50)),
     contenidoActual:compactarContenido(aiPageDraft||contenidoIA||paginaActual.draft),
     camposPersonalizados:Object.fromEntries(Object.entries(paginaActual.customValues||{}).slice(0,8).map(([k,val])=>[limitarTexto(k,60),limitarTexto(val,150)])),
-    instruccionesAnteriores:aiConversation.slice(-6).map(item=>({role:item.role,text:limitarTexto(item.text,420)}))
+    instruccionesAnteriores:aiConversation.slice(-2).map(item=>({role:item.role,text:limitarTexto(item.text,250)}))
    };
-   const instruccionesBase='Eres la guía diseñadora conversacional de sitios web multipágina de CODMAR. Modifica exclusivamente la página activa '+activePageId+'. El encabezado, logotipo, colores y menú son globales. Respeta el diseño seleccionado: '+tipo+'. Interpreta cada instrucción como un cambio progresivo: conserva lo aprobado que no se contradiga y modifica solo lo solicitado. No reinicies el sitio. No inventes domicilios, clientes, certificaciones, cifras ni resultados. Adapta el contenido al giro empresarial. Devuelve activity, description, about, services, benefits, ctaTitle, ctaText, navigation, sections y formFields cuando correspondan. REGLAS OBLIGATORIAS: conserva el nombre exacto de la empresa; el nombre se muestra centrado en la parte superior y el espacio del logotipo permanece en la esquina superior izquierda. La interfaz CODMAR renderiza esos elementos, no afirmes que están listos si no aparecen en la vista previa. Si el usuario pregunta por qué faltó un elemento, responde directamente, reconoce la omisión y explica qué se corregirá; después atiende la instrucción pendiente. Mantén el hilo y responde las preguntas del usuario, no solo describas una propuesta. Si solicita cambios de encabezado, menú o categorías, represéntalos en los datos estructurados. Recomienda una portada CODMAR con coverId del 1 al 20 y coverReason. No inventes URLs ni uses imágenes externas.';
+   const instruccionesBase='Eres la guía constructora de sitios web multipágina de CODMAR. Modifica exclusivamente la página activa '+activePageId+'. El encabezado, logotipo, colores y menú son globales. Respeta el diseño seleccionado: '+tipo+'. Interpreta cada instrucción como un cambio progresivo: conserva lo aprobado que no se contradiga y modifica solo lo solicitado. No reinicies el sitio. No inventes domicilios, clientes, certificaciones, cifras ni resultados. Adapta el contenido al giro empresarial. Devuelve activity, description, about, services, benefits, ctaTitle, ctaText, navigation, sections y formFields cuando correspondan. Si el usuario solicita cambios de encabezado, menú o categorías, represéntalos en los datos estructurados. Recomienda una portada CODMAR con coverId del 1 al 20 y coverReason. No inventes URLs ni uses imágenes externas.';
    let promptCompleto=instruccionesBase+'\nCONTEXTO ACTUAL DE LA PÁGINA (resumido, sin imágenes ni datos de otras páginas): '+JSON.stringify(contexto)+'\nINSTRUCCIÓN NUEVA DEL CLIENTE: '+prompt;
    if(promptCompleto.length>7800){
     contexto.instruccionesAnteriores=[];
@@ -920,17 +871,18 @@ body.editor-active.polaris-mode{
    document.getElementById('vistaPolaris').style.display='';
    aiPageDraft=result.page;
    if(Array.isArray(aiPageDraft.navigation)&&aiPageDraft.navigation.length){siteNavigation=aiPageDraft.navigation.slice(0,10);}
-   aiConversation.push({role:'assistant',text:String(result.answer)});aiConversation=aiConversation.slice(-20);saveAiConversation();renderAiConversation();
-   try{const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiPageDraft=aiPageDraft;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}
+   aiConversation.push({role:'user',text:prompt},{role:'assistant',text:String(result.answer)});
+   aiConversation=aiConversation.slice(-12);
+   try{const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiPageDraft=aiPageDraft;saved.aiConversation=aiConversation;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}
    if(/encabezado|header|página de inicio|pagina de inicio|crear.*página|crear.*pagina/i.test(prompt))revealHeaderDesign();
    mostrarPropuestaPortada(aiPageDraft,result.image,result.imageError);
    aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
-   aiAnswer.style.display='none';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent=result.imageError?result.imageError:(result.image?'Propuesta generada y nueva imagen creada. Revisa la imagen debajo de la respuesta y aplícala a la vista previa.':'Propuesta generada. Todavía no se ha aplicado ningún cambio.');
+   aiAnswer.style.display='block';aiApply.hidden=false;aiSpeak.disabled=false;aiStatus.textContent=result.imageError?result.imageError:(result.image?'Propuesta generada y nueva imagen creada. Revisa la imagen debajo de la respuesta y aplícala a la vista previa.':'Propuesta generada. Todavía no se ha aplicado ningún cambio.');
   }catch(error){
    const detail=error&&error.message?error.message:'Ocurrió un error inesperado al consultar el asistente.';
    aiStatus.textContent='No se pudo completar la consulta: '+detail;
-   const errorReply='El asistente diseñador no pudo completar esta solicitud: '+detail+'. Puedes volver a intentarlo; la instrucción quedó guardada en la conversación.';
-   aiConversation.push({role:'assistant',text:errorReply});aiConversation=aiConversation.slice(-20);saveAiConversation();renderAiConversation();aiAnswer.textContent=errorReply;aiAnswer.style.display='none';
+   aiAnswer.textContent='El asistente diseñador no pudo responder. Puedes enviar este caso directamente a la Guía de Soporte Técnico para que lo diagnostique. Tus datos y los demás controles del editor no se han modificado.';
+   aiAnswer.style.display='block';
    const previous=document.getElementById('codmarSupportHandoff');
    if(previous)previous.remove();
    const supportButton=document.createElement('button');
@@ -1261,9 +1213,12 @@ function applyHeaderDesign(){
  const name=document.getElementById('vistaNombre');
  if(!head||!name)return;
  const align=headerDesign.alignment;
- head.style.display='grid';head.style.gridTemplateColumns='112px minmax(0,1fr) 112px';head.style.justifyContent='stretch';head.style.textAlign='center';
- name.style.gridColumn='2';name.style.gridRow='1';name.style.justifySelf='stretch';name.style.width='100%';
- name.style.fontFamily=headerDesign.font;name.style.fontSize=headerDesign.fontSize+'px';name.style.textAlign=align;
+ head.style.justifyContent=align==='left'?'flex-start':align==='right'?'flex-end':'center';
+ head.style.textAlign=align;
+ head.style.flexDirection=align==='right'?'row-reverse':'row';
+ name.style.fontFamily=headerDesign.font;
+ name.style.fontSize=headerDesign.fontSize+'px';
+ name.style.textAlign=align;
  headerFontSizeValue.textContent=headerDesign.fontSize+' px';
  try{
   const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');
@@ -1309,8 +1264,8 @@ function actualizarVista(){
  document.getElementById('descargarImagen').hidden=!imagen;
  const hero=document.getElementById(activePageId)||document.getElementById('inicio');
  if(hero){hero.style.backgroundImage=imagen?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagen+'")':'linear-gradient(110deg,#0b2947,#1769b4)';hero.style.backgroundSize='cover';hero.style.backgroundPosition='center';hero.style.backgroundRepeat='no-repeat';}
- const logo=document.getElementById('vistaLogo'),logoPlaceholder=document.getElementById('vistaLogoPlaceholder');
- if(logoData){logo.src=logoData;logo.style.display='block';logoPlaceholder.hidden=true;document.getElementById('descargarLogo').hidden=false;}else{logo.removeAttribute('src');logo.style.display='none';logoPlaceholder.hidden=false;document.getElementById('descargarLogo').hidden=true;}
+ const logo=document.getElementById('vistaLogo');
+ if(logoData){logo.src=logoData;logo.style.display='block';}else{logo.removeAttribute('src');logo.style.display='none';}
  renderGeneratedPreview(contenidoIA);
  renderNavigation(contenidoIA);
  applyHeaderDesign();saveSitePages();
@@ -1320,16 +1275,13 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
 
 
  document.getElementById('logotipo').addEventListener('change',event=>{
-  const file=event.target.files&&event.target.files[0];if(!file)return;
-  if(!file.type.startsWith('image/')){event.target.value='';document.getElementById('logoStatus').textContent='Selecciona un archivo de imagen válido.';return;}
-  const reader=new FileReader();reader.onload=()=>{logoData=String(reader.result||'');actualizarVista();document.getElementById('logoStatus').textContent='Logotipo cargado desde tus archivos.';document.getElementById('descargarLogo').hidden=false;};reader.readAsDataURL(file);
+  const file=event.target.files&&event.target.files[0];
+  if(!file){logoData='';return;}
+  if(!file.type.startsWith('image/')){event.target.value='';document.getElementById('mensaje').textContent='Selecciona un archivo de imagen válido.';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{logoData=String(reader.result||'');actualizarVista();};
+  reader.readAsDataURL(file);
  });
- document.getElementById('subirLogoArchivo').addEventListener('click',()=>document.getElementById('logotipo').click());
- const logoGallery=document.getElementById('galeriaLogos'),logoGrid=document.getElementById('rejillaLogos');
- function openLogoGallery(){logoGrid.replaceChildren();for(let i=0;i<6;i++){const svg=buildLogoSvg(document.getElementById('nombre').value||'POLARIS MEXICO',i);const card=document.createElement('button');card.type='button';card.className='logo-gallery-option';const img=document.createElement('img');img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);img.alt='Diseño de logotipo '+(i+1);const title=document.createElement('strong');title.textContent='DISEÑO '+(i+1);card.append(img,title);card.addEventListener('click',()=>{applyLogoSvg(svg,'Logotipo seleccionado de la galería. Puedes descargarlo en SVG.');logoGallery.classList.remove('open');});logoGrid.appendChild(card);}logoGallery.classList.add('open');}
- document.getElementById('abrirGaleriaLogos').addEventListener('click',openLogoGallery);document.getElementById('cerrarGaleriaLogos').addEventListener('click',()=>logoGallery.classList.remove('open'));logoGallery.addEventListener('click',event=>{if(event.target===logoGallery)logoGallery.classList.remove('open');});
- document.getElementById('crearLogoIA').addEventListener('click',()=>{const company=document.getElementById('nombre').value.trim();if(!company){document.getElementById('nombre').focus();document.getElementById('logoStatus').textContent='Escribe primero el nombre de tu empresa para crear el logotipo.';return;}applyLogoSvg(buildLogoSvg(company,0),'Se creó un primer borrador visual con las iniciales de la empresa. La IA propondrá el concepto y los colores en la conversación.');aiPrompt.value='Propón la identidad visual del logotipo de '+company+'. Explica el concepto, los colores corporativos y el símbolo recomendado. Conserva el nombre exacto de la empresa y el encabezado centrado.';aiSend.click();});
- document.getElementById('descargarLogo').addEventListener('click',()=>{if(!logoData)return;const a=document.createElement('a');a.href=logoData;a.download='logotipo-'+(document.getElementById('nombre').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-')||'empresa')+(logoData.startsWith('data:image/svg+xml')?'.svg':'.png');document.body.appendChild(a);a.click();a.remove();});
  document.getElementById('limpiar').addEventListener('click',()=>{
   speechRun++;
   if(speechTimer){window.clearTimeout(speechTimer);speechTimer=null;}
@@ -1337,7 +1289,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
   if(recognition){try{recognition.stop();}catch(e){}}
   aiMic.textContent='🎙️ HABLAR';
   aiPrompt.value='';
-  aiConversation=[];renderAiConversation();saveAiConversation();
+  aiConversation=[];
   aiPageDraft=null;
   lastAiPrompt='';
   aiGeneratedImageData='';
@@ -1405,7 +1357,7 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
     if(id==='nosotros')body='<main class="content" style="background-image:'+bg+';background-size:cover;background-position:center;color:#fff"><h1 style="color:#fff">Nosotros</h1><p>'+esc(draft.about||p.about||p.description||'')+'</p>'+customSections(p)+'</main>';
     if(id==='servicios')body='<main class="content" style="background-image:'+bg+';background-size:cover;background-position:center;color:#fff"><h1 style="color:#fff">Servicios</h1>'+serviceHtml(p)+customSections(p)+'</main>';
     if(id==='contactanos')body='<main class="content" style="background-image:'+bg+';background-size:cover;background-position:center;color:#fff"><h1 style="color:#fff">Contáctanos</h1>'+customSections(p)+'<p>Correo: '+esc(v('correo')||'')+'</p><p>Teléfono o WhatsApp: '+esc(v('telefono')||'')+'</p></main>';
-    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(v('nombre')+' | '+pageTitles[id])+'</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#24364a;background:#f5f7fa}.brand{position:relative;min-height:110px;padding:12px 6%;background:#fff;display:grid;grid-template-columns:90px minmax(0,1fr) 90px;align-items:center;gap:12px;font-size:24px;font-weight:800;color:#102d4d}.brand img,.brand .logo-placeholder{grid-column:1;grid-row:1;width:82px;height:82px;object-fit:contain;display:grid;place-items:center;border:1px dashed #a9b9ca;border-radius:10px}.brand span{grid-column:2;grid-row:1;text-align:center;justify-self:stretch}.nav{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;padding:16px;background:#fff;border-top:1px solid #e8edf2}.nav a{font-size:12px;font-weight:800;color:#173e63;text-decoration:none}.hero{min-height:75vh;padding:8%;display:flex;flex-direction:column;justify-content:center;background-size:cover;background-position:center;color:#fff}.hero h1{font-size:clamp(36px,6vw,64px)}.hero p,.content p{font-size:16px;line-height:1.8;max-width:900px}.content{padding:7% 8%;min-height:65vh;background:#fff}.content h1{color:#102d4d}.section{margin:28px 0;padding:20px;border:1px solid #dce5ee;border-radius:12px;background:#f8fafc}.section h2{color:#102d4d}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.item{padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:9px}@media(max-width:560px){.brand{font-size:18px}.nav{gap:12px}}</style></head><body><header class="brand">'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'<span class="logo-placeholder">LOGOTIPO</span>')+'<span>'+esc(v('nombre'))+'</span><i aria-hidden="true"></i></header><nav class="nav">'+pageNav+'</nav>'+body+'</body></html>';
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(v('nombre')+' | '+pageTitles[id])+'</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#24364a;background:#f5f7fa}.brand{padding:18px 6%;background:#fff;display:flex;align-items:center;gap:16px;font-size:24px;font-weight:800}.brand img{width:72px;height:72px;object-fit:contain}.nav{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;padding:16px;background:#fff;border-top:1px solid #e8edf2}.nav a{font-size:12px;font-weight:800;color:#173e63;text-decoration:none}.hero{min-height:75vh;padding:8%;display:flex;flex-direction:column;justify-content:center;background-size:cover;background-position:center;color:#fff}.hero h1{font-size:clamp(36px,6vw,64px)}.hero p,.content p{font-size:16px;line-height:1.8;max-width:900px}.content{padding:7% 8%;min-height:65vh;background:#fff}.content h1{color:#102d4d}.section{margin:28px 0;padding:20px;border:1px solid #dce5ee;border-radius:12px;background:#f8fafc}.section h2{color:#102d4d}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.item{padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:9px}@media(max-width:560px){.brand{font-size:18px}.nav{gap:12px}}</style></head><body><header class="brand">'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'')+'<span>'+esc(v('nombre'))+'</span></header><nav class="nav">'+pageNav+'</nav>'+body+'</body></html>';
    };
    const customSections=p=>Array.isArray(p.sections)?p.sections.map((s,i)=>'<section class="section"><h2>'+esc(s.title||('Sección '+(i+1)))+'</h2><p>'+esc(s.body||'')+'</p>'+(Array.isArray(s.items)&&s.items.length?'<div class="items">'+s.items.map(x=>'<div class="item">'+esc(x)+'</div>').join('')+'</div>':'')+'</section>').join(''):'';
    const serviceHtml=p=>{const d=p.draft||{};const items=[...(d.services||p.services||[]),...(d.benefits||p.benefits||[])];return items.length?'<div class="items">'+items.map(x=>'<div class="item">'+esc(x)+'</div>').join('')+'</div>':'';};
@@ -1427,9 +1379,8 @@ fields.forEach(id=>document.getElementById(id).addEventListener('input',actualiz
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}
 body{color:#fff;background:#071a33}
-.brand{position:relative;min-height:126px;padding:12px 6%;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;align-items:center;gap:12px;background:#fff;color:#102d4d;font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:.04em}
-.brand img,.brand .logo-placeholder{grid-column:1;grid-row:1;width:100px;height:100px;object-fit:contain;display:grid;place-items:center;border:1px dashed #a9b9ca;border-radius:12px}
-.brand span{grid-column:2;grid-row:1;text-align:center;justify-self:stretch}
+.brand{min-height:126px;padding:12px 6%;display:flex;align-items:center;gap:18px;background:#fff;color:#102d4d;font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:.04em}
+.brand img{width:100px;height:100px;object-fit:contain}
 .site-nav{position:sticky;top:0;z-index:10;display:flex;justify-content:center;align-items:center;gap:clamp(14px,3vw,34px);flex-wrap:wrap;padding:15px 6%;background:#fff;border-bottom:1px solid #e7edf3}
 .site-nav a{color:#173e63;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.08em}
 .content-section{padding:clamp(28px,5vw,54px) 8%;background:#fff;color:#26384d;scroll-margin-top:60px}
@@ -1457,7 +1408,7 @@ body{color:#fff;background:#071a33}
 </style>
 </head>
 <body>
-<header class="brand" style="font-family:${headerDesign.font};font-size:${headerDesign.fontSize}px">${logoData?'<img src="'+logoData+'" alt="Logotipo">':'<span class="logo-placeholder">LOGOTIPO</span>'}<span>${esc(nombre)}</span><i aria-hidden="true"></i></header>
+<header class="brand" style="justify-content:${headerDesign.alignment==='left'?'flex-start':headerDesign.alignment==='right'?'flex-end':'center'};text-align:${headerDesign.alignment};font-family:${headerDesign.font};font-size:${headerDesign.fontSize}px;flex-direction:${headerDesign.alignment==='right'?'row-reverse':'row'}">${logoData?'<img src="'+logoData+'" alt="Logotipo">':''}<span>${esc(nombre)}</span></header>
 <nav class="site-nav" aria-label="Menú principal">${renderNavigationHtml(contenidoIA)}</nav>
 <main class="hero" id="inicio">
 <small>${esc(tipo.toUpperCase())}</small>
@@ -1500,7 +1451,7 @@ try{
   if(saved.sitePages&&typeof saved.sitePages==='object')Object.keys(sitePages).forEach(id=>{if(saved.sitePages[id])sitePages[id]=Object.assign(sitePages[id],saved.sitePages[id]);});
   if(Array.isArray(saved.siteNavigation)&&saved.siteNavigation.length)siteNavigation=saved.siteNavigation.slice(0,10);else if(saved.contenidoIA&&Array.isArray(saved.contenidoIA.navigation)&&saved.contenidoIA.navigation.length)siteNavigation=saved.contenidoIA.navigation.slice(0,10);
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
-  portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;aiPageDraft=saved.aiPageDraft||null;aiConversation=Array.isArray(saved.aiConversation)?saved.aiConversation:[];renderAiConversation();
+  portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;aiPageDraft=saved.aiPageDraft||null;aiConversation=Array.isArray(saved.aiConversation)?saved.aiConversation:[];
   if(saved.activePageId&&sitePages[saved.activePageId]){activePageId=saved.activePageId;pageSelector.value=activePageId;}
   if(sitePages.inicio&&!sitePages.inicio.draft&&(saved.contenidoIA||saved.aiPageDraft)){sitePages.inicio.draft=saved.aiPageDraft||saved.contenidoIA;sitePages.inicio.activity=saved.actividad||'';sitePages.inicio.description=saved.descripcion||'';sitePages.inicio.imageData=portadaData;sitePages.inicio.imageUrl=portadaUrl;}
   if(saved.headerDesign){Object.assign(headerDesign,saved.headerDesign);headerAlignment.value=headerDesign.alignment;headerFont.value=headerDesign.font;headerFontSize.value=String(headerDesign.fontSize);headerDesignCard.hidden=false;}
