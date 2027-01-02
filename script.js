@@ -589,6 +589,7 @@ if (campoPassword && botonMostrarPassword) {
 
                 if (data.session) {
                     // Si el acceso se inició desde un editor protegido, regresar a esa ruta.
+                    try { sessionStorage.setItem("codmar_reiniciar_editor", "1"); } catch (error) {}
                     const destinoEditor = new URLSearchParams(window.location.search).get("return");
                     if (destinoEditor && /^(editor-ia\.html|editor-sitio\.html)(\?|#|$)/.test(destinoEditor)) {
                         window.location.replace(CODMAR_URL + destinoEditor);
