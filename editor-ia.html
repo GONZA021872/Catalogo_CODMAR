@@ -914,7 +914,20 @@ body.editor-active.polaris-mode{
    if(Array.isArray(aiPageDraft.navigation)&&aiPageDraft.navigation.length){siteNavigation=aiPageDraft.navigation.slice(0,10);}
    aiConversation.push({role:'user',text:prompt},{role:'assistant',text:String(result.answer)});
    aiConversation=aiConversation.slice(-12);
-   try{const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiPageDraft=aiPageDraft;saved.aiConversation=aiConversation;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}
+   try{
+ if(sessionStorage.getItem('codmar_reiniciar_editor')==='1'){
+  const keys=[];
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(key&&((key.startsWith('codmar_pagina_')&&key.endsWith('_v2'))||key==='polaris_mexico_pagina_v1'))keys.push(key);
+  }
+  keys.forEach(key=>localStorage.removeItem(key));
+  sessionStorage.removeItem('codmar_reiniciar_editor');
+ }
+}catch(cleanupError){console.warn('No se pudieron limpiar los borradores al entrar:',cleanupError);}
+
+try{
+ const saved=JSON.parse(localStorage.getItem(clavePolaris)||'{}');saved.aiPageDraft=aiPageDraft;saved.aiConversation=aiConversation;localStorage.setItem(clavePolaris,JSON.stringify(saved));}catch(e){}
    if(/encabezado|header|página de inicio|pagina de inicio|crear.*página|crear.*pagina/i.test(prompt))revealHeaderDesign();
    mostrarPropuestaPortada(aiPageDraft,result.image,result.imageError);
    aiAnswer.textContent=result.answer+'\n\nLa propuesta incluye contenido empresarial y una portada recomendada. Acepta la portada o abre la galería para elegir otra. El contenido se aplica por separado cuando pulses “Aplicar contenido a la página”.';
