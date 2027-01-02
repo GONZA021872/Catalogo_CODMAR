@@ -677,6 +677,14 @@ body.editor-active.polaris-mode{
     logoutButton.textContent='CERRAR SESIÓN';
     return;
    }
+   try{
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){
+     const key=localStorage.key(i);
+     if(key&&((key.startsWith('codmar_pagina_')&&key.endsWith('_v2'))||key==='polaris_mexico_pagina_v1'))keys.push(key);
+    }
+    keys.forEach(key=>localStorage.removeItem(key));
+   }catch(cleanupError){console.warn('No se pudieron limpiar los borradores del constructor:',cleanupError);}
    location.replace('index.html?login=1');
   });
  }
@@ -1553,7 +1561,7 @@ try{
   actualizarVista();
  }
 }catch(e){console.warn('No se pudo recuperar la configuración del sitio web.',e);}
-if(!document.getElementById('nombre').value.trim())document.getElementById('nombre').value='POLARIS MÉXICO';
+
 if(pageSelector)renderActivePage();
 })();
 </script>
