@@ -58,10 +58,12 @@ button{border:0;border-radius:8px;padding:12px 16px;font-weight:750;cursor:point
 .polaris-top img{width:100px;height:100px;max-width:100px;max-height:100px;object-fit:contain;display:none;flex:0 0 100px}
 .polaris-top strong{position:absolute;inset:50% 0 auto;width:100%;transform:translateY(-50%);padding:0 270px;font-size:19px;letter-spacing:.04em;color:#102d4d;text-align:center;pointer-events:none}
 .polaris-logo-slot{position:relative;z-index:1;width:238px;flex:0 0 238px;display:grid;gap:8px;padding:10px;border:1px solid #d7e1eb;border-radius:12px;background:#fff;box-shadow:0 5px 18px #102d4d0c;color:#718096;font-size:11px;text-align:center}
-.polaris-logo-preview{height:74px;display:grid;place-items:center;overflow:hidden;border:1px dashed #c6d3e0;border-radius:8px;background:#f7f9fc}
-.polaris-logo-preview img{width:100%;height:100%;max-width:none;max-height:none;padding:7px;object-fit:contain;display:none}
+.polaris-logo-preview{position:relative;height:74px;display:grid;place-items:center;overflow:hidden;border:1px dashed #c6d3e0;border-radius:8px;background:#f7f9fc;touch-action:none;user-select:none}
+.polaris-logo-preview img{position:absolute;left:50%;top:50%;width:46%;height:62%;max-width:none;max-height:none;padding:2px;object-fit:contain;transform:translate(-50%,-50%);display:none;cursor:grab;touch-action:none;user-select:none}
+.polaris-logo-preview.arrastrando img,.polaris-logo-preview img:active{cursor:grabbing}
 .polaris-logo-slot.has-logo .polaris-logo-preview img{display:block}
 .polaris-logo-slot.has-logo .polaris-logo-preview span{display:none}
+.polaris-logo-hint{color:#718096;font-size:9px;line-height:1.25}
 .polaris-logo-actions{display:grid;gap:6px}
 .polaris-logo-actions button{min-height:34px;width:100%;padding:8px;font-size:10px;letter-spacing:.025em}
 .polaris-logo-instructions{display:grid;gap:7px;padding-top:3px;text-align:left}
@@ -607,6 +609,7 @@ body.editor-active.polaris-mode{
    <div class="polaris-top">
     <div class="polaris-logo-slot" id="vistaLogoSlot">
      <div class="polaris-logo-preview"><span>Vista previa del logotipo</span><img id="vistaLogo" alt="Logotipo de POLARIS MÉXICO"></div>
+     <span class="polaris-logo-hint">Arrastra el logotipo con el mouse para moverlo.</span>
      <div class="polaris-logo-actions">
       <button class="primary" id="polarisLogoOpen" type="button" aria-expanded="false" aria-controls="polarisLogoInstructions">CREAR LOGOTIPO CON IA</button>
       <button class="secondary" id="seleccionarLogotipo" type="button">ELEGIR ARCHIVO DEL DISPOSITIVO</button>
@@ -1097,9 +1100,35 @@ body.editor-active.polaris-mode{
  document.getElementById('titulo').textContent='Construye tu página: '+tipo;
  document.getElementById('editorIntroTitle').textContent='Diseño seleccionado: '+tipo;
  document.getElementById('editorIntroText').textContent='Dale instrucciones a la guía inteligente CODMAR. Construiremos tu sitio paso a paso y conservaremos lo que ya hayas aprobado.';
- let logoData='';let portadaData='';let portadaUrl='';
+ let logoData='';let portadaData='';let portadaUrl='';let logoPosition={x:.5,y:.5};
  const fields=['nombre','actividad','descripcion','correo','telefono'];
  const logoOpen=document.getElementById('polarisLogoOpen'),logoInstructions=document.getElementById('polarisLogoInstructions'),logoPromptInput=document.getElementById('polarisLogoPrompt'),logoGenerate=document.getElementById('polarisLogoGenerate'),logoStatus=document.getElementById('polarisLogoStatus'),logoProposal=document.getElementById('polarisLogoProposal'),logoPreview=document.getElementById('polarisLogoPreview'),logoAccept=document.getElementById('polarisLogoAccept'),logoRetry=document.getElementById('polarisLogoRetry');
+ const vistaLogo=document.getElementById('vistaLogo'),vistaLogoFrame=document.querySelector('.polaris-logo-preview');
+ const limitarPosicionLogo=(valor,minimo)=>Math.max(minimo,Math.min(1-minimo,valor));
+ function aplicarPosicionLogo(){vistaLogo.style.left=(logoPosition.x*100)+'%';vistaLogo.style.top=(logoPosition.y*100)+'%';}
+ let arrastrandoLogo=false,anclaArrastreLogo={x:0,y:0};
+ vistaLogo.addEventListener('pointerdown',event=>{
+  if(!logoData||event.button!==0)return;
+  event.preventDefault();
+  const imagenRect=vistaLogo.getBoundingClientRect();
+  anclaArrastreLogo={x:event.clientX-(imagenRect.left+imagenRect.width/2),y:event.clientY-(imagenRect.top+imagenRect.height/2)};
+  arrastrandoLogo=true;vistaLogo.setPointerCapture(event.pointerId);vistaLogoFrame.classList.add('arrastrando');
+ });
+ vistaLogo.addEventListener('pointermove',event=>{
+  if(!arrastrandoLogo)return;
+  const marco=vistaLogoFrame.getBoundingClientRect(),imagen=vistaLogo.getBoundingClientRect();
+  const minimoX=imagen.width/(2*marco.width),minimoY=imagen.height/(2*marco.height);
+  logoPosition={x:limitarPosicionLogo((event.clientX-anclaArrastreLogo.x-marco.left)/marco.width,minimoX),y:limitarPosicionLogo((event.clientY-anclaArrastreLogo.y-marco.top)/marco.height,minimoY)};
+  aplicarPosicionLogo();
+ });
+ function terminarArrastreLogo(event){
+  if(!arrastrandoLogo)return;
+  arrastrandoLogo=false;vistaLogoFrame.classList.remove('arrastrando');
+  if(event&&vistaLogo.hasPointerCapture(event.pointerId))vistaLogo.releasePointerCapture(event.pointerId);
+  actualizarVista();logoStatus.textContent='Logotipo acomodado. Puedes arrastrarlo con el mouse para moverlo.';
+ }
+ vistaLogo.addEventListener('pointerup',terminarArrastreLogo);
+ vistaLogo.addEventListener('pointercancel',terminarArrastreLogo);
  let proposedLogoData='';
  function sanitizePolarisLogoSvg(raw){
   if(typeof raw!=='string'||raw.length>30000)throw new Error('La propuesta SVG está vacía o supera el tamaño permitido.');
@@ -1128,7 +1157,7 @@ body.editor-active.polaris-mode{
  }
  logoOpen.addEventListener('click',()=>{logoInstructions.hidden=!logoInstructions.hidden;logoOpen.setAttribute('aria-expanded',String(!logoInstructions.hidden));if(!logoInstructions.hidden){logoStatus.textContent='Escribe cómo quieres que se vea el logotipo y luego genera una propuesta.';logoPromptInput.focus();}});
  logoGenerate.addEventListener('click',()=>generatePolarisLogo(false));logoRetry.addEventListener('click',()=>generatePolarisLogo(true));
- logoAccept.addEventListener('click',()=>{if(!proposedLogoData)return;logoData=proposedLogoData;actualizarVista();logoProposal.hidden=true;logoInstructions.hidden=true;logoOpen.setAttribute('aria-expanded','false');logoStatus.textContent='Logotipo aceptado y aplicado al encabezado. También se incluirá al descargar tu sitio.';document.getElementById('mensaje').textContent='Logotipo de Polaris México aplicado y guardado en este navegador.';});
+ logoAccept.addEventListener('click',()=>{if(!proposedLogoData)return;logoData=proposedLogoData;logoPosition={x:.5,y:.5};actualizarVista();logoProposal.hidden=true;logoInstructions.hidden=true;logoOpen.setAttribute('aria-expanded','false');logoStatus.textContent='Logotipo aceptado y aplicado. Puedes arrastrarlo con el mouse para acomodarlo.';document.getElementById('mensaje').textContent='Logotipo de Polaris México aplicado y guardado en este navegador.';});
  const pageDefinitions=[{id:'inicio',title:'Inicio',hint:'Presentación principal y portada de tu empresa.'},{id:'nosotros',title:'Nosotros',hint:'Historia, misión, visión, equipo y valores.'},{id:'servicios',title:'Servicios',hint:'Servicios, productos, especialidades o categorías.'},{id:'contactanos',title:'Contáctanos',hint:'Canales de contacto, ubicación y horarios.'}];
  let activePageId='inicio';
  let siteNavigation=['Inicio','Nosotros','Servicios','Contáctanos'];
@@ -1326,11 +1355,12 @@ function actualizarVista(){
  if(hero){hero.style.backgroundImage=imagen?'linear-gradient(90deg,rgba(7,26,51,.78),rgba(7,26,51,.24)),url("'+imagen+'")':'linear-gradient(110deg,#0b2947,#1769b4)';hero.style.backgroundSize='cover';hero.style.backgroundPosition='center';hero.style.backgroundRepeat='no-repeat';}
  const logo=document.getElementById('vistaLogo');
  const logoSlot=document.getElementById('vistaLogoSlot');
+ aplicarPosicionLogo();
  if(logoData){logo.src=logoData;logo.style.display='block';logoSlot.classList.add('has-logo');}else{logo.removeAttribute('src');logo.style.display='none';logoSlot.classList.remove('has-logo');}
  renderGeneratedPreview(contenidoIA);
  renderNavigation(contenidoIA);
  applyHeaderDesign();saveSitePages();
- try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,contenidoIA,headerDesign,aiPageDraft,aiConversation}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
+ try{localStorage.setItem(clavePolaris,JSON.stringify({nombre:v('nombre'),actividad:v('actividad'),descripcion:v('descripcion'),correo:v('correo'),telefono:v('telefono'),portadaData,portadaUrl,logoData,logoPosition,contenidoIA,headerDesign,aiPageDraft,aiConversation}));}catch(e){document.getElementById('mensaje').textContent='No se pudo guardar automáticamente; revisa el tamaño de las imágenes.';}
 }
 fields.forEach(id=>document.getElementById(id).addEventListener('input',actualizarVista));
 
@@ -1340,7 +1370,7 @@ document.getElementById('seleccionarLogotipo').addEventListener('click',()=>docu
   if(!file){logoData='';return;}
   if(!file.type.startsWith('image/')){event.target.value='';document.getElementById('mensaje').textContent='Selecciona un archivo de imagen válido.';return;}
   const reader=new FileReader();
-  reader.onload=()=>{logoData=String(reader.result||'');actualizarVista();};
+  reader.onload=()=>{logoData=String(reader.result||'');logoPosition={x:.5,y:.5};actualizarVista();logoStatus.textContent='Archivo cargado. Arrastra el logotipo con el mouse para acomodarlo.';};
   reader.readAsDataURL(file);
  });
  document.getElementById('limpiar').addEventListener('click',()=>{
@@ -1418,7 +1448,7 @@ document.getElementById('seleccionarLogotipo').addEventListener('click',()=>docu
     if(id==='nosotros')body='<main class="content" style="background-image:'+bg+';background-size:cover;background-position:center;color:#fff"><h1 style="color:#fff">Nosotros</h1><p>'+esc(draft.about||p.about||p.description||'')+'</p>'+customSections(p)+'</main>';
     if(id==='servicios')body='<main class="content" style="background-image:'+bg+';background-size:cover;background-position:center;color:#fff"><h1 style="color:#fff">Servicios</h1>'+serviceHtml(p)+customSections(p)+'</main>';
     if(id==='contactanos')body='<main class="content" style="background-image:'+bg+';background-size:cover;background-position:center;color:#fff"><h1 style="color:#fff">Contáctanos</h1>'+customSections(p)+'<p>Correo: '+esc(v('correo')||'')+'</p><p>Teléfono o WhatsApp: '+esc(v('telefono')||'')+'</p></main>';
-    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(v('nombre')+' | '+pageTitles[id])+'</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#24364a;background:#f5f7fa}.brand{position:relative;min-height:126px;padding:16px 6%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}.brand-name{width:100%;padding:0 132px;text-align:center;color:#102d4d}.logo-box{position:absolute;left:6%;top:50%;transform:translateY(-50%);width:104px;height:92px;display:grid;place-items:center;overflow:hidden;border:1px dashed #c6d3e0;border-radius:10px;background:#f7f9fc;color:#718096;font-size:11px;font-weight:500}.logo-box img{width:100%;height:100%;padding:8px;object-fit:contain}.nav{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;padding:16px;background:#fff;border-top:1px solid #e8edf2}.nav a{font-size:12px;font-weight:800;color:#173e63;text-decoration:none}.hero{min-height:75vh;padding:8%;display:flex;flex-direction:column;justify-content:center;background-size:cover;background-position:center;color:#fff}.hero h1{font-size:clamp(36px,6vw,64px)}.hero p,.content p{font-size:16px;line-height:1.8;max-width:900px}.content{padding:7% 8%;min-height:65vh;background:#fff}.content h1{color:#102d4d}.section{margin:28px 0;padding:20px;border:1px solid #dce5ee;border-radius:12px;background:#f8fafc}.section h2{color:#102d4d}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.item{padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:9px}@media(max-width:560px){.brand{min-height:94px;font-size:18px}.brand-name{padding:0 78px}.logo-box{left:10px;width:62px;height:62px;font-size:9px}.nav{gap:12px}}</style></head><body><header class="brand"><div class="logo-box">'+(logoData?'<img src="'+logoData+'" alt="Logotipo">':'Logotipo')+'</div><span class="brand-name">'+esc(v('nombre'))+'</span></header><nav class="nav">'+pageNav+'</nav>'+body+'</body></html>';
+    return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(v('nombre')+' | '+pageTitles[id])+'</title><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#24364a;background:#f5f7fa}.brand{position:relative;min-height:126px;padding:16px 6%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}.brand-name{width:100%;padding:0 132px;text-align:center;color:#102d4d}.logo-box{position:absolute;left:6%;top:50%;transform:translateY(-50%);width:104px;height:92px;display:grid;place-items:center;overflow:hidden;border:1px dashed #c6d3e0;border-radius:10px;background:#f7f9fc;color:#718096;font-size:11px;font-weight:500}.logo-box img{position:absolute;left:50%;top:50%;width:64%;height:64%;padding:5px;object-fit:contain;transform:translate(-50%,-50%)}.nav{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;padding:16px;background:#fff;border-top:1px solid #e8edf2}.nav a{font-size:12px;font-weight:800;color:#173e63;text-decoration:none}.hero{min-height:75vh;padding:8%;display:flex;flex-direction:column;justify-content:center;background-size:cover;background-position:center;color:#fff}.hero h1{font-size:clamp(36px,6vw,64px)}.hero p,.content p{font-size:16px;line-height:1.8;max-width:900px}.content{padding:7% 8%;min-height:65vh;background:#fff}.content h1{color:#102d4d}.section{margin:28px 0;padding:20px;border:1px solid #dce5ee;border-radius:12px;background:#f8fafc}.section h2{color:#102d4d}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.item{padding:14px;background:#fff;border:1px solid #e2e8f0;border-radius:9px}@media(max-width:560px){.brand{min-height:94px;font-size:18px}.brand-name{padding:0 78px}.logo-box{left:10px;width:62px;height:62px;font-size:9px}.nav{gap:12px}}</style></head><body><header class="brand"><div class="logo-box">'+(logoData?'<img src="'+logoData+'" alt="Logotipo" style="left:'+Math.round(logoPosition.x*100)+'%;top:'+Math.round(logoPosition.y*100)+'%;">':'Logotipo')+'</div><span class="brand-name">'+esc(v('nombre'))+'</span></header><nav class="nav">'+pageNav+'</nav>'+body+'</body></html>';
    };
    const customSections=p=>Array.isArray(p.sections)?p.sections.map((s,i)=>'<section class="section"><h2>'+esc(s.title||('Sección '+(i+1)))+'</h2><p>'+esc(s.body||'')+'</p>'+(Array.isArray(s.items)&&s.items.length?'<div class="items">'+s.items.map(x=>'<div class="item">'+esc(x)+'</div>').join('')+'</div>':'')+'</section>').join(''):'';
    const serviceHtml=p=>{const d=p.draft||{};const items=[...(d.services||p.services||[]),...(d.benefits||p.benefits||[])];return items.length?'<div class="items">'+items.map(x=>'<div class="item">'+esc(x)+'</div>').join('')+'</div>':'';};
@@ -1512,7 +1542,7 @@ try{
   if(saved.sitePages&&typeof saved.sitePages==='object')Object.keys(sitePages).forEach(id=>{if(saved.sitePages[id])sitePages[id]=Object.assign(sitePages[id],saved.sitePages[id]);});
   if(Array.isArray(saved.siteNavigation)&&saved.siteNavigation.length)siteNavigation=saved.siteNavigation.slice(0,10);else if(saved.contenidoIA&&Array.isArray(saved.contenidoIA.navigation)&&saved.contenidoIA.navigation.length)siteNavigation=saved.contenidoIA.navigation.slice(0,10);
   fields.forEach(id=>{if(typeof saved[id]==='string')document.getElementById(id).value=saved[id];});
-  portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';contenidoIA=saved.contenidoIA||null;aiPageDraft=saved.aiPageDraft||null;aiConversation=Array.isArray(saved.aiConversation)?saved.aiConversation:[];
+  portadaData=saved.portadaData||'';portadaUrl=saved.portadaUrl||'';logoData=saved.logoData||'';logoPosition=saved.logoPosition&&Number.isFinite(saved.logoPosition.x)&&Number.isFinite(saved.logoPosition.y)?{x:Math.max(0,Math.min(1,saved.logoPosition.x)),y:Math.max(0,Math.min(1,saved.logoPosition.y))}:{x:.5,y:.5};contenidoIA=saved.contenidoIA||null;aiPageDraft=saved.aiPageDraft||null;aiConversation=Array.isArray(saved.aiConversation)?saved.aiConversation:[];
   if(saved.activePageId&&sitePages[saved.activePageId]){activePageId=saved.activePageId;pageSelector.value=activePageId;}
   if(sitePages.inicio&&!sitePages.inicio.draft&&(saved.contenidoIA||saved.aiPageDraft)){sitePages.inicio.draft=saved.aiPageDraft||saved.contenidoIA;sitePages.inicio.activity=saved.actividad||'';sitePages.inicio.description=saved.descripcion||'';sitePages.inicio.imageData=portadaData;sitePages.inicio.imageUrl=portadaUrl;}
   if(saved.headerDesign){Object.assign(headerDesign,saved.headerDesign);headerAlignment.value=headerDesign.alignment;headerFont.value=headerDesign.font;headerFontSize.value=String(headerDesign.fontSize);headerDesignCard.hidden=false;}
