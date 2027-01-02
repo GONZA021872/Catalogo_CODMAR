@@ -30,6 +30,19 @@ const clienteSupabase =
 /*              INICIO DE LA APLICACIÓN              */
 /* ================================================= */
 
+function limpiarBorradoresConstructor() {
+    try {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i += 1) {
+            const key = localStorage.key(i);
+            if (key && ((key.startsWith("codmar_pagina_") && key.endsWith("_v2")) || key === "polaris_mexico_pagina_v1")) keys.push(key);
+        }
+        keys.forEach((key) => localStorage.removeItem(key));
+    } catch (error) {
+        console.warn("No se pudieron limpiar los borradores del constructor:", error);
+    }
+}
+
 document.addEventListener("DOMContentLoaded", async function () {
 
     /* ================================================= */
@@ -453,6 +466,8 @@ if (campoPassword && botonMostrarPassword) {
 
                 return;
             }
+
+            limpiarBorradoresConstructor();
 
             paginaInicio.style.setProperty(
                 "display", "none", "important"
