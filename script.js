@@ -166,7 +166,7 @@ if (campoPassword && botonMostrarPassword) {
 
    
     // Detectar la recuperación antes de decidir qué pantalla mostrar.
-    const { data: { session }, error: errorSesion } =
+    let { data: { session }, error: errorSesion } =
         await clienteSupabase.auth.getSession();
 
     if (errorSesion) {
@@ -386,8 +386,6 @@ if (campoPassword && botonMostrarPassword) {
 
     const parametrosPantalla = new URLSearchParams(window.location.search);
     const abrirRegistroDirecto = parametrosPantalla.get("registro") === "1";
-    const abrirLoginDirecto = parametrosPantalla.get("login") === "1";
-
     if (modoRecuperacion) {
         mostrarFormularioNuevaPassword();
     } else if (abrirRegistroDirecto) {
@@ -397,23 +395,21 @@ if (campoPassword && botonMostrarPassword) {
         if (pantallaRegistro) {
             pantallaRegistro.style.setProperty("display", "flex", "important");
         }
-    } else if (abrirLoginDirecto && !session) {
+    } else {
+        // Cada entrada a index.html comienza en el acceso, aunque el navegador
+        // conserve la sesión de una visita anterior. Después del acceso válido,
+        // el botón de inicio dirige directamente al selector de diseños.
+        if (session) {
+            const { error: errorCerrarSesionAcceso } =
+                await clienteSupabase.auth.signOut();
+            if (errorCerrarSesionAcceso) {
+                console.error("No se pudo cerrar la sesión anterior al volver al inicio:", errorCerrarSesionAcceso);
+            }
+            session = null;
+        }
         pantallaBienvenidaLogin.style.setProperty("display", "none", "important");
         paginaInicio.style.setProperty("display", "none", "important");
         pantallaLogin.style.setProperty("display", "flex", "important");
-    } else if (session && sesionValidaParaNegocio) {
-        console.log("Usuario autenticado:", session.user.id);
-
-        // Todas las cuentas autenticadas entran primero al creador de páginas empresariales.
-        // Desde esa pantalla el usuario elige el editor manual o el asistente de IA.
-        window.location.replace(CODMAR_URL + "disenos.html");
-        return;
-    } else {
-        console.log("No hay usuario autenticado.");
-
-        paginaInicio.style.setProperty("display", "none", "important");
-        pantallaLogin.style.setProperty("display", "none", "important");
-        pantallaBienvenidaLogin.style.setProperty("display", "flex", "important");
     }
 
     // Conservar el botón original y su contador; la vista de Administración
@@ -582,8 +578,8 @@ if (campoPassword && botonMostrarPassword) {
                     if (destinoEditor && /^(editor-ia\.html|editor-sitio\.html)(\?|#|$)/.test(destinoEditor)) {
                         window.location.replace(CODMAR_URL + destinoEditor);
                     } else {
-                        // Mantener el comportamiento original para los accesos normales.
-                        window.location.reload();
+                        // Evitar recargar index.html, que siempre vuelve a pedir acceso.
+                        window.location.replace(CODMAR_URL + "disenos.html");
                     }
                     return;
                 }
@@ -9498,3 +9494,4 @@ function configurarArrastreVentanaPrecios(ventana, encabezado) {
     encabezado.addEventListener("pointerup", detenerArrastre);
     encabezado.addEventListener("pointercancel", detenerArrastre);
 }
+
