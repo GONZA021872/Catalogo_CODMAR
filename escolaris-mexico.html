@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8f5">
+  <title>Escolaris México | Identidad visual</title>
+  <style>
+    :root{color-scheme:light;--ink:#102d4d;--muted:#64748b;--green:#1769b4;--lime:#8bcaff;--line:#e1e8ef;--paper:#f5f8fc;--white:#fff}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+    .topbar{height:76px;padding:0 clamp(20px,6vw,88px);display:flex;align-items:center;justify-content:center;background:#ffffffed;border-bottom:1px solid var(--line)}
+    .nav{width:min(100%,1180px);display:flex;justify-content:flex-end;gap:clamp(18px,3vw,42px)}
+    .nav a{color:#425850;text-decoration:none;font-size:13px;font-weight:650;transition:color .18s}
+    .nav a:hover,.nav a:focus-visible{color:#2679c9}
+    main{width:min(100% - 40px,1180px);margin:0 auto;padding:clamp(58px,10vh,112px) 0 84px}
+    .intro{text-align:center;margin:0 auto 39px}
+    .eyebrow{margin:0 0 14px;color:#2679c9;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+    h1{margin:0;color:#102d4d;font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,6vw,66px);font-weight:500;letter-spacing:-.045em;line-height:1.05}
+    .intro-copy{max-width:510px;margin:17px auto 0;color:var(--muted);font-size:15px;line-height:1.7}
+    .logo-card{width:min(100%,620px);min-height:300px;margin:0 auto;padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 18px 55px #2448370b}
+    .logo-preview{width:100%;height:218px;display:grid;place-items:center;overflow:hidden;border:1px dashed #cbd8e5;border-radius:12px;background:linear-gradient(135deg,#fbfcff,#f3f7fb)}
+    .logo-preview img{display:none;max-width:90%;max-height:90%;object-fit:contain}
+    .empty-state{display:flex;align-items:center;flex-direction:column;gap:11px;color:#75827b;text-align:center}
+    .empty-mark{width:52px;height:52px;display:grid;place-items:center;border:1px solid #d8e2ec;border-radius:50%;color:#2679c9;background:#fff}
+    .empty-mark svg{width:23px;height:23px}
+    .empty-state strong{color:#4d5f56;font-size:14px;font-weight:650}
+    .empty-state span{font-size:12px}
+    .logo-preview.has-image .empty-state{display:none}
+    .logo-preview.has-image img{display:block}
+    .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:24px auto 0}
+    .button{min-height:49px;padding:0 21px;display:inline-flex;justify-content:center;align-items:center;gap:10px;border:1px solid transparent;border-radius:8px;font:inherit;font-size:13px;font-weight:700;line-height:1;letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:transform .18s,background .18s,border-color .18s}
+    .button:hover{transform:translateY(-1px)}
+    .button:focus-visible,.nav a:focus-visible{outline:3px solid #b6cc6e;outline-offset:3px}
+    .button-primary{background:var(--ink);color:#fff;box-shadow:0 7px 18px #102d4d22}
+    .button-primary:hover{background:#17436e}
+    .button-secondary{border-color:#cbd8e5;background:#fff;color:#173b5e}
+    .button-secondary:hover{border-color:#86acd0;background:#f8fbff}
+    .button svg{width:17px;height:17px;flex:none}
+    .hint{min-height:20px;margin:14px 0 0;color:var(--muted);font-size:12px;text-align:center}
+    .hint.error{color:#a13b36}
+    .quiet-note{margin:46px 0 0;color:#8a96a3;font-size:11px;letter-spacing:.08em;text-align:center;text-transform:uppercase}
+    @media(max-width:600px){.topbar{height:64px;padding:0 16px}.nav{justify-content:center;gap:clamp(12px,4vw,24px)}.nav a{font-size:11px}main{width:calc(100% - 30px);padding:58px 0 56px}.intro-copy{font-size:14px}.logo-card{min-height:270px;padding:16px}.logo-preview{height:205px}.actions{flex-direction:column}.button{width:100%}.quiet-note{margin-top:34px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="Menú principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#contactanos">Contáctanos</a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Identidad visual</p>
+      <h1 id="page-title">Escolaris México</h1>
+      <p class="intro-copy">Demos forma a una identidad que represente a tu institución.</p>
+    </section>
+
+    <section class="logo-card" aria-label="Área de logotipo">
+      <div class="logo-preview" id="logo-preview">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 15-5-5L6 19"/></svg>
+          </div>
+          <strong>Tu logotipo aparecerá aquí</strong>
+          <span>Elige un archivo o crea una propuesta con IA</span>
+        </div>
+        <img id="logo-image" alt="Vista previa del logotipo seleccionado">
+      </div>
+
+      <div class="actions">
+        <a class="button button-primary" href="editor-ia.html?tipo=Empresa%20y%20corporativo" aria-label="Crear logotipo con IA en el editor existente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z"/></svg>
+          Crear logotipo con IA
+        </a>
+        <button class="button button-secondary" type="button" id="choose-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          Elegir archivo de este dispositivo
+        </button>
+        <input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+      <p class="hint" id="logo-status" role="status" aria-live="polite">PNG, JPG o WebP · hasta 8 MB</p>
+    </section>
+
+    <p class="quiet-note" id="nosotros">Escolaris México</p>
+    <span id="servicios" hidden></span>
+    <span id="contactanos" hidden></span>
+  </main>
+
+  <script>
+    (() => {
+      const picker = document.getElementById('logo-file');
+      const chooseButton = document.getElementById('choose-logo');
+      const preview = document.getElementById('logo-preview');
+      const image = document.getElementById('logo-image');
+      const status = document.getElementById('logo-status');
+      let previewUrl = '';
+      const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+      const maxBytes = 8 * 1024 * 1024;
+
+      chooseButton.addEventListener('click', () => picker.click());
+      picker.addEventListener('change', () => {
+        const file = picker.files && picker.files[0];
+        if (!file) return;
+        if (!allowedTypes.has(file.type) || file.size > maxBytes) {
+          status.textContent = 'Elige una imagen PNG, JPG o WebP de hasta 8 MB.';
+          status.classList.add('error');
+          picker.value = '';
+          return;
+        }
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(file);
+        image.src = previewUrl;
+        image.alt = `Vista previa del archivo ${file.name}`;
+        preview.classList.add('has-image');
+        status.textContent = `${file.name} · vista previa local`;
+        status.classList.remove('error');
+      });
+      window.addEventListener('pagehide', () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+      });
+    })();
+  </script>
+</body>
+</html>
+
